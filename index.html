@@ -109,6 +109,9 @@ input[type=email]{text-transform:none;max-width:none;font-size:12px}
 @media (max-width:560px){.modes{grid-template-columns:1fr 1fr}}
 .mode{padding:10px 6px;font-size:10px;background:var(--plum);color:var(--paper);box-shadow:inset 0 0 0 3px var(--dim)}
 .mode[aria-pressed="true"]{box-shadow:inset 0 0 0 3px var(--sodium);color:var(--sodium)}
+#modes .mode[aria-pressed="true"]{background:var(--sodium);color:#000;box-shadow:inset 0 0 0 3px #fff}
+.modeHead{font-size:11px;color:var(--sodium);letter-spacing:.08em;margin:2px 0 6px}.modeHead span{color:var(--paper)}
+#modes{padding:6px;box-shadow:inset 0 0 0 2px var(--sodium)}
 .mode:disabled{opacity:.45;cursor:not-allowed}
 .riders{display:flex;flex-wrap:wrap;gap:8px}
 .rcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;font-size:9px;background:var(--plum);color:var(--paper);box-shadow:inset 0 0 0 3px var(--dim)}
@@ -313,6 +316,7 @@ html,body{touch-action:manipulation}
     <div class="panel slim">
       <div class="eyebrow" id="chooseEyebrow">All City Riders</div>
       <h2>Choose your ride</h2>
+      <div class="modeHead">GAME MODE <span id="modeNow"></span></div>
       <div class="modes" id="modes">
         <button class="mode" type="button" data-m="normal">Normal</button>
         <button class="mode" type="button" data-m="max">Max score</button>
@@ -657,11 +661,17 @@ LEVELS.push(
   { id:'flatbush', num:6, name:'FLATBUSH AVENUE', item:'can', items:'CANS', theme:'flatbush', par:270, grades:[67000,51500,36500,22500], map:[0,0], area:'brooklyn' },
   { id:'banks', num:7, name:'THE BANKS', item:'can', items:'CANS', theme:'banks', par:270, grades:[71000,54500,39000,24000], map:[0,0], area:'brooklyn' },
   { id:'coney', num:8, name:'CONEY ISLAND', item:'can', items:'CANS', theme:'coney', par:300, grades:[78000,60000,43000,27000], map:[0,0], area:'brooklyn', finale:true },
-  { id:'parkhill', num:1, name:'PARK HILL', item:'can', items:'CANS', theme:'parkhill', par:260, grades:[66000,51000,36500,22500], map:[0,0], area:'staten' },
-  { id:'stapleton', num:2, name:'STAPLETON', item:'can', items:'CANS', theme:'stapleton', par:270, grades:[69000,53000,38000,23500], map:[0,0], area:'staten' },
-  { id:'ferry', num:3, name:'THE FERRY', item:'can', items:'CANS', theme:'ferry', par:280, grades:[72000,55500,39500,24500], map:[0,0], area:'staten' },
-  { id:'kills', num:4, name:'FRESH KILLS', item:'can', items:'CANS', theme:'kills', par:290, grades:[75000,57500,41000,25500], map:[0,0], area:'staten' },
-  { id:'graveyard', num:5, name:'THE SHIP GRAVEYARD', item:'can', items:'CANS', theme:'graveyard', par:320, grades:[84000,64500,46000,29000], map:[0,0], area:'staten', finale:true }
+  { id:'parkhill', num:1, name:'PARK HILL', item:'can', items:'CANS', theme:'parkhill', par:260, grades:[79000,61000,44000,27000], map:[0,0], area:'staten' },
+  { id:'stapleton', num:2, name:'STAPLETON', item:'can', items:'CANS', theme:'stapleton', par:270, grades:[83000,63500,45500,28000], map:[0,0], area:'staten' },
+  { id:'ferry', num:3, name:'THE FERRY', item:'can', items:'CANS', theme:'ferry', par:280, grades:[86500,66500,47500,29500], map:[0,0], area:'staten' },
+  { id:'kills', num:4, name:'FRESH KILLS', item:'can', items:'CANS', theme:'kills', par:290, grades:[90000,69000,49000,30500], map:[0,0], area:'staten' },
+  { id:'graveyard', num:5, name:'THE SHIP GRAVEYARD', item:'can', items:'CANS', theme:'graveyard', par:320, grades:[101000,77500,55000,35000], map:[0,0], area:'staten', finale:true },
+  { id:'hempstead', num:1, name:'HEMPSTEAD', item:'can', items:'CANS', theme:'hempstead', par:270, grades:[85000,65500,47000,29000], map:[0,0], area:'li' },
+  { id:'roosevelt', num:2, name:'ROOSEVELT', item:'can', items:'CANS', theme:'roosevelt', par:280, grades:[88000,68000,48500,30000], map:[0,0], area:'li' },
+  { id:'wyandanch', num:3, name:'WYANDANCH', item:'can', items:'CANS', theme:'wyandanch', par:290, grades:[91000,70000,50000,31000], map:[0,0], area:'li' },
+  { id:'brentwood', num:4, name:'BRENTWOOD', item:'can', items:'CANS', theme:'brentwood', par:300, grades:[94000,72500,52000,32000], map:[0,0], area:'li' },
+  { id:'amityville', num:5, name:'AMITYVILLE', item:'can', items:'CANS', theme:'amityville', par:300, grades:[97000,75000,53500,33000], map:[0,0], area:'li' },
+  { id:'jonesbeach', num:6, name:'JONES BEACH', item:'can', items:'CANS', theme:'jonesbeach', par:330, grades:[108000,83000,59500,37000], map:[0,0], area:'li', finale:true }
 );
 LEVELS[5].finale = true;
 // built and waiting for a later part of the island (Manhattan was cut)
@@ -791,7 +801,7 @@ const WalletAuth = (() => {
 })();
 const shortAddr = a => a ? a.slice(0, 6) + '...' + a.slice(-4) : '';
 /* ============ server backend (Supabase): dormant until SPC_CONFIG has a URL and anon key ============ */
-const BUILD = '83';
+const BUILD = '84';
 const bneDay = () => { try { return new Intl.DateTimeFormat('en-CA', {timeZone:'Australia/Brisbane'}).format(new Date()); } catch(e) { return new Date(Date.now() + 10*3600e3).toISOString().slice(0, 10); } };
 const SESSION_T0 = Date.now();
 // iPhone ignores the no-zoom viewport setting, so pinches are blocked here (two-finger moves and Safari's gesture events)
@@ -873,7 +883,7 @@ const SB = {
   async coinStatus(){ try { const r = await this.rpc('coin_status'); if(r){ this.day = bneDay(); this.today = r.today | 0; this.DAILY = r.daily | 0 || this.DAILY; this.finds = new Set(r.finds || []); } } catch(e) {} },
   debit(){ return false; },
   saveProgress(){ if(!this.uid) return; clearTimeout(this._pt); this._pt = setTimeout(() => this.rpc('save_progress', {p_progress:prog}).catch(() => {}), 800); },
-  saveProfile(){ if(!this.uid) return; clearTimeout(this._lt); this._lt = setTimeout(() => this.rpc('save_profile', {p_name:look.name, p_look:lookCode(look)}).catch(() => {}), 800); },
+  saveProfile(){ if(!this.uid) return; clearTimeout(this._lt); this._lt = setTimeout(() => this.rpc('save_profile', {p_name:look.name, p_look:lookCode(look)}).catch(e => { if(!this._lookWarn){ this._lookWarn = 1; try { toast('YOUR LOOK DIDN\u2019T SAVE TO YOUR ACCOUNT: ' + String((e && e.message) || 'SERVER ERROR').toUpperCase().slice(0, 40)); } catch(_) {} } }), 800); },
   /* market */
   async mktLoad(){
     try {
@@ -1099,7 +1109,13 @@ const SIG = {};
   {slot:'bot',  name:'KARATE PANTS',            city:'staten', price:200, col:'#151515', base:3},
   {slot:'shoe', name:'KUNG FU SLIPPERS',        city:'staten', price:160, col:'#151515', base:2},
   {slot:'hat',  name:'SHAOLIN SKULLY',          city:'staten', price:180, col:'#e0a800', base:4},
-  {slot:'top',  name:'CHAMPION SATIN JACKET',   city:'staten', price:-2,  col:'#ffd23f', base:6, prize:'si_horse'}
+  {slot:'top',  name:'CHAMPION SATIN JACKET',   city:'staten', price:-2,  col:'#ffd23f', base:6, prize:'si_horse'},
+  // Long Island (v84): the Troop craze, the Daisy Age, leather medallions, British Walkers
+  {slot:'top',  name:'TROOPER JACKET',          city:'li', price:360, col:'#1d2a6b', base:4},
+  {slot:'top',  name:'CAMPUS CREWNECK',         city:'li', price:240, col:'#7a1f2b', base:1},
+  {slot:'hat',  name:'DAISY BUCKET',            city:'li', price:200, col:'#f8d878', base:6},
+  {slot:'shoe', name:'BRIT WALKERS',            city:'li', price:240, col:'#6b4226', base:0},
+  {slot:'acc',  name:'AFRICA MEDALLION',        city:'li', price:380}
 ].forEach(it => { it.idx = STY[it.slot].push(it.name) - 1; STY_PRICE[it.slot].push(it.price); SIG[it.slot + ':' + it.idx] = it; });
 const sigOf = (k, i) => SIG[k + ':' + (i|0)];
 const sigIdx = nm => { for(const k in SIG) if(SIG[k].name === nm) return SIG[k].idx; return -1; };
@@ -1252,6 +1268,7 @@ function dollGrid(rl, dir, legs){
   { const tnm = st.topX != null ? (sigOf('top', st.topX) || {}).name : '';
     if(tnm === 'COOGEE SWEATER') for(let y = 10; y < 15; y++) for(let x = 0; x < 12; x++) if(g[y][x] === 't' || g[y][x] === 'T') g[y][x] = ['Y', 't', 'w', 'h', 't'][(x + y*2) % 5];
     if(st.botX != null && (sigOf('bot', st.botX) || {}).name === 'CAMO FATIGUES') for(let y = 14; y < 20; y++) for(let x = 0; x < 12; x++) if(g[y] && (g[y][x] === 'p' || g[y][x] === 'P') && ((x*7 + y*13) % 3 === 0)) g[y][x] = 'N';
+    if(ac === 'AFRICA MEDALLION' && d !== 'U'){ for(const [x, y] of d === 'D' ? [[6,11],[5,10],[7,10]] : [[6,11]]) if(g[y]) g[y][x] = 'Y'; }
     if(ac === 'CUBAN LINK' && d !== 'U'){ for(const [x, y] of d === 'D' ? [[3,10],[4,10],[4,11],[5,11],[6,11],[7,11],[7,10],[8,10]] : [[6,10],[5,11],[6,11],[7,11]]) g[y][x] = 'Y'; } }
   if(st.topX != null && (sigOf('top', st.topX) || {}).name === 'POLO STALLION RUGBY') for(let y = 10; y < 15; y += 2) for(let x = 0; x < 12; x++) if(g[y][x] !== '.' && g[y][x] !== 'e' && g[y][x] !== 's' && g[y][x] !== 'S') g[y][x] = 'Y';
   return g;
@@ -1286,7 +1303,7 @@ function drawDoll(g, rl, x, y, dir, frame, pose, lift){ g.drawImage(dollSprite(r
 let look = {...DEFAULT_LOOK}, runVeh = 'board', lastInit = 'AAA';
 try { const s = JSON.parse(localStorage.getItem('spc_rider') || 'null'); if(s && typeof s === 'object') look = migrateLook(s); } catch(e) {}
 try { lastInit = localStorage.getItem('spc_init') || 'AAA'; } catch(e) {}
-const saveLook = () => { try { localStorage.setItem('spc_rider', JSON.stringify(look)); } catch(e) {} try { SB.saveProfile(); } catch(e) {} try { CloudSave.dirty(); } catch(e) {} };
+const saveLook = () => { try { if(HO.cpuRide) return; } catch(e) {} try { localStorage.setItem('spc_rider', JSON.stringify(look)); } catch(e) {} try { SB.saveProfile(); } catch(e) {} try { CloudSave.dirty(); } catch(e) {} };
 /* ============ rides: 4 types, starter + 3 limited models each (NFT-ready editions), garage ============ */
 const RIDE_TYPES = {
   board:  {name:'Skateboard', short:'BOARD',   base:{top:6, acc:6, grip:7, sprint:5}, feel:'Quick turns, medium speed'},
@@ -1326,7 +1343,10 @@ const RIDE_MODELS = [
   {id:'board-bku',   type:'board',   tier:'ultra', city:'brooklyn', name:'BANKS SLAB',    col:'#8a3b24', acc:'#d9d2c3', whl:'#f4f1ea', bonus:{top:2, acc:2, grip:1, sprint:1}},
   // Staten Island: a ferry-orange kick scooter in the shop, and black-and-gold Killa Bee skates as the ultra
   {id:'scooter-si',  type:'scooter', tier:'rare',  city:'staten',   name:'FERRY KICK',    col:'#f26722', acc:'#1d2a6b', whl:'#f4f1ea', bonus:{top:1, grip:1, sprint:1}},
-  {id:'blades-siu',  type:'blades',  tier:'ultra', city:'staten',   name:'KILLA BEEZ',    col:'#151515', acc:'#ffd23f', whl:'#ffd23f', bonus:{top:2, acc:1, grip:1, sprint:2}}
+  {id:'blades-siu',  type:'blades',  tier:'ultra', city:'staten',   name:'KILLA BEEZ',    col:'#151515', acc:'#ffd23f', whl:'#ffd23f', bonus:{top:2, acc:1, grip:1, sprint:2}},
+  // Long Island: a beach cruiser in the shop, the Strong Island BMX as the ultra
+  {id:'board-li',    type:'board',   tier:'rare',  city:'li',       name:'JONES BEACH',   col:'#f8d878', acc:'#3cbcfc', whl:'#fcfcfc', bonus:{acc:1, grip:1, sprint:1}},
+  {id:'bmx-liu',     type:'bmx',     tier:'ultra', city:'li',       name:'STRONG ISLAND', col:'#151515', acc:'#f83800', whl:'#fcfcfc', bonus:{top:2, acc:2, grip:1, sprint:1}}
 ];
 const rideModel = id => RIDE_MODELS.find(m => m.id === id) || RIDE_MODELS[0];
 const rideStats = m => { const b = RIDE_TYPES[m.type].base, o = {}; for(const k in b) o[k] = Math.min(10, b[k] + ((m.bonus || {})[k] | 0)); return o; };
@@ -1351,7 +1371,7 @@ const Garage = {
   list(){ return ['board-0'].concat(this.hasBmx() ? ['bmx-0'] : [], this.editions()).filter(k => !Held.has(k)); },
   owns(key){ return this.list().includes(key); },
   cur(){ const k = this.st().cur; return this.owns(k) ? k : 'board-0'; },
-  set(key){ if(!this.owns(key)) return false; this.st().cur = key; const m = rideKeyModel(key); runVeh = m.type; look.rm = RIDE_MODELS.indexOf(m); saveProg(); saveLook(); return true; }
+  set(key){ if(!this.owns(key)) return false; this.st().cur = key; { const g = this.st(), id = rideKeyModel(key).id; g.recent = [id].concat((g.recent || []).filter(q => q !== id)).slice(0, 40); } const m = rideKeyModel(key); runVeh = m.type; look.rm = RIDE_MODELS.indexOf(m); saveProg(); saveLook(); return true; }
 };
 // held rides: [{key, until, zone}]
 const Held = {
@@ -1444,7 +1464,7 @@ let scoresBy = {tut:defaultScores(.5, 'TUT'), tut_max:defaultScores(.4, 'MAX'), 
   lots:defaultScores(1.7, 'JNK'), lots_max:defaultScores(1.3, 'MAX'), lots_meter:defaultScores(.9, 'CMB'), lots_strict:defaultScores(.5, 'STR'),
   site:defaultScores(1.6, 'FMN'), site_max:defaultScores(1.1, 'MAX'), site_meter:defaultScores(.7, 'CMB'), site_strict:defaultScores(.35, 'STR')};
 // Queens boards
-for(const [id, k, tag] of [['marcy', 2, 'MCY'], ['bedstuy', 2.1, 'BST'], ['fulton', 2.2, 'FUL'], ['bville', 2.3, 'BVL'], ['gowanus', 2.4, 'GOW'], ['flatbush', 2.4, 'FBH'], ['banks', 2.6, 'BNK'], ['coney', 2.8, 'CNY'], ['parkhill', 2.6, 'PKH'], ['stapleton', 2.7, 'STP'], ['ferry', 2.8, 'FRY'], ['kills', 2.9, 'FKL'], ['graveyard', 3.2, 'SGY'], ['qb', 1.8, 'QBR'], ['hollis', 1.9, 'HOL'], ['jam', 2, 'JAM'], ['seven', 2.1, 'SVN'], ['lefrak', 2.2, 'LFK'], ['flush', 2.4, 'FLU']]){ scoresBy[id] = defaultScores(k, tag); scoresBy[id + '_max'] = defaultScores(k*.75, 'MAX'); scoresBy[id + '_meter'] = defaultScores(k*.5, 'CMB'); scoresBy[id + '_strict'] = defaultScores(k*.3, 'STR'); }
+for(const [id, k, tag] of [['marcy', 2, 'MCY'], ['bedstuy', 2.1, 'BST'], ['fulton', 2.2, 'FUL'], ['bville', 2.3, 'BVL'], ['gowanus', 2.4, 'GOW'], ['flatbush', 2.4, 'FBH'], ['banks', 2.6, 'BNK'], ['coney', 2.8, 'CNY'], ['parkhill', 2.6, 'PKH'], ['stapleton', 2.7, 'STP'], ['ferry', 2.8, 'FRY'], ['kills', 2.9, 'FKL'], ['graveyard', 3.2, 'SGY'], ['hempstead', 3, 'HMP'], ['roosevelt', 3.1, 'RSV'], ['wyandanch', 3.2, 'WYN'], ['brentwood', 3.3, 'BRW'], ['amityville', 3.4, 'AMV'], ['jonesbeach', 3.7, 'JNB'], ['qb', 1.8, 'QBR'], ['hollis', 1.9, 'HOL'], ['jam', 2, 'JAM'], ['seven', 2.1, 'SVN'], ['lefrak', 2.2, 'LFK'], ['flush', 2.4, 'FLU']]){ scoresBy[id] = defaultScores(k, tag); scoresBy[id + '_max'] = defaultScores(k*.75, 'MAX'); scoresBy[id + '_meter'] = defaultScores(k*.5, 'CMB'); scoresBy[id + '_strict'] = defaultScores(k*.3, 'STR'); }
 let runMode = 'normal';
 const MODE_NAME = {normal:'', max:'MAX SCORE', meter:'COMBO METER', strict:'COMBO STRICT', time:'TIME TRIAL', arcade:'ARCADE'};
 // v83 time trial: boards keep scores where higher is better, so a time is stored as TT_BASE minus hundredths of a second
@@ -1577,6 +1597,7 @@ function rcFigure(st, arms, legs, skate){
   // extras: gold rope chain, big gold frames, a four-finger ring on the lead fist
   const ac = STY.acc[st.acc | 0] || '';
   if(ac === 'CUBAN LINK'){ for(let x = 7; x < 14; x++){ tc(x, 15, 'Y'); tc(x, 16, (x & 1) ? 'Y' : 'N'); } }
+  if(ac === 'AFRICA MEDALLION'){ for(let x = 8; x < 13; x++) tc(x, 14, 'o'); tc(8, 15, 'o'); tc(12, 15, 'o'); tc(9, 16, 'N'); tc(10, 16, 'Y'); tc(11, 16, 'N'); tc(10, 17, 'Y'); tc(10, 18, 'N'); }
   if(ac === 'DOOKIE ROPE CHAIN'){ for(let x = 7; x < 13; x++) tc(x, 15, (x & 1) ? 'Y' : 'N'); tc(12, 14, 'Y'); tc(7, 16, 'Y'); tc(8, 16, 'Y'); tc(7, 17, 'Y'); tc(8, 17, 'Y'); }
   if(ac === 'CAZZAL FRAMES'){ const fr = (x, y) => { if(g[y] && (g[y][x] === 's' || g[y][x] === 'o' || g[y][x] === 'S')) g[y][x] = 'Y'; }; for(let x = 5; x < 11; x++){ fr(x, 4); fr(x, 8); } for(let y = 5; y < 8; y++){ fr(5, y); fr(10, y); } fr(11, 5); }
   if(ac === 'FOUR-FINGER RING'){ let hx = 99, hy = -1; for(let y = 14; y < 30; y++) for(let x = 0; x < 22; x++) if(g[y][x] === 's' && x < hx){ hx = x; hy = y; } if(hy > 0){ for(let y = hy; y < hy + 3 && y < 37; y++) if(g[y][hx] === 's') g[y][hx] = 'Y'; if(g[hy + 1] && g[hy + 1][hx + 1] === 's') g[hy + 1][hx + 1] = 'Y'; } }
@@ -1855,6 +1876,7 @@ function yAt(s, x){ if(s.x2 === s.x1) return s.y1; const t = Math.max(0, Math.mi
 const angOf = s => Math.atan2(s.y2 - s.y1, s.x2 - s.x1);
 const wrapA = a => { a = (a + Math.PI) % TAU; if(a < 0) a += TAU; return a - Math.PI; };
 const RAIL_H = 22, BENCH_H = 18;
+const LV_JET = {x:0, y:0}; // v84: where a level turns into water and you ride the jet ski
 
 function buildLevel(){
   const roof = {cars:[], props:[], el:null};
@@ -1862,6 +1884,7 @@ function buildLevel(){
   let cx = 0, cy = 160, fightX = 0, tower = null, fightZone = null, climb = null;
   const seg = (x1,y1,x2,y2,ow) => segs.push({x1,y1,x2,y2,ow:!!ow});
   const flat = l => { seg(cx,cy,cx+l,cy); cx += l; };
+  LV_JET.x = 0; LV_JET.y = 0;
   const slope = (l,dy) => { seg(cx,cy,cx+l,cy+dy); cx += l; cy += dy; };
   const kicker = (l,h) => { seg(cx,cy,cx+l,cy-h); cx += l; };
   const gap = l => { drains.push({x1:cx, x2:cx+l, y:cy}); cx += l; };
@@ -2507,6 +2530,115 @@ function buildLevel(){
     { const X = cx; flat(1200); rail(X + 120, cy - RAIL_H, X + 520, cy - RAIL_H); for(let x = X + 140; x < X + 510; x += 30) cansL.push({x, y:cy - RAIL_H - 14, got:false}); row(X + 640, cy - 14, 10, 24); en('crew', {x:X + 760, y:cy, go:false, wr:0}); en('trolley', {x:X + 920, y:cy, go:false});
       fightX = X + 1100; signs.push({x:X + 1070, y:cy, t:'GOETHALS BRIDGE'}); }
     flat(520);
+  } else if(LEVEL.id === 'hempstead'){
+    // ===== Long Island 1: Hempstead. Downtown, the college and the basement radio station where it all got loud =====
+    const dog = (x, y) => en('dog', {x, y, vx:0, st:'idle'}), pig = (x, y) => en('pigeon', {x0:x, y0:y, x, y, st:'perch'});
+    signs.push({x:70, y:160, t:'MAIN STREET'});
+    flat(440); row(140, 146, 6, 18); pig(360, cy - 60);
+    { const X = cx; flat(620); rail(X + 60, cy - BENCH_H, X + 220, cy - BENCH_H, 'bench'); benches.push({x1:X + 60, x2:X + 220, y:cy}); row(X + 70, cy - BENCH_H - 14, 6, 26); en('crew', {x:X + 320, y:cy, go:false, wr:0}); vend(X + 480, cy, 'item'); dog(X + 560, cy); }
+    kicker(50, 24); { const g0 = cx; gap(140); arc(g0 - 10, cy - 86, 6, 24, 38); }
+    // the campus: steps down to the quad, the handrail, the station's roof
+    { const x0 = cx, y0 = cy; slope(320, 80); const yA = x => y0 + (x - x0)/320*80; rail(x0 + 20, yA(x0 + 20) - RAIL_H, x0 + 300, yA(x0 + 300) - RAIL_H); for(let x = x0 + 40; x < x0 + 290; x += 30) cansL.push({x, y:yA(x) - RAIL_H - 14, got:false}); }
+    { const X = cx; flat(800); plat(X + 120, cy - 66, 240); rail(X + 126, cy - 68, X + 354, cy - 68, 'ledge'); row(X + 140, cy - 84, 7, 32); en('minion', {x:X + 520, minX:X + 440, maxX:X + 700, vx:40}); vents.push({x:X + 420, y:cy, ph:.4}); pig(X + 640, cy - 110); }
+    { const X = cx; flat(560); pads.push({x:X + 30, y:cy}); loop(X + 260, cy, 56); cps.push({x:X + 460, y:cy, hit:false}); }
+    for(let k = 0; k < 2; k++){ kicker(40, 18); { const g0 = cx; gap(140 + k*16); arc(g0 - 8, cy - 86, 5, 28, 38); } { const X = cx; flat(220); en('crew', {x:X + 120, y:cy, go:false, wr:0}); } }
+    { const X = cx; flat(700); rail(X + 60, cy - RAIL_H, X + 440, cy - RAIL_H); for(let x = X + 80; x < X + 430; x += 30) cansL.push({x, y:cy - RAIL_H - 14, got:false}); en('trolley', {x:X + 560, y:cy, go:false}); vend(X + 640, cy, 'life'); }
+    { const X = cx; flat(820); en('crew', {x:X + 180, y:cy, go:false, wr:0}); dog(X + 360, cy); en('minion', {x:X + 500, minX:X + 420, maxX:X + 620, vx:42}); row(X + 600, cy - 14, 6, 20);
+      fightX = X + 720; signs.push({x:X + 690, y:cy, t:'HEMPSTEAD'}); }
+    flat(520);
+  } else if(LEVEL.id === 'roosevelt'){
+    // ===== Long Island 2: Roosevelt. House blocks, driveways, the record shop on Nassau Road =====
+    const dog = (x, y) => en('dog', {x, y, vx:0, st:'idle'}), pig = (x, y) => en('pigeon', {x0:x, y0:y, x, y, st:'perch'});
+    const drive = h => { slope(50, -h); { const X = cx; flat(90); rail(X + 4, cy - 2, X + 86, cy - 2, 'ledge'); } slope(50, h); };
+    const car = (x, w) => { plat(x, cy - 40, w); rail(x + 6, cy - 42, x + w - 6, cy - 42, 'ledge'); };
+    signs.push({x:70, y:160, t:'NASSAU ROAD'});
+    flat(440); row(140, 146, 6, 18); dog(380, cy);
+    for(let k = 0; k < 4; k++){ drive(24 + (k % 2)*12); { const X = cx; flat(160); if(k === 1) en('crew', {x:X + 90, y:cy, go:false, wr:0}); if(k === 2) dog(X + 100, cy); if(k === 3) vend(X + 80, cy, 'item'); } }
+    { const X = cx; flat(700); car(X + 80, 110); car(X + 300, 110); row(X + 90, cy - 58, 4, 26); row(X + 310, cy - 58, 4, 26); en('minion', {x:X + 560, minX:X + 470, maxX:X + 680, vx:42}); }
+    kicker(56, 26); { const g0 = cx; gap(150); arc(g0 - 10, cy - 88, 6, 26, 40); }
+    { const X = cx; flat(560); pads.push({x:X + 30, y:cy}); loop(X + 260, cy, 56); cps.push({x:X + 460, y:cy, hit:false}); }
+    // the record shop roof: up the fire stairs, along the sign, down the other side
+    { const x0 = cx, y0 = cy; slope(260, -100); const yA = x => y0 - (x - x0)/260*100; rail(x0 + 20, yA(x0 + 20) - RAIL_H, x0 + 240, yA(x0 + 240) - RAIL_H); }
+    { const X = cx; flat(300); rail(X + 20, cy - 54, X + 280, cy - 54, 'line'); row(X + 30, cy - 70, 8, 32); pig(X + 150, cy - 30); }
+    { const x0 = cx, y0 = cy; slope(300, 100); const yA = x => y0 + (x - x0)/300*100; rail(x0 + 20, yA(x0 + 20) - RAIL_H, x0 + 280, yA(x0 + 280) - RAIL_H); for(let x = x0 + 40; x < x0 + 270; x += 30) cansL.push({x, y:yA(x) - RAIL_H - 14, got:false}); }
+    { const X = cx; flat(640); en('crew', {x:X + 140, y:cy, go:false, wr:0}); en('trolley', {x:X + 360, y:cy, go:false}); vend(X + 480, cy, 'boost'); }
+    kicker(60, 30); { const g0 = cx; gap(160); arc(g0 - 10, cy - 94, 7, 24, 44); }
+    { const X = cx; flat(820); en('crew', {x:X + 200, y:cy, go:false, wr:0}); dog(X + 400, cy); vend(X + 300, cy, 'life'); row(X + 600, cy - 14, 6, 20);
+      fightX = X + 720; signs.push({x:X + 690, y:cy, t:'ROOSEVELT'}); }
+    flat(520);
+  } else if(LEVEL.id === 'wyandanch'){
+    // ===== Long Island 3: Wyandanch. Quiet streets, the park, the LIRR platform and the train line =====
+    const dog = (x, y) => en('dog', {x, y, vx:0, st:'idle'}), pig = (x, y) => en('pigeon', {x0:x, y0:y, x, y, st:'perch'});
+    signs.push({x:70, y:160, t:'STRAIGHT PATH'});
+    flat(440); row(140, 146, 6, 18); pig(360, cy - 60);
+    { const X = cx; flat(620); for(const bx of [60, 340]){ rail(X + bx, cy - BENCH_H, X + bx + 160, cy - BENCH_H, 'bench'); benches.push({x1:X + bx, x2:X + bx + 160, y:cy}); } row(X + 70, cy - BENCH_H - 14, 6, 26); dog(X + 260, cy); en('crew', {x:X + 560, y:cy, go:false, wr:0}); }
+    kicker(50, 24); { const g0 = cx; gap(150); arc(g0 - 10, cy - 86, 6, 24, 40); }
+    // the platform: up the ramp, along the platform edge, the train roofs
+    { const x0 = cx, y0 = cy; slope(240, -70); const yA = x => y0 - (x - x0)/240*70; rail(x0 + 20, yA(x0 + 20) - RAIL_H, x0 + 220, yA(x0 + 220) - RAIL_H); }
+    { const X = cx; flat(900); rail(X + 20, cy - 2, X + 500, cy - 2, 'ledge'); for(let k = 0; k < 3; k++){ plat(X + 560 + k*120, cy - 50, 100); rail(X + 566 + k*120, cy - 52, X + 654 + k*120, cy - 52, 'ledge'); } row(X + 40, cy - 18, 14, 34); en('minion', {x:X + 300, minX:X + 200, maxX:X + 480, vx:44}); pig(X + 640, cy - 110); }
+    { const x0 = cx, y0 = cy; slope(240, 70); }
+    { const X = cx; flat(560); pads.push({x:X + 30, y:cy}); loop(X + 260, cy, 58); cps.push({x:X + 460, y:cy, hit:false}); }
+    for(let k = 0; k < 3; k++){ kicker(36, 16); { const g0 = cx; gap(140 + k*12); arc(g0 - 8, cy - 84, 5, 28, 36); } { const X = cx; flat(200); if(k !== 1) en('crew', {x:X + 110, y:cy, go:false, wr:0}); else vend(X + 100, cy, 'item'); } }
+    { const X = cx; flat(700); rail(X + 60, cy - RAIL_H, X + 460, cy - RAIL_H); for(let x = X + 80; x < X + 450; x += 30) cansL.push({x, y:cy - RAIL_H - 14, got:false}); en('trolley', {x:X + 580, y:cy, go:false}); vend(X + 640, cy, 'life'); }
+    { const X = cx; flat(820); en('crew', {x:X + 180, y:cy, go:false, wr:0}); dog(X + 380, cy); en('minion', {x:X + 520, minX:X + 440, maxX:X + 640, vx:44}); row(X + 600, cy - 14, 6, 20);
+      fightX = X + 720; signs.push({x:X + 690, y:cy, t:'WYANDANCH'}); }
+    flat(520);
+  } else if(LEVEL.id === 'brentwood'){
+    // ===== Long Island 4: Brentwood. Strip malls, parking lots, cart corrals and the loading docks =====
+    const dog = (x, y) => en('dog', {x, y, vx:0, st:'idle'}), pig = (x, y) => en('pigeon', {x0:x, y0:y, x, y, st:'perch'});
+    const corral = x => { plat(x, cy - 30, 70); rail(x + 4, cy - 32, x + 66, cy - 32, 'ledge'); };
+    signs.push({x:70, y:160, t:'SUFFOLK AVE'});
+    flat(440); row(140, 146, 6, 18); pig(380, cy - 60);
+    { const X = cx; flat(900); for(let k = 0; k < 4; k++) corral(X + 80 + k*180); row(X + 90, cy - 48, 16, 40); en('trolley', {x:X + 300, y:cy, go:false}); en('trolley', {x:X + 660, y:cy, go:false}); en('minion', {x:X + 500, minX:X + 420, maxX:X + 620, vx:46}); }
+    kicker(56, 26); { const g0 = cx; gap(160); arc(g0 - 10, cy - 90, 6, 26, 42); }
+    // the loading docks: up onto the dock, along it, off the end
+    { const X = cx; flat(800); plat(X + 100, cy - 60, 300); rail(X + 104, cy - 62, X + 396, cy - 62, 'ledge'); plat(X + 480, cy - 100, 180); rail(X + 486, cy - 102, X + 654, cy - 102, 'ledge'); row(X + 120, cy - 78, 8, 34); row(X + 500, cy - 118, 5, 34); vents.push({x:X + 440, y:cy, ph:.3}); dog(X + 720, cy); }
+    { const X = cx; flat(560); pads.push({x:X + 30, y:cy}); loop(X + 260, cy, 58); cps.push({x:X + 460, y:cy, hit:false}); }
+    { const x0 = cx, y0 = cy; slope(300, -110); const yA = x => y0 - (x - x0)/300*110; rail(x0 + 20, yA(x0 + 20) - RAIL_H, x0 + 280, yA(x0 + 280) - RAIL_H); }
+    { const X = cx; flat(160); pig(X + 80, cy - 40); }
+    { const x0 = cx, y0 = cy; slope(320, 110); const yA = x => y0 + (x - x0)/320*110; rail(x0 + 20, yA(x0 + 20) - RAIL_H, x0 + 300, yA(x0 + 300) - RAIL_H); for(let x = x0 + 40; x < x0 + 290; x += 30) cansL.push({x, y:yA(x) - RAIL_H - 14, got:false}); }
+    { const X = cx; flat(640); en('crew', {x:X + 140, y:cy, go:false, wr:0}); en('minion', {x:X + 400, minX:X + 300, maxX:X + 560, vx:46}); vend(X + 500, cy, 'item'); }
+    kicker(60, 30); { const g0 = cx; gap(170); arc(g0 - 10, cy - 96, 7, 26, 46); }
+    { const X = cx; flat(820); en('crew', {x:X + 200, y:cy, go:false, wr:0}); en('trolley', {x:X + 420, y:cy, go:false}); vend(X + 300, cy, 'life'); row(X + 600, cy - 14, 6, 20);
+      fightX = X + 720; signs.push({x:X + 690, y:cy, t:'BRENTWOOD'}); }
+    flat(520);
+  } else if(LEVEL.id === 'amityville'){
+    // ===== Long Island 5: Amityville. The Daisy Age block: porches, picket fences, backyard pools, the bay at the bottom of the street =====
+    const dog = (x, y) => en('dog', {x, y, vx:0, st:'idle'}), pig = (x, y) => en('pigeon', {x0:x, y0:y, x, y, st:'perch'});
+    const porch = (w, h) => { plat(cx + 40, cy - h, w); rail(cx + 44, cy - h - 2, cx + 36 + w, cy - h - 2, 'ledge'); };
+    signs.push({x:70, y:160, t:'BROADWAY'});
+    flat(440); row(140, 146, 6, 18); dog(380, cy);
+    for(let k = 0; k < 3; k++){ { porch(140, 44 + (k % 2)*16); const X = cx; flat(260); row(X + 50, cy - 62 - (k % 2)*16, 5, 26); if(k === 1) en('crew', {x:X + 220, y:cy, go:false, wr:0}); } kicker(36, 16); { const g0 = cx; gap(140 + k*12); arc(g0 - 8, cy - 84, 5, 26, 36); } }
+    // the backyard pool: drop in, carve, out the other side
+    { const x0 = cx; slope(120, 80); flat(160); slope(120, -80); arc(x0 + 40, cy + 30, 8, 40, 40); }
+    { const X = cx; flat(560); pads.push({x:X + 30, y:cy}); loop(X + 260, cy, 58); cps.push({x:X + 460, y:cy, hit:false}); }
+    { const X = cx; flat(800); rail(X + 60, cy - 30, X + 520, cy - 30, 'line'); row(X + 80, cy - 46, 14, 32); en('minion', {x:X + 640, minX:X + 560, maxX:X + 760, vx:46}); pig(X + 300, cy - 110); vend(X + 600, cy, 'item'); }
+    { const x0 = cx, y0 = cy; slope(360, 120); const yA = x => y0 + (x - x0)/360*120; rail(x0 + 20, yA(x0 + 20) - RAIL_H, x0 + 340, yA(x0 + 340) - RAIL_H); for(let x = x0 + 40; x < x0 + 330; x += 30) cansL.push({x, y:yA(x) - RAIL_H - 14, got:false}); }
+    { const X = cx; flat(600); en('crew', {x:X + 160, y:cy, go:false, wr:0}); dog(X + 380, cy); en('trolley', {x:X + 480, y:cy, go:false}); }
+    kicker(60, 30); { const g0 = cx; gap(170); arc(g0 - 10, cy - 96, 7, 26, 46); }
+    { const X = cx; flat(820); en('crew', {x:X + 200, y:cy, go:false, wr:0}); en('minion', {x:X + 420, minX:X + 340, maxX:X + 560, vx:46}); vend(X + 300, cy, 'life'); row(X + 600, cy - 14, 6, 20);
+      fightX = X + 720; signs.push({x:X + 690, y:cy, t:'AMITYVILLE'}); }
+    flat(520);
+  } else if(LEVEL.id === 'jonesbeach'){
+    // ===== Long Island 6 (finale): Jones Beach. The boardwalk and the water tower, then onto the jet ski across the Great South Bay. The first water level =====
+    const gull = (x, y) => en('pigeon', {x0:x, y0:y, x, y, st:'perch'});
+    signs.push({x:70, y:160, t:'JONES BEACH'});
+    flat(420); row(140, 146, 6, 18); gull(360, cy - 70);
+    { const X = cx; flat(900); for(const bx of [60, 360, 660]){ rail(X + bx, cy - BENCH_H, X + bx + 160, cy - BENCH_H, 'bench'); benches.push({x1:X + bx, x2:X + bx + 160, y:cy}); } row(X + 70, cy - BENCH_H - 14, 18, 40); en('crew', {x:X + 280, y:cy, go:false, wr:0}); en('ball', {x:X + 560, y:cy - 6, go:false}); gull(X + 820, cy - 80); }
+    for(let k = 0; k < 2; k++){ kicker(40, 18); { const g0 = cx; gap(150 + k*16); arc(g0 - 8, cy - 86, 5, 28, 38); } { const X = cx; flat(220); en('crew', {x:X + 120, y:cy, go:false, wr:0}); } }
+    // the water tower: up the stairs, round the tank, down
+    { const x0 = cx, y0 = cy; slope(300, -130); const yA = x => y0 - (x - x0)/300*130; rail(x0 + 20, yA(x0 + 20) - RAIL_H, x0 + 280, yA(x0 + 280) - RAIL_H); }
+    { const X = cx; flat(260); rail(X + 20, cy - 40, X + 240, cy - 40, 'line'); row(X + 30, cy - 56, 7, 32); gull(X + 130, cy - 20); }
+    { const x0 = cx, y0 = cy; slope(300, 130); const yA = x => y0 + (x - x0)/300*130; for(let x = x0 + 40; x < x0 + 290; x += 30) cansL.push({x, y:yA(x) - 20, got:false}); }
+    { const X = cx; flat(560); pads.push({x:X + 30, y:cy}); loop(X + 260, cy, 60); cps.push({x:X + 460, y:cy, hit:false}); }
+    // the jet ski: off the dock and out on the bay. Waves are the kickers, buoy lines are the rails
+    { const X = cx; flat(300); signs.push({x:X + 120, y:cy, t:'JET SKI'}); LV_JET.x = X + 240; LV_JET.y = cy; pads.push({x:X + 200, y:cy}); }
+    for(let k = 0; k < 5; k++){ const X = cx; flat(260); rail(X + 40, cy - 34, X + 220, cy - 34, 'line'); row(X + 50, cy - 50, 6, 30); if(k % 2) gull(X + 200, cy - 60); else en('ball', {x:X + 150, y:cy - 6, go:false}); kicker(60, 20 + k*4); arc(cx - 20, cy - 80, 6, 26, 36); }
+    { const X = cx; flat(700); pads.push({x:X + 40, y:cy}); row(X + 120, cy - 14, 12, 30); gull(X + 500, cy - 70); cps.push({x:X + 600, y:cy, hit:false}); }
+    for(let k = 0; k < 3; k++){ kicker(80, 34); { const X = cx; flat(280); row(X + 20, cy - 90, 6, 32); en('ball', {x:X + 200, y:cy - 6, go:false}); } }
+    { const X = cx; flat(1200); rail(X + 120, cy - 34, X + 560, cy - 34, 'line'); for(let x = X + 140; x < X + 550; x += 30) cansL.push({x, y:cy - 48, got:false}); row(X + 660, cy - 14, 10, 24); gull(X + 820, cy - 70);
+      fightX = X + 1100; signs.push({x:X + 1070, y:cy, t:'THE BAY'}); }
+    flat(520);
   } else if(LEVEL.id === 'lots'){
     // ===== Level 5: The Lots. A DIY spot on the empty lots at dusk: dirt rollers, shipping containers, junkyard dogs =====
     const dog = (x, y) => en('dog', {x, y, vx:0, st:'idle'});
@@ -2606,6 +2738,7 @@ function buildLevel(){
       hostile.filter(e => !drop.has(e)).forEach((e, i) => { if(drop.size < quota && i % 3 === 1) drop.add(e); });
       for(let i = ens.length - 1; i >= 0; i--) if(drop.has(ens[i])) ens.splice(i, 1); } }
   if(LEVEL.tut && lvDone('tut') && !OW.firstTut){ tips.length = 0; tgates.length = 0; }
+  LV.jet = {x:LV_JET.x, y:LV_JET.y};
   Object.assign(LV, {roof, segs, rails, cans:cansL, vends, ens, vents, pads, loops, cps, sprinks, plats, drains, signs, benches, girders, tips, tgates, did:{}, tower, fightZone, climb, fightX, endX, deathY:maxY+170, hmap, len});
 }
 function gY(x){ const i = x | 0; return (i < 0 || i >= LV.len) ? NaN : LV.hmap[i]; }
@@ -2625,7 +2758,7 @@ let runHits = 0;
 let RUN_FIN = false;
 function newRun(){ RUN_FIN = false; LOSTC.v = null; LOSTC.big = 0; if(typeof LV !== 'undefined' && LV){ LV.front = null; LV.frontY = null; LV.finCombo = 0; } P.hypeSum = 0;
   buildLevel();
-  score = 0; cans = 0; lives = runMode === 'time' ? 99 : 3 + (runMode === 'normal' || runMode === 'max' ? runLives : 0); meter = 0; rideTime = 0; cpIndex = -1; shake = 0;
+  LV.refilled = null; LV.died = 0; score = 0; cans = 0; lives = runMode === 'time' ? 99 : 3 + (runMode === 'normal' || runMode === 'max' ? runLives : 0); meter = 0; rideTime = 0; cpIndex = -1; shake = 0;
   runAssisted = lives > 3; if(runAssisted) runLives = 0;
   parts = []; pops = []; loose = []; resetCombo(); banner = null;
   spawnAt(30); cmeter = 1; modeEnd = null; lap = 1; runHits = 0; COACH.q = null; COACH.gap = 0; $('coach').hidden = true;
@@ -2876,7 +3009,7 @@ function die(){
   if(P.dead) return;
   if(runMode === 'horse'){ P.dead = 1.3; sfx.bail(); shake = 6; resetCombo(); horseResult(0); return; }
   if(runMode === 'meter' || runMode === 'strict'){ P.dead = 1.3; sfx.bail(); shake = 6; if(runMode === 'meter') bankCombo(); else loseCombo(); resetCombo(); endModeRun('WIPEOUT', ''); return; }
-  P.dead = 1.3; lives--; sfx.bail(); shake = 6; loseCombo(); resetCombo();
+  P.dead = 1.3; lives--; LV.died = (LV.died | 0) + 1; sfx.bail(); shake = 6; loseCombo(); resetCombo();
   banner = {text: lives >= 0 ? 'WIPEOUT' : 'GAME OVER', sub: lives >= 0 ? lives + (lives === 1 ? ' LIFE LEFT' : ' LIVES LEFT') : '', t:1.3, bad:true};
 }
 const overlap = (a, c) => a.x < c.x + c.w && a.x + a.w > c.x && a.y < c.y + c.h && a.y + a.h > c.y;
@@ -3089,7 +3222,7 @@ function rideTick(dt){
   if(coachTick(dt)) return;
   if(P.outro){ outroTick(dt); return; }
   rideTime += dt; ghostRecTick();
-  if(runMode === 'horse'){ if(HO.guard > 0) HO.guard -= dt; if(HO.cpuRide && !HO.cpuRide.ended && HO.cpuRide.t > .15 && hSkip()){ cpuSkipAll(); return; }
+  if(runMode === 'horse'){ if(HO.guard > 0) HO.guard -= dt; if(HO.cpuRide && !HO.cpuRide.ended && HO.cpuRide.t > .15 && hSkip()){ cpuSkip(); return; }
     if(HO.pend && hSkip()){ cpuSkipAll(); return; } if(HO.cpuRide) cpuRideInput(dt); horseAttemptTick(dt); }
   if(LV.tips) for(const q of LV.tips) if(q.meter && !q.done && P.x >= q.x){ q.done = true; meter = Math.max(meter, q.meter); }
   if(ONL.battle) battleTick();
@@ -3277,6 +3410,15 @@ Object.assign(THEMES, {
   kills:{ sky:['#6888fc','#a4e4fc','#c4f0fc','#d8f878','#b8f818','#a4e4fc','#fce0a8'], gnd:{top:'#a87838', topD:'#784818', stripe:['#58d854','#784818'], body:'#784818', dark:'#503000', light:'#a87838'} },
   graveyard:{ sky:['#000000','#00005c','#4428bc','#6844fc','#9878f8','#f87858','#fca044'], gnd:{top:'#784818', topD:'#503000', stripe:['#f83800','#7c7c7c'], body:'#503000', dark:'#301800', light:'#784818'} }
 });
+Object.assign(THEMES, {
+  hempstead:{ sky:['#3cbcfc','#6888fc','#a4e4fc','#c4f0fc','#fce0a8','#f8d878','#fca044'], gnd:{top:'#bcbcbc', topD:'#7c7c7c', stripe:['#f83800','#fcfcfc'], body:'#7c7c7c', dark:'#5a5a5a', light:'#bcbcbc'} },
+  roosevelt:{ sky:['#0058f8','#3cbcfc','#6888fc','#a4e4fc','#fce0a8','#fca044','#f87858'], gnd:{top:'#fcfcfc', topD:'#bcbcbc', stripe:['#f8b800','#58d854'], body:'#7c7c7c', dark:'#5a5a5a', light:'#bcbcbc'} },
+  wyandanch:{ sky:['#6888fc','#a4e4fc','#c4f0fc','#c4f0fc','#fce0a8','#f8d878','#fca044'], gnd:{top:'#bcbcbc', topD:'#7c7c7c', stripe:['#f8b800','#3cbcfc'], body:'#5a5a5a', dark:'#3a3a3a', light:'#7c7c7c'} },
+  brentwood:{ sky:['#f87858','#fca044','#f8d878','#fce0a8','#c4f0fc','#a4e4fc','#6888fc'], gnd:{top:'#3a3a3a', topD:'#1b1b1b', stripe:['#fcfcfc','#f8b800'], body:'#3a3a3a', dark:'#1b1b1b', light:'#5a5a5a'} },
+  amityville:{ sky:['#0058f8','#3cbcfc','#a4e4fc','#c4f0fc','#fce0a8','#f8d878','#d8f878'], gnd:{top:'#fcfcfc', topD:'#bcbcbc', stripe:['#f8b800','#f878f8'], body:'#7c7c7c', dark:'#5a5a5a', light:'#bcbcbc'} },
+  jonesbeach:{ sky:['#0058f8','#3cbcfc','#3cbcfc','#a4e4fc','#c4f0fc','#fce0a8','#f8d878'], gnd:{top:'#d8a868', topD:'#a87838', stripe:['#fcfcfc','#3cbcfc'], body:'#a87838', dark:'#784818', light:'#d8a868'} }
+});
+Object.assign(BG_HAZE, {hempstead:'#fce0a8', roosevelt:'#fca044', wyandanch:'#c4f0fc', brentwood:'#fce0a8', amityville:'#d8f878', jonesbeach:'#c4f0fc'});
 Object.assign(BG_HAZE, {parkhill:'#fce0a8', stapleton:'#c4f0fc', ferry:'#f8d878', kills:'#d8f878', graveyard:'#9878f8'});
 Object.assign(BG_HAZE, {marcy:'#fce0a8', bedstuy:'#c4f0fc', fulton:'#f8b8f8', bville:'#d8b8f8', gowanus:'#0000bc', flatbush:'#fce0a8', banks:'#9878f8', coney:'#00005c'});
 Object.assign(QBG, (() => {
@@ -3381,7 +3523,31 @@ Object.assign(QBG, (() => {
         for(let x = 0; x < 640; x += 160){ const h = 30 + r()*20; POLY(n, [[x, 110], [x + 10, 110 - h], [x + 120, 110 - h - 6], [x + 140, 110]], ink); POLY(n, [[x + 2, 110], [x + 12, 111 - h], [x + 118, 105 - h], [x + 136, 110]], '#784818');
           for(let k = 16; k < 116; k += 14) R(n, x + k, 110 - h + 8, 6, 3, '#a81000'); L(n, x + 70, 104 - h, x + 90, 40, '#503000', 3); }
         R(n, 0, 104, 640, 6, '#00005c'); },
-      farFill:'#00005c', nearFill:'#301800' }
+      farFill:'#00005c', nearFill:'#301800' },
+    // ---- v84 Long Island ----
+    hempstead:{ far(f, r){ skyline(f, r, ['#7c7c7c','#a0522d','#bcbcbc'], 30, 80, .15); },
+      near(n, r){ let x = 0; while(x < 640){ const w = 60 + r()*20, c = ['#a0522d','#f0d0b0','#bcbcbc','#ac7c00'][(r()*4)|0]; R(n, x - 1, 39, w + 2, 72, ink); R(n, x, 40, w, 70, c); R(n, x + 6, 70, w - 12, 34, ink); R(n, x + 7, 71, w - 14, 32, '#a4e4fc'); R(n, x, 62, w, 6, ['#f83800','#3cbcfc','#58d854'][(r()*3)|0]); x += w + 3; }
+        { const tx = 300; R(n, tx, 0, 4, 40, ink); for(let k = 0; k < 4; k++){ L(n, tx + 2, 4, tx - 14 + k*10, 0, '#7c7c7c', 1); } DISC(n, tx + 2, 2, 3, '#f83800'); } }, // the college radio mast
+      farFill:'#bcbcbc', nearFill:'#5a5a5a' },
+    roosevelt:{ far(f, r){ for(let x = 0; x < 512; x += 50) { DISC(f, x + 25, 120, 30, '#2f9e55'); } },
+      near(n, r){ for(let x = 0; x < 640; x += 90){ const c = ['#f0d0b0','#a4e4fc','#fce0a8','#d8b8f8'][(x/90|0) % 4]; R(n, x + 9, 59, 72, 51, ink); R(n, x + 10, 60, 70, 50, c); POLY(n, [[x + 4, 62], [x + 45, 30], [x + 86, 62]], ink); POLY(n, [[x + 8, 61], [x + 45, 34], [x + 82, 61]], '#881400'); R(n, x + 38, 84, 14, 26, '#503000'); R(n, x + 16, 70, 14, 12, '#3cbcfc'); R(n, x + 60, 70, 14, 12, '#3cbcfc'); } },
+      farFill:'#2f9e55', nearFill:'#5a5a5a' },
+    wyandanch:{ far(f, r){ for(let x = 0; x < 512; x += 40) DISC(f, x + 20, 118, 26, x % 80 ? '#2f9e55' : '#4cc47a'); },
+      near(n, r){ R(n, 0, 70, 640, 6, ink); R(n, 0, 71, 640, 4, '#7c7c7c'); for(let k = 0; k < 640; k += 60){ R(n, k, 76, 6, 34, ink); R(n, k + 1, 76, 4, 34, '#5a5a5a'); }
+        for(let x = 20; x < 640; x += 220){ R(n, x - 1, 40, 162, 30, ink); R(n, x, 41, 160, 28, '#bcbcbc'); R(n, x, 52, 160, 4, '#5a3a8a'); for(let k = 8; k < 150; k += 18) R(n, x + k, 44, 10, 7, '#a4e4fc'); } }, // the LIRR train on the embankment
+      farFill:'#2f9e55', nearFill:'#3a3a3a' },
+    brentwood:{ far(f, r){ skyline(f, r, ['#7c7c7c','#5a5a5a','#bcbcbc'], 20, 50, .1); },
+      near(n, r){ let x = 0; while(x < 640){ const w = 110 + r()*40, c = ['#f8b800','#f83800','#3cbcfc','#58d854'][(r()*4)|0]; R(n, x - 1, 49, w + 2, 62, ink); R(n, x, 50, w, 60, '#fce0a8'); R(n, x, 50, w, 12, c); R(n, x + 8, 74, w - 16, 30, ink); R(n, x + 9, 75, w - 18, 28, '#a4e4fc'); x += w + 4; }
+        for(let k = 30; k < 640; k += 130){ R(n, k, 10, 3, 40, ink); R(n, k - 14, 8, 30, 10, ink); R(n, k - 13, 9, 28, 8, '#f83800'); } }, // strip mall signs on poles
+      farFill:'#7c7c7c', nearFill:'#1b1b1b' },
+    amityville:{ far(f, r){ R(f, 0, 120, 512, 30, '#0058f8'); for(let k = 0; k < 512; k += 8) R(f, k, 124 + (k % 3)*7, 5, 1, '#a4e4fc'); for(let x = 0; x < 512; x += 70) DISC(f, x + 30, 112, 22, '#2f9e55'); },
+      near(n, r){ for(let x = 0; x < 640; x += 100){ R(n, x + 9, 49, 82, 61, ink); R(n, x + 10, 50, 80, 60, ['#fcfcfc','#fce0a8','#f8b8f8'][(x/100|0) % 3]); R(n, x + 4, 76, 92, 4, '#503000'); for(let k = 6; k < 92; k += 10) R(n, x + 4 + k, 80, 2, 30, '#fcfcfc');
+          for(let d = 0; d < 4; d++){ const fx = x + 14 + d*20; R(n, fx, 98, 2, 8, '#2f9e55'); DISC(n, fx + 1, 97, 3, '#fcfcfc'); R(n, fx, 96, 2, 2, '#f8b800'); } } }, // porches and daisies
+      farFill:'#0058f8', nearFill:'#5a5a5a' },
+    jonesbeach:{ far(f, r){ R(f, 0, 110, 512, 40, '#0058f8'); for(let k = 0; k < 512; k += 9) R(f, k, 114 + (k % 4)*8, 5, 1, '#a4e4fc');
+        { const tx = 260; R(f, tx - 8, 30, 16, 80, ink); R(f, tx - 7, 31, 14, 79, '#d8a868'); POLY(f, [[tx - 12, 32], [tx, 10], [tx + 12, 32]], '#a81000'); } }, // the water tower
+      near(n, r){ R(n, 0, 90, 640, 20, '#d8a868'); for(let k = 0; k < 640; k += 6) R(n, k, 90, 1, 20, '#a87838'); for(let x = 40; x < 640; x += 160){ R(n, x, 40, 3, 50, ink); POLY(n, [[x - 26, 44], [x + 1, 30], [x + 28, 44]], ['#f83800','#3cbcfc','#f8b800'][(x/160|0) % 3]); } }, // boardwalk and umbrellas
+      farFill:'#0058f8', nearFill:'#a87838' }
   };
 })());
 
@@ -3788,6 +3954,7 @@ const eC = document.createElement('canvas'); eC.width = 64; eC.height = 64; cons
 const eS = document.createElement('canvas'); eS.width = 64; eS.height = 64; const gES = eS.getContext('2d');
 const eO = document.createElement('canvas'); eO.width = 64; eO.height = 64; const gEO = eO.getContext('2d');
 const crewLook = {skin:2, hair:0, top:1, pants:4, helmet:3, ride:3};
+const LV_GUARD_LOOK = {v:2, name:'SECURITY', skin:3, hair:1, hairC:0, top:0, topC:6, bot:0, botC:10, shoe:3, shoeC:10, hat:2, hatC:6, ride:0, rm:0, acc:0, body:0};
 function outlined(sx, sy, flip, fn, sc){
   sc = sc || 1;
   gEC.clearRect(0, 0, 64, 64); gEC.save(); gEC.translate(32, 50); if(flip) gEC.scale(-1, 1); fn(gEC); gEC.restore();
@@ -3821,12 +3988,10 @@ function drawEnemy(e, sx, sy, t){
       L(g, 6, -30, 14, -2, '#ac7c00', 2); R(g, 10, -4, 10, 4, '#f8b800'); for(let k = 0; k < 5; k++) R(g, 10 + k*2, 0, 1, 2, '#ac7c00');
     }, 1.0);
   } else if(e.type === 'minion'){
-    outlined(sx, sy, e.vx < 0, g => {
-      R(g, -5, -12, 4, 12 - fr*2, '#26307a'); R(g, 1, -12, 4, 12 - (1-fr)*2, '#26307a'); R(g, -6, -2, 5, 2, '#141018'); R(g, 1, -2, 5, 2, '#141018');
-      R(g, -7, -25, 14, 13, '#6fb0ff'); R(g, -7, -25, 2, 13, '#4a8ae0'); R(g, -7, -13, 14, 2, '#141018'); R(g, 2, -22, 3, 3, C.gold);
-      DISC(g, 0, -31, 6, '#f0b48a'); R(g, -6, -38, 12, 4, '#26307a'); R(g, 2, -35, 7, 2, '#26307a'); eye(g, 1, -32); R(g, 1, -27, 4, 1, '#7a2c2c');
-      R(g, 6, -21, 6, 3, '#6fb0ff'); R(g, 11, -21, 5, 3, '#222'); R(g, 16, -21, 2, 3, '#fff2a8');
-    }, 1.0);
+    // v84: security drawn with the rider's own figure art (navy uniform, cap, flashlight), walking
+    { const lk = rideLook(LV_GUARD_LOOK, 'board'), step = ((t*6 + e.x*.01)|0) % 4, fig = rcFigureCanvas(lk, 'down', ['stand', 'pushB', 'stand', 'pushD'][step], false), left = e.vx < 0;
+      b.save(); b.translate(Math.round(sx), Math.round(sy)); if(!left) b.scale(-1, 1); b.drawImage(fig, -Math.round(fig.width/2), -fig.height + 1);
+      R(b, -Math.round(fig.width/2) - 5, -22, 6, 3, C.ink); R(b, -Math.round(fig.width/2) - 7, -22, 2, 3, '#fff2a8'); b.restore(); }
     b.globalAlpha = .25; POLY(b, e.vx < 0 ? [[sx-20,sy-25],[sx-42,sy-33],[sx-42,sy-15],[sx-20,sy-21]] : [[sx+20,sy-25],[sx+42,sy-33],[sx+42,sy-15],[sx+20,sy-21]], '#fff2a8'); b.globalAlpha = 1;
   } else if(e.type === 'scooter'){
     outlined(sx, sy, true, g => {
@@ -3909,10 +4074,23 @@ function riderPose(){
   return {pose, prog, cr};
 }
 const tintC = document.createElement('canvas'); tintC.width = RS; tintC.height = RS; const gTint = tintC.getContext('2d');
+// v84: the jet ski. Your rider crouched on a hull, in your ride's colours; tricks still spin and flip the whole thing
+const jetC = document.createElement('canvas'); jetC.width = RS; jetC.height = RS; const jetG = jetC.getContext('2d');
+function jetSprite(rp){ const lk = rideLook(null, runVeh), g = jetG; g.clearRect(0, 0, RS, RS); g.imageSmoothingEnabled = false;
+  const fig = rcFigureCanvas(lk, rp.pose === 'air' || P.state === 'air' ? 'out' : 'bars', 'crouch', false);
+  g.save(); g.translate(ROX, ROY); g.scale(-1, 1);
+  g.drawImage(fig, -12, -34);
+  const hull = [[-20, -10], [16, -10], [22, -6], [18, 0], [-18, 0], [-22, -6]]; POLY(g, hull.map(([x, y]) => [x - 1, y - 1]), C.ink); POLY(g, hull, '#fcfcfc');
+  R(g, -20, -6, 40, 3, lk.ride); R(g, -6, -14, 10, 5, C.ink); R(g, -5, -13, 8, 3, lk.ride); R(g, 4, -17, 2, 6, C.ink);
+  g.restore(); return jetC; }
+function jetWater(cx, cy, t){ const J = LV.jet; if(!J || !J.x) return; const x0 = Math.max(0, J.x - cx), y0 = J.y - cy + 2; if(x0 > W) return;
+  R(b, x0, y0, W - x0, H - y0 + 20, '#0058f8'); R(b, x0, y0, W - x0, 3, '#a4e4fc');
+  for(let k = 0; k < 40; k++){ const xx = x0 + ((k*53 + (t*30|0)) % Math.max(1, W - x0)), yy = y0 + 8 + (k*17) % 60; R(b, xx, yy, 6, 1, '#3cbcfc'); }
+  if(x0 > 0){ R(b, x0 - 30, y0 - 4, 34, 6, C.ink); R(b, x0 - 29, y0 - 3, 32, 4, '#8a5a2b'); } }
 function drawRider(t){
   if(P.dead && P.y > LV.deathY) return;
   const rp = riderPose();
-  const spr = paintRider(rp.pose, rp.prog, P.crank, rp.cr, null, null, P.wr);
+  const onJet = LV.jet && LV.jet.x && P.x >= LV.jet.x - 20, spr = onJet ? jetSprite(rp) : paintRider(rp.pose, rp.prog, P.crank, rp.cr, null, null, P.wr);
   let rot = P.rot;
   if(P.trick && P.trick.def.rot) rot -= P.dir * TAU * Math.min(1, P.trick.t / P.trick.def.d);
   if(P.inv > 0 && !P.dead && ((t*14)|0) % 2) b.globalAlpha = .4;
@@ -4037,7 +4215,10 @@ function saveEntry(){
   $('initBox').hidden = true; $('hsEnd').hidden = false; renderTable($('hsEnd'), idx, undefined, localOnly);
   $('endBtns').hidden = false; endFocus(); sfx.cp();
 }
+// v84: every can you picked up in the run refills the paint tank, in every mode (cans knocked loose still count: you grabbed them)
+function paintRefill(){ if(LV.refilled != null) return LV.refilled; const got = (LV.cans || []).filter(q => q.got).length, c0 = Cred.st(), before = c0.tank | 0; c0.tank = Math.min(tankMax(), before + got); LV.refilled = c0.tank - before; saveProg(); return LV.refilled; }
 function showEnd(total, gr){
+  if(runMode !== 'normal' && runMode !== 'horse' && !(LEVEL && LEVEL.tut)){ const pr = paintRefill(), c0 = Cred.st(); $('endStats').innerHTML += `<span>Paint refilled</span><b>${pr ? '+' + pr : 'TANK FULL'} · ${c0.tank | 0}/${tankMax()}</b>`; }
   if(OW.firstTut && LEVEL.tut && lvDone('tut')){ OW.back = true; OW.firstTut = false; OW.welcome = true; }
   setMode('result'); $('btnAgain').textContent = OW.welcome ? 'Into the Bronx' : OW.back ? 'Back to the city' : 'Ride again'; endDupes();
   const offBoard = (runMode === 'max' || runMode === 'meter' || runMode === 'time') && !RUN_FIN;
@@ -4067,10 +4248,10 @@ function showResults(){
   const finishBonus = 5000 + (fightEntry.hits === 0 ? 3000 : 0);
   const total = fightEntry.rideScore + timeBonus + canBonus + finishBonus;
   try { dailyEvent('score', total, LEVEL.id); } catch(e) {}
-  const gr = grade(total);
+  let gr = grade(total); if(gr === 'S' && LV.died) gr = 'A'; // v84: no S if you lost a life
   const prevBest = prog.best[LEVEL.id];
   if(runMode === 'normal' && LV.cans.length && fightEntry.cans >= LV.cans.length) lvDoneRec(LEVEL.id).cans = 1;
-  { const c0 = Cred.st(), before = c0.tank | 0; c0.tank = Math.min(tankMax(), before + fightEntry.cans); fightEntry.paint = c0.tank - before; }
+  fightEntry.paint = paintRefill();
   if(!prevBest || GRADE_ORDER.indexOf(gr) < GRADE_ORDER.indexOf(prevBest)) prog.best[LEVEL.id] = gr;
   let unlockMsg = '';
   if(LI + 1 < LEVELS.length && prog.unlocked < LI + 2){ prog.unlocked = LI + 2; unlockMsg = ' · ' + LEVELS[LI + 1].name + ' unlocked'; }
@@ -4089,7 +4270,7 @@ function showResults(){
     `<span>Ride time ${mm}:${ss}</span><b>+${fmt(timeBonus)}</b>` +
     `<span>${LEVEL.items.charAt(0) + LEVEL.items.slice(1).toLowerCase()} held (${fightEntry.cans} × 100${allCans ? ', full set ×2' : ''})</span><b>+${fmt(canBonus)}</b>` +
     `<span>Finish${fightEntry.hits === 0 ? ' (no hits, +3,000)' : ''}</span><b>+${fmt(finishBonus)}</b>` +
-    (LV.finCombo ? `<span>Finish line combo</span><b>+${fmt(LV.finCombo)}</b>` : '') + (LOSTC.big >= 10000 ? `<span>Biggest bail</span><b style="color:var(--red)">-${fmt(LOSTC.big)}</b>` : '') + `<span>Total</span><b>${fmt(total)}</b>` + (fightEntry.paint ? `<span>Paint refilled</span><b>+${fightEntry.paint} (${Cred.st().tank}/${tankMax()})</b>` : '') + bronxPctHtml();
+    (LV.finCombo ? `<span>Finish line combo</span><b>+${fmt(LV.finCombo)}</b>` : '') + (LOSTC.big >= 10000 ? `<span>Biggest bail</span><b style="color:var(--red)">-${fmt(LOSTC.big)}</b>` : '') + `<span>Total</span><b>${fmt(total)}</b>` + ((LEVEL.tut ? '' : `<span>Paint refilled</span><b>${fightEntry.paint ? '+' + fightEntry.paint : 'TANK FULL'} · ${Cred.st().tank | 0}/${tankMax()}</b>`)) + bronxPctHtml();
   $('endGrade').textContent = gr;
   const firstClear = LEVEL.finale && !prevBest, earned = Wallet.credit(Math.floor(total/100) + 25 + ({S:30, A:20, B:10}[gr] || 0) + (firstClear ? 300 : 0), 'level');
   if(prog.skipped[LEVEL.id]){ delete prog.skipped[LEVEL.id]; saveProg(); }
@@ -4157,6 +4338,7 @@ function owBuild(){
   if(curArea() === 'queens') return qBuild();
   if(curArea() === 'brooklyn') return bkBuild();
   if(curArea() === 'staten') return siBuild();
+  if(curArea() === 'li') return liBuild();
   OWG.fill(TL.BLD);
   // roads (3 tiles wide)
   tRect(0, 23, 71, 25, TL.ROAD); tRect(0, 39, 71, 41, TL.ROAD);
@@ -4257,6 +4439,7 @@ function owRender(){
   if(curArea() === 'queens'){ qDecor(g, r); return; }
   if(curArea() === 'brooklyn'){ bkDecor(g, r); return; }
   if(curArea() === 'staten'){ siDecor(g, r); return; }
+  if(curArea() === 'li'){ liDecor(g, r); return; }
   // the el station on the corner by the yard: closed for now (train travel comes later)
   { const X = 60*TS, Y = 45*TS; R(g, X - 2, Y - 10, 3*TS + 4, 12, C.ink); R(g, X - 1, Y - 9, 3*TS + 2, 10, '#00a800');
     R(g, X + 4, Y + 3, 3*TS - 8, 11, C.ink); R(g, X + 5, Y + 4, 3*TS - 10, 9, '#3a2e48'); L(g, X + 4, Y + 3, X + 3*TS - 4, Y + 14, '#f8b800', 2); L(g, X + 3*TS - 4, Y + 3, X + 4, Y + 14, '#f8b800', 2); }
@@ -4326,6 +4509,10 @@ function owRider(g, x, y, dir, f, veh, rl, m, moving, lkp, fx, noSh){
     if(side){ R(g, x - 10, y - 4, 20, 4, C.ink); R(g, x - 9, y - 3, 18, 2, col); R(g, x - 9, y - 3, 18, 1, shade(col, 1.3)); R(g, x - 7, y - 1, 3, 2, C.ink); R(g, x + 4, y - 1, 3, 2, C.ink); R(g, x - 6, y, 1, 1, rc.whl); R(g, x + 5, y, 1, 1, rc.whl); }
     else { R(g, x - 4, y - 11, 8, 15, C.ink); R(g, x - 3, y - 10, 6, 13, col); R(g, x - 3, y - 10, 6, 1, rc.acc); R(g, x - 3, y + 2, 6, 1, rc.acc); }
     drawDoll(g, rl, x, y - 2, dir, f, 'ride');
+  } else if(veh === 'jetski'){ // v84: top-down jet ski, wake behind it
+    const wv = ((performance.now()/120)|0) % 2; if(side){ R(g, x - 13, y - 5, 26, 8, C.ink); R(g, x - 12, y - 4, 24, 6, '#fcfcfc'); R(g, x - 12, y - 1, 24, 2, col); R(g, x + s*8, y - 3, 4, 2, C.ink); R(g, x - s*16 - 2, y - 1 + wv, 4, 2, '#a4e4fc'); }
+    else { R(g, x - 6, y - 12, 12, 20, C.ink); R(g, x - 5, y - 11, 10, 18, '#fcfcfc'); R(g, x - 5, y - 3, 10, 2, col); R(g, x - 2, y + 8 + wv, 4, 3, '#a4e4fc'); }
+    drawDoll(g, rl, x, y - 3, dir, f, 'ride');
   } else if(veh === 'bmx'){
     if(side){ RING(g, x - 7, y - 4, 4, C.ink, 1, 2); RING(g, x + 7, y - 4, 4, C.ink, 1, 2); R(g, x - 7, y - 4, 1, 1, rc.whl); R(g, x + 7, y - 4, 1, 1, rc.whl);
       L(g, x - 7, y - 4, x + 1, y - 10, col, 2); L(g, x + 1, y - 10, x + 7, y - 4, col, 2); L(g, x - 2, y - 4, x + 1, y - 10, dk, 2); }
@@ -4409,9 +4596,10 @@ function guardsTick(dt){
     } else if(gd.st === 'chase'){
       gd.chaseT += dt; const sp = gd.chaseT < 0 ? 0 : (108 + Math.min(22, gd.chaseT*7))*areaDiff();
       if(sp) guardMove(gd, OW.x, OW.y, sp, dt); else gd.dir = Math.abs(OW.x - gd.x) > Math.abs(OW.y - gd.y) ? (OW.x > gd.x ? 2 : 1) : (OW.y > gd.y ? 0 : 3);
-      const out = !zoneNear(z, OW.x, OW.y, areaDiff() > 1 ? 4 : 3), far = d > 210 + Math.round((areaDiff() - 1)*300);
-      if(OW.inDoor || (!OW.ride && !OW.paint) || !heatOK){ gd.st = 'return'; toast(OW.inDoor ? 'YOU DUCKED INTO A SHOP. HEAT GONE' : 'SECURITY GAVE UP'); }
-      else if(out || far){ gd.lose += dt; if(gd.lose > (far ? .6 : 1.2)){ gd.st = 'return'; toast('YOU LOST SECURITY'); } }
+      // v84: once they're after you they stay after you: only a shop door, a race, or really getting away loses them
+      const out = !zoneNear(z, OW.x, OW.y, areaDiff() > 1 ? 5 : 4), far = d > 300 + Math.round((areaDiff() - 1)*300);
+      if(OW.inDoor || OW.race){ gd.st = 'return'; toast(OW.inDoor ? 'YOU DUCKED INTO A SHOP. HEAT GONE' : 'SECURITY GAVE UP'); }
+      else if(out && far){ gd.lose += dt; if(gd.lose > 1.5){ gd.st = 'return'; toast('YOU LOST SECURITY'); } }
       else gd.lose = Math.max(0, gd.lose - dt);
       if(gd.st === 'chase' && gd.chaseT > 0 && d < 10) return guardCatch(gd, z);
       if(gd.st === 'chase') chasing = gd;
@@ -4489,9 +4677,16 @@ const PAINTS = {
 const PAINT_KEYS = ['basic', 'chrome', 'gold', 'seven'];
 // v79: some cities have their own paint shop
 const LEE_XY = [20, 24], DECK_XY = [22, 11];
-const PAINT_SHOP = () => curArea() === 'staten' ? {who:'RICO', shop:'SHAOLIN SPRAY'} : curArea() === 'brooklyn' ? {who:'SMOKE', shop:'KINGS COUNTY CANS'} : curArea() === 'queens' ? {who:'DEZ', shop:'PHUN FACTORY SUPPLY'} : {who:'JOJO', shop:'JOJO\u2019S CANS'};
+const PAINT_SHOP = () => curArea() === 'li' ? {who:'ZAY', shop:'STRONG ISLAND SUPPLY'} : curArea() === 'staten' ? {who:'RICO', shop:'SHAOLIN SPRAY'} : curArea() === 'brooklyn' ? {who:'SMOKE', shop:'KINGS COUNTY CANS'} : curArea() === 'queens' ? {who:'DEZ', shop:'PHUN FACTORY SUPPLY'} : {who:'JOJO', shop:'JOJO\u2019S CANS'};
 const HEAVEN_X = 3, CAUGHT_FINE = .1;
-const CRED_GATES = {g1:25, g2:75, g3:200};
+const CRED_GATES = {lg1:120, lg2:360, lg3:600, g1:25, g2:75, g3:200, qg1:40, qg2:120, qg3:300, bg1:60, bg2:180, bg3:450, sg1:90, sg2:270};
+// v84: every city's errand gates also open on your name (Matt: cred has to matter in every city, new ones included)
+const CRED_NPC = {wes:'lg1', skeet:'lg2', skipper:'lg3', raheem:'qg1', tina:'qg2', okafor:'qg3', ray:'bg1', willie:'bg2', kaz:'bg3', deckhand:'sg1', captain:'sg2'};
+const CRED_ITEMS = {lg1:['record'], lg2:['tape'], lg3:['prop'], qg1:['crate', 'cans_h'], qg2:['metrocard'], qg3:['keys'], bg1:['clippers_b', 'clippers'], bg2:['radio'], bg3:['deck'], sg1:['walkie'], sg2:['compass']};
+const CRED_LINE = {lg1:'DJ WES SHOUTS YOU OUT ON THE STATION. WYANDANCH HEARD IT.', lg2:'SKEETER VOUCHES FOR YOU. AMITYVILLE IS OPEN.', lg3:'THE SKIPPER TOSSES YOU THE KEYS TO A JET SKI. THE WATER IS YOURS.', qg1:'TELL THE COLISEUM RAHEEM SAID YOU\u2019RE GOOD.', qg2:'TINA LETS YOU THROUGH THE TURNSTILE. THE 7 IS OPEN.', qg3:'MR. OKAFOR UNLOCKS THE PARK GATE FOR YOU.', bg1:'BIG RAY CALLS THE MALL. FULTON STREET IS OPEN.', bg2:'OLD WILLIE OPENS THE CANAL GATE.', bg3:'KAZ TELLS THE CREW. THE BANKS ARE OPEN.', sg1:'JOE WAVES YOU ONTO THE BOAT. THE FERRY IS OPEN.', sg2:'THE CAPTAIN SHOWS YOU THE WAY OUT TO THE WRECKS.'};
+function credNameGate(n){ const g = CRED_NPC[n.id]; if(!g || owFlag(g) || !credGateOK(g)) return false;
+  owSetFlag(g); if(g === 'lg3') owSetFlag('jetski'); for(const it of CRED_ITEMS[g] || []) while(owHas(it)) owGive(it, -1); sfx.cp(); owRender();
+  say(n.name, ['HOLD ON. YOU\u2019RE ' + credName() + '? YOUR NAME IS ON EVERY GOOD WALL IN ' + AREA_NAMES[curArea()] + '.', 'FORGET THE FAVOUR. ' + CRED_LINE[g]]); return true; }
 // h: a heaven spot up on a roof (rooftop billboard, reached from the north side). Everything else is a wall facing south.
 const SPOTS = [
   {id:'w1', x:22, y:6,  zone:'site'}, {id:'w2', x:24, y:6, zone:'site'}, {id:'h1', x:13, y:4, zone:'site', heaven:true},
@@ -4507,6 +4702,7 @@ const CREWS_BY = {
   bronx:[{id:'npc:tc5', n:'KRAZY 5', col:'#ff3b4e'}, {id:'npc:yk', n:'TATTED CRU', col:'#33e0ff'}, {id:'npc:cc', n:'THUNDER WRITERS', col:'#9be564'}],
   queens:[{id:'npc:qm', n:'DON\u2019S MOB', col:'#ffd23f'}, {id:'npc:qp', n:'PHUN CREW', col:'#ff5d9e'}, {id:'npc:q7', n:'7 YARD', col:'#9a4dff'}],
   brooklyn:[{id:'npc:b7', n:'DEADLY 7', col:'#ff3b4e'}, {id:'npc:bx', n:'XV KREW', col:'#33e0ff'}, {id:'npc:bl', n:'LAST STANDING', col:'#f8b800'}],
+  li:[{id:'npc:l1', n:'LIRR BOMBERS', col:'#58d854'}, {id:'npc:l2', n:'SOUTH SHORE KINGS', col:'#3cbcfc'}, {id:'npc:l3', n:'STRONG ISLAND WRITERS', col:'#f83800'}],
   staten:[{id:'npc:s1', n:'SHAOLIN WRITERS', col:'#ffd23f'}, {id:'npc:s2', n:'NORTH SHORE KINGS', col:'#3cbcfc'}, {id:'npc:s3', n:'FERRY BOMBERS', col:'#ff8a3d'}]};
 const CREWS = [].concat(...Object.values(CREWS_BY));
 const spotArea = id => { for(const a in AREAS) if((AREAS[a].spots || []).some(q => q.id === id)) return a; return 'bronx'; };
@@ -4711,6 +4907,12 @@ function drawSpots(cx, cy, t){
     const st = spotStand(sp), d = Math.hypot(st.x - OW.x, st.y - OW.y);
     if(d < 90 && !(isMine(s) && !paintStops(s, c).length)){ const yy = (sp.heaven ? Y - 18 : Y - 6) + Math.round(Math.sin(t*5)*1.5); R(b, X - 2, yy - 5, 5, 8, C.ink); R(b, X - 1, yy - 4, 3, 6, '#ff5d9e'); R(b, X - 1, yy - 6, 3, 2, C.ink); R(b, X, yy - 6, 1, 1, '#fcfcfc'); } }
 }
+const LOST_PIX_LI = {
+  record:{p:{o:'#151515', b:'#3a3a3a', r:'#151515', l:'#f83800'}, g:['oooooooooo','obbbbbbbbo','obooooooobo'.slice(0,10),'obrrrrrrbo','obrrllrrbo','obrrrrrrbo','oooooooooo']},
+  tape:{p:{o:'#151515', w:'#fcfcfc', g:'#7c7c7c', y:'#f8b800'}, g:['oooooooooo','owwwwwwwwo','owyyyyyywo','owgowwogwo','owwwwwwwwo','oooooooooo']},
+  prop:{p:{o:'#151515', y:'#ffd23f', Y:'#ac7c00'}, g:['..oo..oo..','.oyyooyyo.','..oyyyyo..','...oYYo...','..oyyyyo..','.oyyo.oyyo','..oo...oo.']},
+  ball:{p:{o:'#151515', r:'#f87858', k:'#151515'}, g:['..oooo..','.orrkrro.','orrrkrrro','okkkkkkko','orrrkrrro','.orrkrro.','..oooo..']},
+  book:{p:{o:'#151515', b:'#1d2a6b', w:'#fcfcfc'}, g:['oooooooo','obbbbbbw','obwwbbbw','obbbbbbw','oooooooo']}};
 const LOST_PIX_SI = {
   walkie:{p:{o:'#151515', b:'#3a3a3a', g:'#58d854', y:'#f8b800'}, g:['......o.','......o.','.oooooo.','obbbbbbo','obggggbo','obbbbbbo','obybybbo','obbbbbbo','.oooooo.']},
   compass:{p:{o:'#151515', y:'#ffd23f', Y:'#ac7c00', w:'#fcfcfc', r:'#f83800'}, g:['...oo...','..oYYo..','.oyyyyo.','oywwrwyo','oywwwwyo','.oyyyyo.','..oooo..']},
@@ -4723,7 +4925,7 @@ const LOST_PIX = {
   hat:{p:{o:'#151515', p:'#f878f8', P:'#a83c8c', f:'#58d854'}, g:['...oooo...','..oppppo..','..opppfo..','.oPPPPPPo.','oppppppppo','.oooooooo.']},
   crate:{p:{o:'#151515', w:'#ac7c00', W:'#784818'}, g:['oooooooooo','owwwwwwwwo','owWWWWWWwo','owwwwwwwwo','owWWWWWWwo','oooooooooo']},
   deck:{p:{o:'#151515', d:'#58d854', w:'#fcfcfc'}, g:['.oooooooooo.','oddddddddddo','.oooooooooo.','..ow....wo..']}};
-function lostItemDraw(b, k, X, Y){ const sp = LOST_PIX[k] || LOST_PIX_SI[k]; if(!sp){ R(b, X - 5, Y - 5, 10, 8, C.ink); R(b, X - 4, Y - 4, 8, 6, '#ffffff'); return; }
+function lostItemDraw(b, k, X, Y){ const sp = LOST_PIX[k] || LOST_PIX_SI[k] || LOST_PIX_LI[k]; if(!sp){ R(b, X - 5, Y - 5, 10, 8, C.ink); R(b, X - 4, Y - 4, 8, 6, '#ffffff'); return; }
   const g = sp.g, w = g[0].length, h = g.length; for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const c = g[y][x]; if(c !== '.') R(b, X - (w >> 1) + x, Y - h + 2 + y, 1, 1, sp.p[c]); } }
 // v83: shop names always fit over their own door: two lines if needed, never running into the next shop
 function doorSign(d, X, Y){ if(!d._sw){ let g = 4; for(const o of OW_DOORS) if(o !== d && Math.abs(o.y - d.y) < 1.5) g = Math.min(g, Math.abs(o.x - d.x)); d._sw = Math.max(1.6, g)*TS - 4; }
@@ -4748,12 +4950,16 @@ $('inWriter2').addEventListener('input', writerPreview);
 $('btnWriter2').onclick = () => { const v = String($('inWriter2').value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if(v.length < 2 || v.length > 5){ $('writerNote2').textContent = '2 to 5 letters or numbers.'; sfx.hurt(); return; }
   if(chatClean(v) !== v){ $('writerNote2').textContent = 'Pick something else.'; sfx.hurt(); return; } prog.writer = v; saveProg(); $('writerNote2').textContent = 'Saved. Your next piece says ' + v + '.'; sfx.cp(); writerPreview(); };
 $('btnWriterBack').onclick = () => { setMode('map'); jojoShop(); };
+// v84: buy your tank full at the paint shop. Bigger bags cost more per unit to fill
+const refillPrice = () => { const c = Cred.st(), miss = tankMax() - (c.tank | 0); return miss > 0 ? Math.min(500, Math.ceil(miss*(1 + tankMax()/500))) : 0; };
+function refillBuy(){ const pr = refillPrice(), ps = PAINT_SHOP(); if(!pr) return; if(!Wallet.debit(pr, 'shop')) return say(ps.who, ['A FULL TANK IS ' + pr + ' COINS. YOU GOT ' + Wallet.balance() + '.', 'OR RIDE A LEVEL. EVERY CAN YOU GRAB GOES IN THE TANK.']);
+  Cred.st().tank = tankMax(); saveProg(); sfx.can(); say(ps.who, ['TOPPED UP. ' + tankMax() + '/' + tankMax() + '. GO GET UP.']); }
 function jojoShop(){
   { const fk = PAINT_MET[curArea()] || 'jojoMet'; if(!owFlag(fk)){ const vet = Object.values(PAINT_MET).some(f => f !== fk && owFlag(f)); owSetFlag(fk); return vet ? jojoHi() : jojoHow(); } } // v81: first visit, the owner talks you through it
   const c = Cred.st(); Cred.settle(true);
   const walls = Cred.walls(), ph = Cred.perHour();
   const ps = PAINT_SHOP(); say(ps.shop, [(ps.who === 'DEZ' ? 'DEZ. I WAS BOMBING THE 7 BEFORE YOU COULD RIDE. ' : ps.who === 'SMOKE' ? 'SMOKE. KINGS COUNTY CANS. ' : 'WELCOME TO THE SHOP. ') + 'YOU GOT ' + PAINT_ORDER.filter(k => ownsDesign(k)).map(k => PAINT_TYPES[k].name).join(', ') + '. LOADED WITH ' + PAINTS[c.load.paint].name + '.', 'CRED ' + credFmt(Cred.total()) + '. ' + (walls ? 'YOU HOLD ' + walls + (walls > 1 ? ' WALLS' : ' WALL') + ', +' + ph + ' AN HOUR.' : 'NO WALLS RIGHT NOW.')],
-    [{t:'BUY AND SELL', fn:() => openStore('jojo')}, {t:'MY WRITER NAME', fn:openWriter}].concat(Crew.online() ? [{t:Crew.me ? 'CREW: ' + Crew.me.n : 'CREWS', fn:openCrew}] : []).concat([{t:'CRED BOARD', fn:jojoBoard}, {t:'LEAVE', fn:null}]));
+    [{t:'BUY AND SELL', fn:() => openStore('jojo')}].concat(refillPrice() ? [{t:'REFILL PAINT · ' + refillPrice() + ' COINS', fn:refillBuy}] : []).concat([{t:'MY WRITER NAME', fn:openWriter}]).concat(Crew.online() ? [{t:Crew.me ? 'CREW: ' + Crew.me.n : 'CREWS', fn:openCrew}] : []).concat([{t:'CRED BOARD', fn:jojoBoard}, {t:'LEAVE', fn:null}]));
 }
 async function jojoBoard(){
   say(PAINT_SHOP().who, ['HOLD ON, CHECKING THE WALLS...']);
@@ -4765,14 +4971,18 @@ async function jojoBoard(){
   if(OW.dlg && OW.dlg.name === PAINT_SHOP().who) OW.dlg = null;
   say(PAINT_SHOP().who, lines, null, jojoShop);
 }
-const PAINT_MET = {bronx:'jojoMet', queens:'dezMet', brooklyn:'smokeMet', staten:'ricoMet'};
+const PAINT_MET = {bronx:'jojoMet', queens:'dezMet', brooklyn:'smokeMet', staten:'ricoMet', li:'zayMet'};
 const PAINT_WALLS = {bronx:'EVERY WALL WORTH HITTING IS ON PRIVATE PROPERTY: THE BANK PLAZA, THE TENEMENT YARD, THE LOADING DOCKS, THE RIVERSIDE OFFICES.',
   queens:'EVERY WALL WORTH HITTING: THE PHUN FACTORY UP NORTH, THE COLISEUM MALL, LEFRAK PLAZA. THE LAST TWO GOT SECURITY.',
   brooklyn:'THE WALLS THAT COUNT: THE NAVY YARD, FULTON MALL AND THE ATLANTIC YARDS. ALL THREE GOT SECURITY, AND BROOKLYN SECURITY RUNS.',
+  li:'THE WALLS: THE COLISEUM LOT, THE STRIP MALL IN BRENTWOOD, THE MARINA. ALL WATCHED, AND THE MARINA GUYS RUN.',
   staten:'THE WALLS OUT HERE: THE FERRY TERMINAL, THE STAPLETON PIERS AND THE OLD LANDFILL GATE. FERRY SECURITY DON\u2019T SLEEP.'};
+const CRED_TALK = {li:'OUT HERE ' + CRED_GATES.lg1 + ' CRED AND DJ WES PUTS YOU ON, ' + CRED_GATES.lg2 + ' AND SKEETER VOUCHES, ' + CRED_GATES.lg3 + ' AND THE SKIPPER HANDS YOU THE JET SKI.', queens:'GET YOUR NAME UP. ' + CRED_GATES.qg1 + ' CRED AND RAHEEM KNOWS YOU, ' + CRED_GATES.qg2 + ' AND TINA DOES, ' + CRED_GATES.qg3 + ' AND OKAFOR OPENS HIS GATE. NO FAVOURS NEEDED.',
+  brooklyn:'NAMES OPEN DOORS HERE TOO. ' + CRED_GATES.bg1 + ' CRED FOR BIG RAY, ' + CRED_GATES.bg2 + ' FOR OLD WILLIE, ' + CRED_GATES.bg3 + ' FOR KAZ.',
+  staten:'ON THE ISLAND, ' + CRED_GATES.sg1 + ' CRED GETS YOU ON THE BOAT WITH JOE, ' + CRED_GATES.sg2 + ' AND THE CAPTAIN TAKES YOU OUT TO THE WRECKS.'};
 // v83: a writer who already met another shop owner gets the short version: where the walls are and what's new
 function jojoHi(){ const nw = PACKS.filter(k => !Inv.count('spc:pack:' + k.key)).length;
-  say(PAINT_SHOP().who, ['I HEARD ABOUT YOU. ' + PAINT_WALLS[curArea()], 'SAME RULES AS EVERYWHERE. ' + (nw ? 'NEW THING: BIGGER BAGS ON THE SHELF. MORE PAINT IN THE TANK BEFORE YOU REFILL.' : 'SHOP\u2019S OPEN.')], null, jojoShop); }
+  say(PAINT_SHOP().who, ['I HEARD ABOUT YOU. ' + PAINT_WALLS[curArea()], (CRED_TALK[curArea()] ? CRED_TALK[curArea()] + ' ' : '') + 'SAME RULES AS EVERYWHERE. ' + (nw ? 'NEW THING: BIGGER BAGS ON THE SHELF. MORE PAINT IN THE TANK BEFORE YOU REFILL.' : 'SHOP\u2019S OPEN.')], null, jojoShop); }
 function jojoHow(){
   say(PAINT_SHOP().who, [PAINT_WALLS[curArea()] || PAINT_WALLS.bronx,
     'DESIGNS AND PAINT ARE LIMITED. WHAT I\u2019VE GOT LEFT IS IN THE SHOP, AND RIDERS SELL THEIRS THERE TOO. SELL ME YOURS BACK ANY TIME.',
@@ -4780,7 +4990,7 @@ function jojoHow(){
     'HOLD ON YOUR OWN WALL TO UPGRADE IT. MOVE AND IT’S WASTED. ROOFTOP BILLBOARDS ARE HEAVEN SPOTS: TRIPLE CRED.',
     'PAINTING DRAWS SECURITY, EVEN ON YOUR LAST RIDE. GET CAUGHT WITH A CAN AND YOU LOSE A TENTH OF YOUR CRED, AND THEY TAKE THE RIDE IF YOU’VE GOT A SPARE.',
     'CRED NEVER GOES DOWN ON ITS OWN. GET GONE OVER AND IT JUST STOPS COMING IN.',
-  ].concat(curArea() === 'bronx' ? [
+  ].concat(CRED_TALK[curArea()] ? [CRED_TALK[curArea()]] : []).concat(curArea() === 'bronx' ? [
     'NAMES OPEN DOORS: ' + CRED_GATES.g1 + ' CRED GETS YOU PAST TONY, ' + CRED_GATES.g2 + ' AND THE YARD KINGS CUT THE TRAIN YARD CHAIN, ' + CRED_GATES.g3 + ' AND SAL WAVES YOU INTO THE SITE.'] : []), null, jojoShop);
 }
 /* ---- crews (v80): online only, riders only. Start or join one at the paint shop. 2-5 letter name, a colour, a join code, 12 max.
@@ -4860,7 +5070,8 @@ $('btnCrewBack').onclick = () => { setMode('map'); jojoShop(); };
 const CHEST_SPOTS = {bronx:[[20,26,30],[48,38,31],[8,38,32],[64,26,33],[40,45,34],[32,21,35],[70,39,36]], // v81: Bronx chests sit on routes you actually ride; still only seen from close up
   queens:[[79,0,20],[71,5,2],[18,7,0],[0,35,21],[79,34,22],[73,44,23],[31,51,8],[32,2,24],[58,49,7]],
   brooklyn:[[6,12,0],[31,12,1],[56,1,2],[78,13,3],[13,25,4],[56,25,5],[79,28,6],[13,43,7],[56,42,8],[78,49,9]],
-  staten:[[2,15,0],[32,15,1],[76,15,2],[2,31,3],[52,31,4],[65,31,5],[13,35,6],[32,43,7],[76,43,8],[2,53,9]]}; // v82: Brooklyn 10 // v80: Bronx 7, Queens 9, hand-placed out of the way (behind trains, dead ends, park corners, behind fences). Third number is the chest's id
+  staten:[[2,15,0],[32,15,1],[76,15,2],[2,31,3],[52,31,4],[65,31,5],[13,35,6],[32,43,7],[76,43,8],[2,53,9]],
+  li:[[2,2,0],[22,2,1],[36,2,2],[56,2,3],[78,10,4],[2,38,5],[36,38,6],[56,24,7],[78,36,8],[30,52,9],[70,52,10]]}; // v82: Brooklyn 10 // v80: Bronx 7, Queens 9, hand-placed out of the way (behind trains, dead ends, park corners, behind fences). Third number is the chest's id
 const CHEST_SEE = 3.2*16; // you only see a chest from about 3 tiles away. Never on the radar or the map
 const CHEST_TIERS = [
   {id:'common',    name:'COMMON',    p:55, col:'#b97a45', trim:'#7a4a26'},
@@ -4873,11 +5084,11 @@ const CHEST_N = 4, CHEST_OK = new Set([TL.WALK, TL.GRASS, TL.DIRT, TL.LOT, TL.AL
 function chestTier(h){ let r = h % 100; for(const t of CHEST_TIERS){ if(r < t.p) return t; r -= t.p; } return CHEST_TIERS[0]; }
 // same chests for everyone in the city today. Some sit behind gates you haven't opened yet
 /* ============ areas (v76): the Bronx and Queens share one engine; each area swaps in its own map, people, shops and jobs ============ */
-const AREA_NAMES = {bronx:'THE BRONX', queens:'QUEENS', brooklyn:'BROOKLYN', staten:'STATEN ISLAND'};
-const AREA_TITLE = {bronx:'The Bronx', queens:'Queens', brooklyn:'Brooklyn', staten:'Staten Island'};
-const CHEST_BASE = {bronx:0, queens:100, brooklyn:200, staten:300};
+const AREA_NAMES = {bronx:'THE BRONX', queens:'QUEENS', brooklyn:'BROOKLYN', staten:'STATEN ISLAND', li:'LONG ISLAND'};
+const AREA_TITLE = {bronx:'The Bronx', queens:'Queens', brooklyn:'Brooklyn', staten:'Staten Island', li:'Long Island'};
+const CHEST_BASE = {bronx:0, queens:100, brooklyn:200, staten:300, li:400};
 // a little harder every area: guards, races, delivery timers, rival targets
-const AREA_DIFF = {bronx:1, queens:1.1, brooklyn:1.2, staten:1.3};
+const AREA_DIFF = {bronx:1, queens:1.1, brooklyn:1.2, staten:1.3, li:1.4};
 const areaDiff = () => AREA_DIFF[curArea()] || 1;
 const mkGuard = g => ({...g, x:px(g.path[0][0]), y:px(g.path[0][1]), i:1, st:'patrol', heat:0, lose:0, dir:0, f:0, look:g.alt ? GUARD_LOOK2 : GUARD_LOOK});
 const AREAS = {
@@ -4911,7 +5122,7 @@ const AREAS = {
       {id:'zeke', name:'ZEKE', x:12, y:38, dir:0, col:NPCC('#8d5a3b','#58d854','#151515','#151515', '04314', '#58d854'), rival:true},
       {id:'nia', name:'NIA', x:66, y:42, dir:0, col:NPCC('#c98d63','#f83800','#2b2e4a','#151515', '32135', '#f83800'), rival:true},
       {id:'mook', name:'MOOK', x:14, y:24, dir:0, col:NPCC('#9a6542','#e8e2d6','#3a7bd5','#151515', '21414', '#3cbcfc'), rival:true},
-      {id:'trey', name:'TREY', x:40, y:42, dir:0, col:NPCC('#6b4429','#7b5cff','#26263a','#151515', '23411', '#7b5cff'), rival:true}],
+      {id:'trey', name:'TREY', x:31, y:43, dir:0, col:NPCC('#6b4429','#7b5cff','#26263a','#151515', '23411', '#7b5cff'), rival:true}],
     zones:[
       {id:'coliseum', name:'COLISEUM MALL', x0:37, y0:42, x1:53, y1:48, out:[44, 41]},
       {id:'5pointz', name:'PHUN FACTORY', x0:36, y0:1, x1:44, y1:8, out:[46, 9]},
@@ -5032,6 +5243,61 @@ AREAS.staten = {
   facades:['#a0522d','#f0d0b0','#ac7c00','#bcbcbc','#881400','#e45c10','#7c7c7c'],
   start:[72, 45], bridgeIn:[74, 45], centre:[43, 17] };
 AREAS.staten.guards = AREAS.staten.guards.map(mkGuard);
+// v84: Long Island (Nassau and western Suffolk). Queens over the west edge, the Sound along the top, the Great South Bay and Jones Beach along the bottom
+AREAS.li = {
+  doors:[
+    {id:'market', x:27, y:19, name:'MARKET', col:'#ffd23f'}, {id:'records', x:30, y:19, name:'SPECTRUM SOUNDS', col:'#ff8a3d'}, {id:'clothes', x:33, y:19, name:'FRESH KICKS', col:'#ff5d9e'},
+    {id:'bodega', x:41, y:19, name:'BODEGA', col:'#2ec4b6'}, {id:'jojocans', x:44, y:19, name:'STRONG ISLAND SUPPLY', col:'#9a4dff'}, {id:'bikeshop', x:47, y:19, name:'BIKE SHOP', col:'#3cbcfc'},
+    {id:'bagel', x:50, y:19, name:'BAGEL SHOP', col:'#f8b800'}, {id:'security', x:53, y:19, name:'SECURITY', col:'#3d5a80'}],
+  entries:[
+    {lvl:'hempstead', x:15, y:12, label:'HEMPSTEAD'},
+    {lvl:'roosevelt', x:15, y:31, label:'ROOSEVELT', after:'hempstead', grade:'B', needCh:'flex', msg:['ROOSEVELT DON’T KNOW YOU YET.', 'FLEX RUNS HEMPSTEAD. BEAT HIS SCORE AND THEY’LL HEAR ABOUT IT DOWN NASSAU ROAD.']},
+    {lvl:'wyandanch', x:48, y:9, label:'WYANDANCH', after:'roosevelt', grade:'B', need:'lg1', msg:['THE BLOCK IS LOOKING AT YOU SIDEWAYS.', 'DJ WES AT THE COLLEGE STATION KNOWS EVERYBODY OUT EAST.']},
+    {lvl:'brentwood', x:68, y:16, label:'BRENTWOOD', after:'wyandanch', grade:'B', needCh:'lraceWon', msg:['MALL SECURITY WON’T LET A STRANGER ROLL THROUGH THE LOT.', 'JADA RUNS THE STREETS OUT HERE. BEAT HER RACE.']},
+    {lvl:'amityville', x:48, y:32, label:'AMITYVILLE', after:'brentwood', grade:'B', need:'lg2', msg:['AMITYVILLE IS A FRONT-PORCH TOWN. NOBODY RIDES IT WHO AIN’T VOUCHED FOR.', 'SKEETER IN BRENTWOOD CAN VOUCH FOR YOU.']},
+    {lvl:'jonesbeach', x:61, y:51, label:'JONES BEACH', after:'amityville', grade:'B', need:'lg3', msg:['THE BEACH RUN ENDS ON THE WATER. YOU NEED A JET SKI.', 'THE SKIPPER AT THE MARINA HAS ONE. HE NEEDS A FAVOUR FIRST.']}],
+  gates:[],
+  stash:[{id:'ls1', x:2, y:8}, {id:'ls2', x:21, y:13}, {id:'ls3', x:35, y:12}, {id:'ls4', x:55, y:4}, {id:'ls5', x:76, y:4}, {id:'ls6', x:5, y:27}, {id:'ls7', x:35, y:36}, {id:'ls8', x:55, y:37}, {id:'lz1', x:2, y:51, rare:true}, {id:'lz2', x:76, y:51, rare:true}, {id:'lz3', x:76, y:27, rare:true},
+    {id:'lw1', x:30, y:47, water:true}],
+  trees:[[5,30],[7,33],[5,36],[8,37],[14,4],[21,5],[41,5],[46,7],[42,8],[27,27],[33,28],[29,36],[42,27],[54,28],[50,36],[56,33]],
+  race:[[4,22],[24,22],[38,22],[58,22],[58,40],[38,40],[24,40],[10,40],[10,24],[4,22]],
+  npcs:[
+    {id:'dooley', name:'DOOLEY', x:5, y:20, dir:0, col:NPCC('#6b4429','#f83800','#151515','#151515', '10120', '#151515')},
+    {id:'wes', name:'DJ WES', x:19, y:9, dir:0, col:NPCC('#6b4429','#151515','#26263a','#151515', '13010')},
+    {id:'skeet', name:'SKEETER', x:65, y:20, dir:0, col:NPCC('#8d5a3b','#3cbcfc','#26263a','#151515', '02135', '#3cbcfc')},
+    {id:'skipper', name:'THE SKIPPER', x:60, y:38, dir:0, col:NPCC('#e8b58f','#fcfcfc','#1d2a6b','#2a1d14', '11132', '#1d2a6b')},
+    {id:'nettie', name:'MS. NETTIE', x:44, y:30, dir:0, col:NPCC('#6b4429','#f878f8','#5c4033','#e8e2d6', '31230')},
+    {id:'bev', name:'COACH BEV', x:31, y:31, dir:0, col:NPCC('#c98d63','#f83800','#151515','#2a1d14', '12100')},
+    {id:'mikey', name:'MIKEY B', x:51, y:20, dir:0, bang:'dell', col:NPCC('#e8b58f','#fcfcfc','#26263a','#2a1d14', '30000')},
+    {id:'zay', name:'ZAY', x:45, y:20, dir:0, col:NPCC('#9a6542','#f83800','#151515','#2a1d14', '10120', '#151515')},
+    {id:'jada', name:'JADA', x:5, y:24, dir:0, col:NPCC('#8d5a3b','#f8b800','#151515','#151515', '34314', '#f8b800'), rival:true},
+    {id:'flex', name:'FLEX', x:13, y:14, dir:0, col:NPCC('#6b4429','#58d854','#2b2e4a','#151515', '02135', '#58d854'), rival:true},
+    {id:'kendu', name:'KENDU', x:13, y:33, dir:0, col:NPCC('#5a3a22','#f878f8','#151515','#151515', '33411', '#f878f8'), rival:true},
+    {id:'sonny', name:'SONNY', x:29, y:33, dir:0, col:NPCC('#e8b58f','#1d2a6b','#3a7bd5','#151515', '21414', '#f83800'), rival:true}],
+  zones:[
+    {id:'coliseum', name:'THE COLISEUM LOT', x0:26, y0:3, x1:34, y1:14, out:[25, 10]},
+    {id:'mall', name:'THE STRIP MALL', x0:61, y0:9, x1:76, y1:18, out:[60, 13]},
+    {id:'marina', name:'THE MARINA', x0:61, y0:28, x1:76, y1:38, out:[60, 33]}],
+  guards:[
+    {zone:'coliseum', name:'OFFICER VANCE', path:[[27,12],[33,12]]},
+    {zone:'coliseum', name:'BIG RON', path:[[27,4],[33,4],[33,11],[27,11]], alt:true},
+    {zone:'mall', name:'MALL COP DAVE', path:[[62,11],[75,11]]},
+    {zone:'mall', name:'TINA G', path:[[75,17],[62,17],[62,12],[75,12]], alt:true},
+    {zone:'marina', name:'HARBORMASTER', path:[[62,36],[75,36]]},
+    {zone:'marina', name:'GUS JR', path:[[62,31],[71,31],[71,35],[62,35]], alt:true}],
+  spots:[
+    {id:'lc1', x:29, y:10, zone:'coliseum'}, {id:'lc2', x:31, y:10, zone:'coliseum'}, {id:'lch', x:30, y:4, zone:'coliseum', heaven:true},
+    {id:'lm1', x:64, y:9, zone:'mall'}, {id:'lm2', x:72, y:9, zone:'mall'}, {id:'lmh', x:68, y:13, zone:'mall', heaven:true},
+    {id:'lr1', x:66, y:28, zone:'marina'}, {id:'lr2', x:70, y:28, zone:'marina'}, {id:'lrh', x:74, y:32, zone:'marina', heaven:true}],
+  roofs:['#7c7c7c','#881400','#503000','#5a5a5a','#a0522d','#3a3a3a','#ac7c00','#00005c'],
+  facades:['#f0d0b0','#a0522d','#fce0a8','#bcbcbc','#881400','#e45c10','#7c7c7c'],
+  start:[4, 22], bridgeIn:[4, 22], fromSouth:[4, 40], centre:[38, 22] };
+AREAS.li.guards = AREAS.li.guards.map(mkGuard);
+AREAS.queens.fromLi = [76, 22];
+AREAS.queens.stash.push({id:'qw1', x:3, y:13, water:true}); AREAS.brooklyn.stash.push({id:'bw1', x:2, y:24, water:true}); AREAS.staten.stash.push({id:'sw1', x:78, y:27, water:true}); AREAS.bronx.stash.push({id:'xw1', x:76, y:18, water:true}); AREAS.queens.fromLiS = [76, 40];
+const LI_LV = ['hempstead', 'roosevelt', 'wyandanch', 'brentwood', 'amityville', 'jonesbeach'], LIFINALE = 'jonesbeach';
+const FLEX_T = 11500, KENDU_T = 7600;
+const LOST_LI = {record:[33, 13], tape:[42, 5], prop:[5, 37], ball:[40, 51]};
 AREAS.brooklyn.fromSi = [6, 45];
 const STATEN_LV = ['parkhill', 'stapleton', 'ferry', 'kills', 'graveyard'], SIFINALE = 'graveyard';
 const NINO_T = 9600, DIAMOND_T = 6400;
@@ -5049,7 +5315,7 @@ function owSetArea(a){
 function qBuild(){
   OWG.fill(TL.BLD);
   tRect(0, 0, 6, 55, TL.WATER); tRect(0, 34, 8, 35, TL.PIER); // the bridge in from the Bronx
-  tRect(7, 21, 79, 23, TL.ROAD); tRect(7, 39, 79, 41, TL.ROAD);
+  tRect(9, 21, 79, 23, TL.ROAD); tRect(9, 39, 79, 41, TL.ROAD);
   tRect(9, 0, 11, 55, TL.ROAD); tRect(33, 0, 35, 55, TL.ROAD); tRect(55, 0, 57, 55, TL.ROAD);
   tRect(7, 0, 8, 55, TL.WALK);
   // Queensbridge Houses: lawns and brick Y-blocks
@@ -5071,7 +5337,7 @@ function qBuild(){
   const nb = []; for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++) if(tAt(x, y) === TL.BLD && [[1,0],[-1,0],[0,1],[0,-1]].some(([a, c]) => tAt(x + a, y + c) === TL.ROAD)) nb.push([x, y]);
   for(const [x, y] of nb) tSet(x, y, TL.WALK);
   // stash nooks
-  for(const s of OW_STASH) if(OW_SOLID.has(tAt(s.x, s.y))) tSet(s.x, s.y, TL.WALK);
+  for(const s of OW_STASH) if(!s.water && OW_SOLID.has(tAt(s.x, s.y))) tSet(s.x, s.y, TL.WALK);
   OWB.fill(-1); let id = 0;
   for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++){ if(tAt(x, y) !== TL.BLD || OWB[y*OWW + x] >= 0) continue; const st = [[x, y]]; OWB[y*OWW + x] = id;
     while(st.length){ const [a, c] = st.pop(); for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx = a + dx, ny = c + dy; if(tAt(nx, ny) === TL.BLD && OWB[ny*OWW + nx] < 0){ OWB[ny*OWW + nx] = id; st.push([nx, ny]); } } } id++; }
@@ -5080,7 +5346,7 @@ function qBuild(){
 function bkBuild(){
   OWG.fill(TL.BLD);
   tRect(0, 0, 4, 49, TL.WATER); tRect(5, 0, 8, 49, TL.WALK); // the East River and the promenade
-  tRect(5, 14, 79, 16, TL.ROAD); tRect(5, 29, 79, 31, TL.ROAD); tRect(5, 44, 79, 46, TL.ROAD);
+  tRect(9, 14, 79, 16, TL.ROAD); tRect(9, 29, 79, 31, TL.ROAD); tRect(5, 44, 79, 46, TL.ROAD); // v84: cross streets start at the avenue, the promenade runs unbroken
   tRect(9, 0, 11, 46, TL.ROAD); tRect(33, 0, 35, 46, TL.ROAD); tRect(57, 0, 59, 46, TL.ROAD);
   // the Banks under the bridge, and the Navy Yard
   tRect(5, 0, 8, 6, TL.PLAZA); tRect(12, 0, 32, 13, TL.PLAZA); tRect(14, 2, 19, 5, TL.BLD); tRect(24, 2, 30, 5, TL.BLD); tRect(14, 9, 19, 12, TL.BLD); tRect(24, 9, 30, 12, TL.BLD);
@@ -5108,19 +5374,33 @@ function bkBuild(){
   for(const [x, y] of OW_TREES) if(tAt(x, y) === TL.GRASS) tSet(x, y, TL.TREE);
   const nb = []; for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++) if(tAt(x, y) === TL.BLD && [[1,0],[-1,0],[0,1],[0,-1]].some(([a, c]) => tAt(x + a, y + c) === TL.ROAD)) nb.push([x, y]);
   for(const [x, y] of nb) tSet(x, y, TL.WALK);
-  for(const s0 of OW_STASH) if(OW_SOLID.has(tAt(s0.x, s0.y))) tSet(s0.x, s0.y, TL.WALK);
+  for(const s0 of OW_STASH) if(!s0.water && OW_SOLID.has(tAt(s0.x, s0.y))) tSet(s0.x, s0.y, TL.WALK);
   OWB.fill(-1); let id = 0;
   for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++){ if(tAt(x, y) !== TL.BLD || OWB[y*OWW + x] >= 0) continue; const st = [[x, y]]; OWB[y*OWW + x] = id;
     while(st.length){ const [a, c] = st.pop(); for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx = a + dx, ny = c + dy; if(tAt(nx, ny) === TL.BLD && OWB[ny*OWW + nx] < 0){ OWB[ny*OWW + nx] = id; st.push([nx, ny]); } } } id++; }
 }
 // v83: every borough has a station. Out of service until the trains come back
-const STATIONS = {queens:{x:8, y:24, name:'QUEENSBORO PLAZA'}, brooklyn:{x:34, y:27, name:'ATLANTIC AV'}, staten:{x:57, y:4, name:'ST. GEORGE · SIR'}};
-function siStations(g){ const st = STATIONS[curArea()]; if(!st) return; const X = st.x*TS, Y = st.y*TS;
-  R(g, X - 4, Y - 2, TS + 8, TS + 4, C.ink); R(g, X - 3, Y - 1, TS + 6, TS + 2, '#3a2e48'); for(let k = 2; k < TS; k += 3) R(g, X, Y + k, TS, 1, '#7c7c7c');
-  for(const gx of [X - 3, X + TS + 2]){ R(g, gx, Y - 8, 2, 8, C.ink); DISC(g, gx + 1, Y - 9, 3, C.ink); DISC(g, gx + 1, Y - 9, 2, '#00a800'); }
-  L(g, X - 2, Y, X + TS + 2, Y + TS, '#f8b800', 2); L(g, X + TS + 2, Y, X - 2, Y + TS, '#f8b800', 2); }
+const STATIONS = {li:{x:46, y:20, kind:'lirr', name:'WYANDANCH · LIRR'}, queens:{x:36, y:12, kind:'el', name:'QUEENSBORO PLAZA'}, brooklyn:{x:36, y:28, kind:'subway', name:'ATLANTIC AV'}, staten:{x:57, y:4, kind:'rail', name:'ST. GEORGE · SIR'}};
+// v84: stations sit on a real line. Queens: the 7 el runs in from Queensboro Plaza; Brooklyn: a subway entrance; Staten Island: the railway runs south down the east shore
+function siStations(g){ const st = STATIONS[curArea()]; if(!st) return; const ink = C.ink, X = st.x*TS, Y = st.y*TS;
+  if(st.kind === 'el'){ // the el extended west to the plaza, a platform with a canopy, stairs down to the street
+    R(g, 33*TS, 10*TS, 3*TS, 18, ink); R(g, 33*TS, 10*TS + 2, 3*TS, 14, '#00a800'); R(g, 33*TS, 10*TS + 2, 3*TS, 3, '#58d854');
+    R(g, 33*TS - 2, 9*TS - 6, 5*TS + 4, 10, ink); R(g, 33*TS, 9*TS - 4, 5*TS, 6, '#3a2e48'); for(let k = 33*TS; k < 38*TS; k += 8) R(g, k, 9*TS + 2, 2, 8, ink);
+    for(let k = 0; k < 6; k++){ R(g, X - 2, 11*TS + k*4, TS + 4, 4, ink); R(g, X, 11*TS + k*4 + 1, TS, 2, '#7c7c7c'); } }
+  else if(st.kind === 'subway'){ // stairs going down behind a railing, the globe lamps, the sign
+    R(g, X - 3, Y - 2, TS + 6, TS + 4, ink); for(let k = 0; k < 5; k++) R(g, X - 1, Y + k*3, TS + 2, 2, ['#5a5a5a', '#4a4a4a', '#3a3a3a', '#2a2a2a', '#1a1a1a'][k]);
+    R(g, X - 4, Y - 3, 2, TS + 6, '#00a800'); R(g, X + TS + 2, Y - 3, 2, TS + 6, '#00a800'); R(g, X - 4, Y - 3, TS + 8, 2, '#00a800');
+    for(const gx of [X - 3, X + TS + 3]){ R(g, gx, Y - 12, 2, 10, ink); DISC(g, gx + 1, Y - 13, 3, ink); DISC(g, gx + 1, Y - 13, 2, '#58d854'); } }
+  else if(st.kind === 'lirr'){ // the Long Island Rail Road: track along the service road, a platform under a canopy
+    for(let x = 0; x < 80*TS; x += 4) R(g, x, 20*TS + 3, 2, 10, '#503000'); R(g, 0, 20*TS + 4, 80*TS, 1, '#bcbcbc'); R(g, 0, 20*TS + 11, 80*TS, 1, '#bcbcbc');
+    R(g, X - 2*TS, Y - 2*TS, 5*TS, 6, ink); R(g, X - 2*TS + 1, Y - 2*TS + 1, 5*TS - 2, 4, '#5a3a8a'); }
+  else if(st.kind === 'rail'){ // the Staten Island Railway: track down the east shore from the terminal, a platform under a canopy
+    for(let y = 5*TS; y < 53*TS; y += 4){ R(g, 56*TS + 3, y, 10, 2, '#503000'); } R(g, 56*TS + 4, 5*TS, 1, 48*TS, '#bcbcbc'); R(g, 56*TS + 11, 5*TS, 1, 48*TS, '#bcbcbc');
+    R(g, X - 6, Y - 4, TS + 10, 6, ink); R(g, X - 5, Y - 3, TS + 8, 4, '#1d2a6b'); R(g, X - 5, Y + 2, TS + 8, TS - 2, '#bcbcbc'); R(g, X - 5, Y + 2, TS + 8, 1, '#fcfcfc'); }
+  // the shut gate
+  L(g, X - 2, Y + 1, X + TS + 2, Y + TS - 1, '#f8b800', 2); L(g, X + TS + 2, Y + 1, X - 2, Y + TS - 1, '#f8b800', 2); }
 function stationLabel(cx, cy){ const st = STATIONS[curArea()]; if(!st || OW.mapOpen) return; const X = px(st.x) - cx, Y = st.y*TS - cy; if(X < -60 || X > W + 60 || Y < -20 || Y > H + 20) return;
-  T(st.name, X, Y - 14, 3.2, '#fcfcfc', 'center'); T('OUT OF SERVICE', X, Y + TS + 8, 2.4, '#ffd23f', 'center'); }
+  T(st.name, X, Y - 16, 3.2, '#fcfcfc', 'center'); T((st.kind === 'subway' ? 'SUBWAY · ' : '') + 'OUT OF SERVICE', X, Y + TS + 8, 2.4, '#ffd23f', 'center'); }
 // v83: Staten Island map
 function siBuild(){
   OWG.fill(TL.BLD);
@@ -5145,7 +5425,8 @@ function siBuild(){
   // the Arthur Kill shore at Rossville: mud flats, the wrecks out in the water
   tRect(2, 35, 13, 49, TL.DIRT); tRect(2, 36, 7, 49, TL.WATER);
   // roads
-  tRect(2, 2, 52, 4, TL.ROAD); tRect(2, 16, 76, 18, TL.ROAD); tRect(2, 32, 76, 34, TL.ROAD); tRect(9, 44, 76, 46, TL.ROAD);
+  tRect(2, 2, 8, 4, TL.WALK); tRect(2, 16, 8, 18, TL.WALK); tRect(2, 32, 8, 34, TL.GRASS); tRect(56, 15, 76, 18, TL.WALK); tRect(56, 32, 76, 34, TL.WALK);
+  tRect(9, 2, 52, 4, TL.ROAD); tRect(9, 16, 55, 18, TL.ROAD); tRect(9, 32, 55, 34, TL.ROAD); tRect(9, 44, 76, 46, TL.ROAD); // v84: no streets running into the water
   tRect(9, 2, 11, 46, TL.ROAD); tRect(33, 2, 35, 46, TL.ROAD); tRect(53, 2, 55, 46, TL.ROAD);
   // water all round, then the slips, the Verrazzano and the Goethals out over it
   tRect(0, 0, 79, 0, TL.WATER); tRect(0, 0, 1, 55, TL.WATER); tRect(77, 0, 79, 55, TL.WATER); tRect(0, 54, 79, 55, TL.WATER); tRect(0, 1, 57, 1, TL.WATER); tRect(58, 1, 62, 1, TL.WATER); tRect(72, 1, 76, 1, TL.WATER);
@@ -5153,7 +5434,7 @@ function siBuild(){
   for(const [x, y] of OW_TREES) if(tAt(x, y) === TL.GRASS) tSet(x, y, TL.TREE);
   const nb = []; for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++) if(tAt(x, y) === TL.BLD && [[1,0],[-1,0],[0,1],[0,-1]].some(([a, c]) => tAt(x + a, y + c) === TL.ROAD)) nb.push([x, y]);
   for(const [x, y] of nb) tSet(x, y, TL.WALK);
-  for(const s0 of OW_STASH) if(OW_SOLID.has(tAt(s0.x, s0.y))) tSet(s0.x, s0.y, TL.WALK);
+  for(const s0 of OW_STASH) if(!s0.water && OW_SOLID.has(tAt(s0.x, s0.y))) tSet(s0.x, s0.y, TL.WALK);
   OWB.fill(-1); let id = 0;
   for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++){ if(tAt(x, y) !== TL.BLD || OWB[y*OWW + x] >= 0) continue; const st = [[x, y]]; OWB[y*OWW + x] = id;
     while(st.length){ const [a, c] = st.pop(); for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx = a + dx, ny = c + dy; if(tAt(nx, ny) === TL.BLD && OWB[ny*OWW + nx] < 0){ OWB[ny*OWW + nx] = id; st.push([nx, ny]); } } } id++; }
@@ -5184,6 +5465,58 @@ function siDecor(g, r){
   siStations(g);
 }
 function siRegion(x, y){ return y < 11 && x > 57 ? 'ST. GEORGE' : x < 2 || x > 76 || y > 53 ? 'THE WATER' : y < 16 && x < 33 ? 'NORTH SHORE' : y < 16 ? 'TOMPKINSVILLE' : y < 32 && x < 13 ? 'ARTHUR KILL' : y < 32 && x < 33 ? 'FRESH KILLS' : y < 32 && x < 53 ? 'PARK HILL' : y < 32 ? 'STAPLETON' : y > 46 ? 'SOUTH BEACH' : x < 14 ? 'ROSSVILLE' : x < 33 ? 'THE GREENBELT' : x < 53 ? 'NEW DORP' : x > 76 ? 'THE VERRAZZANO' : 'FORT WADSWORTH'; }
+// v84: Long Island map
+function liBuild(){
+  OWG.fill(TL.BLD);
+  // Hempstead: the college on the north side, house blocks
+  tRect(2, 2, 22, 20, TL.WALK); for(let y = 11; y < 19; y += 4) for(let x = 3; x < 22; x += 5) if(x < 8 || x > 12) tRect(x, y, x + 2, y + 1, TL.BLD); tRect(12, 3, 22, 9, TL.GRASS); tRect(17, 4, 20, 6, TL.BLD); tRect(3, 3, 7, 6, TL.BLD);
+  // the Coliseum lot (Uniondale) and the shops on the service road
+  tRect(26, 2, 36, 15, TL.WALK); tRect(26, 3, 34, 14, TL.PLAZA); tRect(28, 5, 32, 9, TL.BLD); tRect(26, 16, 36, 19, TL.BLD);
+  // Wyandanch: houses, the park, the shops row
+  tRect(40, 2, 56, 15, TL.WALK); for(let y = 11; y < 15; y += 3) for(let x = 41; x < 56; x += 4) tRect(x, y, x + 1, y + 1, TL.BLD); tRect(41, 3, 47, 8, TL.GRASS); tRect(50, 3, 55, 7, TL.BLD); tRect(40, 16, 56, 19, TL.BLD);
+  // Brentwood: the strip mall and its lot
+  tRect(60, 2, 76, 20, TL.WALK); tRect(62, 4, 74, 8, TL.BLD); tRect(61, 9, 76, 18, TL.PLAZA); tRect(67, 14, 69, 15, TL.BLD);
+  // Roosevelt: houses, the preserve
+  tRect(2, 24, 22, 38, TL.WALK); for(let y = 25; y < 38; y += 4) for(let x = 10; x < 22; x += 5) tRect(x, y, x + 2, y + 1, TL.BLD); tRect(2, 29, 8, 38, TL.GRASS);
+  // Uniondale courts and park
+  tRect(26, 24, 36, 38, TL.GRASS); tRect(28, 29, 34, 34, TL.COURT); tRect(26, 26, 36, 26, TL.WALK);
+  // Amityville: porches and yards
+  tRect(40, 24, 56, 38, TL.WALK); for(let y = 25; y < 38; y += 5) for(let x = 41; x < 56; x += 5) tRect(x, y, x + 2, y + 1, TL.BLD); for(let y = 27; y < 38; y += 5) tRect(41, y, 55, y, TL.GRASS);
+  // the marina
+  tRect(60, 24, 76, 38, TL.WALK); tRect(64, 25, 72, 27, TL.BLD); tRect(61, 28, 76, 38, TL.PLAZA); tRect(73, 33, 75, 34, TL.BLD);
+  // roads: the LIE and Sunrise Highway west to east, the parkways and Route 110 north to south
+  tRect(0, 21, 79, 23, TL.ROAD); tRect(0, 39, 79, 41, TL.ROAD);
+  tRect(9, 2, 11, 41, TL.ROAD); tRect(23, 2, 25, 41, TL.ROAD); tRect(37, 2, 39, 41, TL.ROAD); tRect(57, 2, 59, 41, TL.ROAD);
+  // the water: the Sound, the Great South Bay, the barrier island with Jones Beach, the ocean
+  tRect(0, 0, 79, 1, TL.WATER); tRect(77, 2, 79, 20, TL.WALK); tRect(77, 24, 79, 38, TL.WALK); tRect(0, 42, 79, 49, TL.WATER); tRect(0, 50, 79, 50, TL.PIER); tRect(0, 51, 79, 52, TL.DIRT); tRect(0, 53, 79, 55, TL.WATER);
+  tRect(60, 42, 62, 49, TL.PIER); tRect(64, 42, 65, 45, TL.PIER); tRect(68, 42, 69, 45, TL.PIER); tRect(72, 42, 73, 45, TL.PIER); // the causeway and the marina docks
+  for(const [x, y] of OW_TREES) if(tAt(x, y) === TL.GRASS) tSet(x, y, TL.TREE);
+  const nb = []; for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++) if(tAt(x, y) === TL.BLD && [[1,0],[-1,0],[0,1],[0,-1]].some(([a, c]) => tAt(x + a, y + c) === TL.ROAD)) nb.push([x, y]);
+  for(const [x, y] of nb) tSet(x, y, TL.WALK);
+  for(const s0 of OW_STASH) if(!s0.water && OW_SOLID.has(tAt(s0.x, s0.y))) tSet(s0.x, s0.y, TL.WALK);
+  OWB.fill(-1); let id = 0;
+  for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++){ if(tAt(x, y) !== TL.BLD || OWB[y*OWW + x] >= 0) continue; const st = [[x, y]]; OWB[y*OWW + x] = id;
+    while(st.length){ const [a, c] = st.pop(); for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx = a + dx, ny = c + dy; if(tAt(nx, ny) === TL.BLD && OWB[ny*OWW + nx] < 0){ OWB[ny*OWW + nx] = id; st.push([nx, ny]); } } } id++; }
+}
+function liDecor(g, r){
+  const ink = C.ink;
+  for(const [x, y] of OW_TREES){ if(tAt(x, y) !== TL.TREE) continue; const X = px(x), Y = px(y); DISC(g, X, Y + 4, 8, 'rgba(18,13,31,.25)'); DISC(g, X, Y - 2, 9, ink); DISC(g, X, Y - 2, 8, '#2f9e55'); DISC(g, X - 2, Y - 4, 4, '#4cc47a'); }
+  // the college radio station: a mast on the roof
+  { const X = 18.5*TS, Y = 4*TS; R(g, X, Y - 26, 3, 26, ink); for(let k = 0; k < 3; k++) L(g, X + 1, Y - 24 + k*8, X + 9, Y - 18 + k*8, '#7c7c7c', 1); DISC(g, X + 1, Y - 27, 2, '#f83800'); }
+  // the Coliseum: a round arena roof
+  { const X = 30.5*TS, Y = 7*TS; DISC(g, X, Y, 3*TS, ink); DISC(g, X, Y, 3*TS - 2, '#bcbcbc'); for(let a = 0; a < 16; a++){ const t = a/16*TAU; L(g, X, Y, X + Math.cos(t)*(3*TS - 4), Y + Math.sin(t)*(3*TS - 4), '#7c7c7c', 1); } DISC(g, X, Y, 10, '#3a7bd5'); }
+  // the strip mall sign and the marina sheds
+  { const X = 68*TS, Y = 4*TS - 10; R(g, X - 30, Y, 60, 10, ink); R(g, X - 29, Y + 1, 58, 8, '#f83800'); }
+  for(let x = 64; x < 73; x++) for(let y = 25; y < 28; y++) if(tAt(x, y) === TL.BLD){ R(g, x*TS, y*TS, TS, TS, '#fcfcfc'); for(let k = 3; k < TS; k += 5) R(g, x*TS, y*TS + k, TS, 1, '#bcbcbc'); }
+  // boats tied up at the docks
+  for(const bx of [66.5, 70.5, 74.5]){ const X = bx*TS, Y = 44*TS; POLY(g, [[X - 8, Y - 10], [X + 8, Y - 10], [X + 10, Y + 6], [X, Y + 14], [X - 10, Y + 6]], ink); POLY(g, [[X - 7, Y - 9], [X + 7, Y - 9], [X + 9, Y + 5], [X, Y + 12], [X - 9, Y + 5]], '#fcfcfc'); R(g, X - 4, Y - 4, 8, 6, '#3cbcfc'); }
+  // Jones Beach: the boardwalk planks, the water tower, umbrellas
+  for(let x = 0; x < OWW; x++) for(let k = 0; k < TS; k += 4) R(g, x*TS + k, 50*TS, 1, TS, '#8a5a2b');
+  { const X = 52*TS, Y = 51*TS; R(g, X - 6, Y - 40, 12, 40, ink); R(g, X - 5, Y - 39, 10, 39, '#d8a868'); POLY(g, [[X - 9, Y - 38], [X, Y - 52], [X + 9, Y - 38]], '#a81000'); }
+  for(let x = 6; x < 76; x += 9){ const X = x*TS, Y = 52*TS; R(g, X, Y - 10, 1, 10, ink); POLY(g, [[X - 8, Y - 8], [X, Y - 14], [X + 8, Y - 8]], ['#f83800','#3cbcfc','#f8b800'][x % 3]); }
+  siStations(g);
+}
+function liRegion(x, y){ return y < 2 ? 'LONG ISLAND SOUND' : y > 52 ? 'THE ATLANTIC' : y > 49 ? 'JONES BEACH' : y > 41 ? 'GREAT SOUTH BAY' : y < 21 && x < 23 ? 'HEMPSTEAD' : y < 21 && x < 37 ? 'UNIONDALE' : y < 21 && x < 57 ? 'WYANDANCH' : y < 21 ? 'BRENTWOOD' : y < 24 ? 'THE L.I.E.' : x < 23 ? 'ROOSEVELT' : x < 37 ? 'THE COURTS' : x < 57 ? 'AMITYVILLE' : 'THE MARINA'; }
 function bkDecor(g, r){
   const ink = C.ink;
   for(const [x, y] of OW_TREES){ if(tAt(x, y) !== TL.TREE) continue; const X = px(x), Y = px(y); DISC(g, X, Y + 4, 8, 'rgba(18,13,31,.25)'); DISC(g, X, Y - 2, 9, ink); DISC(g, X, Y - 2, 8, '#2f9e55'); DISC(g, X - 2, Y - 4, 4, '#4cc47a'); }
@@ -5208,6 +5541,10 @@ function bkDecor(g, r){
   for(let x = 0; x < OWW; x++) for(let y = 50; y < 52; y++) for(let k = 0; k < TS; k += 4) R(g, x*TS + k, y*TS, 1, TS, '#8a5a2b');
   // the road north to Queens
   R(g, 33*TS, 0, 3*TS, 3, '#f8b800');
+  // v84: the Red Hook cruise terminal: a shed on the promenade and a liner tied up. The last trip in the game: London
+  { const X = 5*TS, Y = 37*TS; R(g, X - 1, Y - 1, 4*TS + 2, 3*TS + 2, C.ink); R(g, X, Y, 4*TS, 3*TS, '#9a95b2'); R(g, X, Y, 4*TS, 4, '#fcfcfc'); for(let k = 6; k < 4*TS - 4; k += 10) R(g, X + k, Y + 10, 6, 8, '#3cbcfc');
+    const SX = 0, SY = 36*TS + 4; R(g, SX, SY, 5*TS - 4, 4*TS, C.ink); R(g, SX, SY + 2, 5*TS - 6, 4*TS - 4, '#fcfcfc'); R(g, SX, SY + 4*TS - 14, 5*TS - 6, 8, '#1d2a6b'); for(let k = 6; k < 5*TS - 12; k += 9) R(g, SX + k, SY + 10, 5, 4, '#1d2a6b');
+    R(g, SX + 2*TS, SY - 10, 14, 14, C.ink); R(g, SX + 2*TS + 1, SY - 9, 12, 12, '#c8102e'); }
   // v83: the Verrazzano heading west out of Bay Ridge
   { const Y = 44*TS; R(g, 0, Y - 3, 5*TS, 3, C.ink); R(g, 0, Y + 3*TS, 5*TS, 3, C.ink); R(g, 2*TS - 2, Y - 40, 10, 3*TS + 46, C.ink); R(g, 2*TS, Y - 38, 6, 3*TS + 42, '#bcbcbc'); for(let k = 0; k < 5*TS; k += 5) L(g, k, Y - 1, 2*TS + 3, Y - 36, '#7c7c7c', 1); }
   siStations(g);
@@ -5215,7 +5552,7 @@ function bkDecor(g, r){
 function bkRegion(x, y){ return x < 5 && y < 50 ? 'EAST RIVER' : y >= 50 ? 'CONEY ISLAND' : y >= 47 ? 'CONEY ISLAND' : y < 7 && x < 9 ? 'THE BANKS' : y < 14 && x < 33 ? 'NAVY YARD' : y < 14 && x < 57 ? 'MARCY' : y < 14 ? 'BED-STUY' : y < 29 && x < 33 ? 'FULTON STREET' : y < 29 && x < 57 ? 'ATLANTIC YARDS' : y < 29 ? 'BROWNSVILLE' : y < 44 && x < 33 ? 'THE GOWANUS' : y < 44 && x < 57 ? 'PROSPECT PARK' : y < 44 ? 'FLATBUSH' : 'EASTERN PARKWAY'; }
 // Queens landmarks drawn on the city
 function qDecor(g, r){
-  const ink = C.ink; siStations(g);
+  const ink = C.ink;
   // trees
   for(const [x, y] of OW_TREES){ if(tAt(x, y) !== TL.TREE) continue; const X = px(x), Y = px(y); DISC(g, X, Y + 4, 8, 'rgba(18,13,31,.25)'); DISC(g, X, Y - 2, 9, ink); DISC(g, X, Y - 2, 8, '#2f9e55'); DISC(g, X - 2, Y - 4, 4, '#4cc47a'); }
   // fences
@@ -5244,6 +5581,7 @@ function qDecor(g, r){
   R(g, 7*TS, 38*TS + 4, 73*TS, 10, ink); R(g, 7*TS, 38*TS + 5, 73*TS, 8, '#00a800'); for(let k = 8; k < 80; k += 4){ R(g, k*TS, 38*TS + 14, 3, 4, ink); }
   // world graffiti on the river wall
   { const X = 7*TS + 8, Y = 28*TS; for(const [dy, rr, c] of [[0, 6, '#ff3b9a'], [12, 7, '#33e0ff'], [26, 6, '#ffd23f']]) DISC(g, X, Y + dy, rr, c); }
+  siStations(g);
 }
 function qRegion(x, y){ return x < 7 ? 'EAST RIVER' : y < 21 && x < 33 ? 'QUEENSBRIDGE' : y < 21 && x < 55 ? (y < 9 ? 'PHUN FACTORY' : 'CORONA') : y < 21 ? 'FLUSHING MEADOWS' : y < 39 && x > 57 ? 'LEFRAK CITY' : y < 39 ? 'LONG ISLAND CITY' : x > 57 ? 'HOLLIS' : x > 35 ? 'JAMAICA' : 'ASTORIA'; }
 function owObjectiveQ(){
@@ -5346,9 +5684,10 @@ function npcTalkB(n){
 function bkInteractables(out){
   stationAct(out);
   out.push({kind:'bkroad', x:px(34), y:px(0) + 4, r:18, label:'TO QUEENS'});
+  out.push({kind:'cruise', x:px(7), y:px(40) + 6, r:20, label:'RED HOOK CRUISE TERMINAL'});
   out.push({kind:'vzbridge', x:px(1), y:px(45), r:20, label:lvDone(BKFINALE) ? 'TO STATEN ISLAND' : 'VERRAZZANO · CLOSED'});
-  if(owFlag('bq3') && !owFlag('bg3') && !owHas('deck')) out.push({kind:'item', it:'deck', x:px(DECK_XY[0]), y:px(DECK_XY[1]), r:16, label:'PICK UP DECK', name:'KAZ\u2019S DECK'});
-  if(owFlag('bq4') && !owFlag('vi') && !owHas('hat')) out.push({kind:'item', it:'hat', x:px(76), y:px(42), r:16, label:'PICK UP HAT', name:'CHURCH HAT'});
+  if(!owFlag('bg3') && !owHas('deck')) out.push({kind:'item', it:'deck', x:px(DECK_XY[0]), y:px(DECK_XY[1]), r:16, label:'PICK UP DECK', name:'KAZ\u2019S DECK'});
+  if(!owFlag('vi') && !owHas('hat')) out.push({kind:'item', it:'hat', x:px(76), y:px(42), r:16, label:'PICK UP HAT', name:'CHURCH HAT'});
 }
 // ---- v83 Staten Island people ----
 const LOST_SI = {walkie:[75, 30], compass:[74, 42], ring:[66, 52]};
@@ -5357,9 +5696,9 @@ function siInteractables(out){
   stationAct(out);
   out.push({kind:'vzbridge', x:px(78), y:px(45), r:20, label:'TO BROOKLYN'});
   out.push({kind:'goethals', x:px(1), y:px(10), r:20, label:'GOETHALS BRIDGE · CLOSED'});
-  if(owFlag('sq1') && !owFlag('sg1') && !owHas('walkie')) out.push({kind:'item', it:'walkie', x:px(LOST_SI.walkie[0]), y:px(LOST_SI.walkie[1]), r:16, label:'PICK UP RADIO', name:'JOE’S RADIO'});
-  if(owFlag('sq2') && !owFlag('sg2') && !owHas('compass')) out.push({kind:'item', it:'compass', x:px(LOST_SI.compass[0]), y:px(LOST_SI.compass[1]), r:16, label:'PICK UP COMPASS', name:'BRASS COMPASS'});
-  if(owFlag('sq4') && !owFlag('rose') && !owHas('ring')) out.push({kind:'item', it:'ring', x:px(LOST_SI.ring[0]), y:px(LOST_SI.ring[1]), r:14, label:'PICK UP RING', name:'WEDDING RING'});
+  if(!owFlag('sg1') && !owHas('walkie')) out.push({kind:'item', it:'walkie', x:px(LOST_SI.walkie[0]), y:px(LOST_SI.walkie[1]), r:16, label:'PICK UP RADIO', name:'JOE’S RADIO'});
+  if(!owFlag('sg2') && !owHas('compass')) out.push({kind:'item', it:'compass', x:px(LOST_SI.compass[0]), y:px(LOST_SI.compass[1]), r:16, label:'PICK UP COMPASS', name:'BRASS COMPASS'});
+  if(!owFlag('rose') && !owHas('ring')) out.push({kind:'item', it:'ring', x:px(LOST_SI.ring[0]), y:px(LOST_SI.ring[1]), r:14, label:'PICK UP RING', name:'WEDDING RING'});
 }
 function deliShop(){ const w = W0RLD();
   if(OW.del) return say('ANGIE', ['WHY ARE YOU STILL STANDING HERE? THAT HERO IS GETTING SOGGY.']);
@@ -5422,6 +5761,86 @@ function npcTalkS(n){
       return say(n.name, ['H.O.R.S.E. ON PARK HILL. WARM UP FOR THE CHAMPIONSHIP.'], [{t:'PLAY', fn:() => wagerAsk(n.name, startCpuHorse)}, {t:'NOT NOW', fn:null}]);
   }
 }
+// ---- v84 Long Island people ----
+function liInteractables(out){
+  stationAct(out);
+  for(const [k, nm, lab] of [['record', 'WES’S RECORD CRATE', 'PICK UP CRATE'], ['tape', 'SKEETER’S MIXTAPE', 'PICK UP TAPE'], ['prop', 'BOAT PROPELLER', 'PICK UP PROPELLER'], ['ball', 'COACH BEV’S BALL', 'PICK UP BALL']]){
+    const done = {record:'lg1', tape:'lg2', prop:'lg3', ball:'bev'}[k]; if(!owFlag(done) && !owHas(k)) out.push({kind:'item', it:k, x:px(LOST_LI[k][0]), y:px(LOST_LI[k][1]), r:16, label:lab, name:nm}); }
+  if(owHas('book') && !owFlag('nettie')) out.push({kind:'libdrop', x:px(5), y:px(7) + 4, r:18, label:'RETURN THE BOOK'});
+}
+function bagelShop(){ const w = W0RLD();
+  if(OW.del) return say('MIKEY B', ['YOU’RE STILL HERE? THOSE BAGELS ARE GOING STALE.']);
+  const pool = BAGEL_PPL.filter(id => OW_NPCS.some(n => n.id === id)), to = pool[(w.dels*3 + 1) % pool.length], tn = OW_NPCS.find(n => n.id === to), secs = Math.round(48/areaDiff());
+  return say('MIKEY B', [tn.name + ' WANTS A DOZEN. EVERYTHING, SCALLION SCHMEAR. ' + secs + ' SECONDS.'], [{t:'TAKE IT', fn:() => { OW.del = {to, t:secs, first:!w.f['bg_' + to]}; w.f.dell = 1; saveProg(); toast(DELIV().run + ' · ' + tn.name); }}, {t:'NOT NOW', fn:null}]); }
+function owObjectiveL(){
+  if(OW.del){ const n = OW_NPCS.find(q => q.id === OW.del.to); if(n) return {t:DELIV().verb + n.name, x:n.x, y:n.y, del:true}; }
+  for(const e of OW_ENTRIES){ if(prog.skipped[e.lvl] && !prog.best[e.lvl]){ const i = lvIdx(e.lvl); return {t:'GO BACK AND BEAT ' + LEVELS[i].name + ' (SKIPPED)', x:e.x, y:e.y}; } }
+  const w = W0RLD(), E0 = id => OW_ENTRIES.find(e => e.lvl === id), N = id => OW_NPCS.find(q => q.id === id) || {x:null, y:null};
+  const B = (id, n) => gradeAtLeast(id, 'B') ? null : {t:'GET A B OR BETTER ON ' + LEVELS[lvIdx(id)].name + ' (LONG ISLAND ' + n + ')', x:E0(id).x, y:E0(id).y};
+  // v84: no route to lost things from here on. The person tells you where; you go find it
+  const ask = (pre, id, what) => ({t:pre + what, x:N(id).x, y:N(id).y});
+  if(!lvDone('hempstead')) return {t:'RIDE HEMPSTEAD (LONG ISLAND 1)', x:15, y:12};
+  { const b = B('hempstead', 1); if(b) return {...b, t:'TO OPEN LONG ISLAND 2: ' + b.t}; }
+  if(!w.ch.flex) return ask('TO OPEN LONG ISLAND 2: ', 'flex', 'BEAT FLEX’S SCORE ATTACK ON HEMPSTEAD');
+  if(!lvDone('roosevelt')) return {t:'RIDE ROOSEVELT (LONG ISLAND 2)', x:15, y:31};
+  if(!owFlag('lg1')){ const pre = 'TO OPEN LONG ISLAND 3: '; { const b = B('roosevelt', 2); if(b) return {...b, t:pre + b.t}; }
+    if(owHas('record')) return ask(pre, 'wes', 'BRING DJ WES HIS CRATE'); if(owFlag('lq1')) return {t:pre + 'FIND DJ WES’S RECORD CRATE (HE SAID THE COLISEUM LOT)', x:null}; return ask(pre, 'wes', 'TALK TO DJ WES AT THE COLLEGE STATION'); }
+  if(!lvDone('wyandanch')) return {t:'RIDE WYANDANCH (LONG ISLAND 3)', x:48, y:9};
+  { const b = B('wyandanch', 3); if(b) return {...b, t:'TO OPEN LONG ISLAND 4: ' + b.t}; }
+  if(!w.ch.lraceWon) return ask('TO OPEN LONG ISLAND 4: ', 'jada', 'BEAT JADA’S RACE');
+  if(!lvDone('brentwood')) return {t:'RIDE BRENTWOOD (LONG ISLAND 4)', x:68, y:16};
+  if(!owFlag('lg2')){ const pre = 'TO OPEN LONG ISLAND 5: '; { const b = B('brentwood', 4); if(b) return {...b, t:pre + b.t}; }
+    if(owHas('tape')) return ask(pre, 'skeet', 'BRING SKEETER HIS MIXTAPE'); if(owFlag('lq2')) return {t:pre + 'FIND SKEETER’S MIXTAPE (HE SAID THE PARK IN WYANDANCH)', x:null}; return ask(pre, 'skeet', 'TALK TO SKEETER IN BRENTWOOD'); }
+  if(!lvDone('amityville')) return {t:'RIDE AMITYVILLE (LONG ISLAND 5)', x:48, y:32};
+  if(!owFlag('lg3')){ const pre = 'TO OPEN THE FINALE: '; { const b = B('amityville', 5); if(b) return {...b, t:pre + b.t}; }
+    if(owHas('prop')) return ask(pre, 'skipper', 'BRING THE SKIPPER HIS PROPELLER'); if(owFlag('lq3')) return {t:pre + 'FIND THE SKIPPER’S PROPELLER (HE SAID THE PRESERVE IN ROOSEVELT)', x:null}; return ask(pre, 'skipper', 'TALK TO THE SKIPPER AT THE MARINA'); }
+  if(!lvDone(LIFINALE)) return {t:'FINALE: JONES BEACH (LONG ISLAND 6)', x:61, y:51};
+  return {t:'LONG ISLAND IS YOURS · TAKE THE JET SKI OUT · JERSEY COMING SOON', x:null};
+}
+function npcTalkL(n){
+  const w = W0RLD(), notB = id => !gradeAtLeast(id, 'B');
+  switch(n.id){
+    case 'dooley': return say(n.name, [['WELCOME TO STRONG ISLAND. HEMPSTEAD IS RIGHT HERE OFF THE L.I.E.', 'THE ISLAND WANTS A B OR BETTER. SOME DOORS NEED A FAVOUR, SOME NEED A WIN.', 'THE WALLS: THE COLISEUM LOT, THE STRIP MALL, THE MARINA. ALL WATCHED.', 'MIKEY B AT THE BAGEL SHOP PAYS FOR RUNS.', 'GET A JET SKI AND THE WHOLE CITY OPENS UP. THERE’S STUFF ON THE WATER IN EVERY BOROUGH.', 'THE L.I.E. WEST TAKES YOU BACK TO QUEENS.'][(Date.now()/60000|0) % 6]]);
+    case 'zay': return jojoShop();
+    case 'mikey': return bagelShop();
+    case 'wes':
+      if(owFlag('lg1')) return say(n.name, ['YOU’RE IN ROTATION NOW. WYANDANCH KNOWS YOUR NAME.']);
+      if(owHas('record')){ owGive('record', -1); owSetFlag('lg1'); sfx.cp(); say(n.name, ['MY CRATE! EVERY BREAK I OWN IS IN THERE.', 'I’M SHOUTING YOU OUT TONIGHT. WYANDANCH WILL HEAR IT.']); reward(70, 'WYANDANCH OPEN', 'l:lg1'); return; }
+      if(!lvDone('roosevelt')) return say(n.name, ['THE STATION’S FOR PEOPLE WHO RIDE THE ISLAND. GO DO ROOSEVELT.']);
+      if(notB('roosevelt')) return say(n.name, ['ROOSEVELT, I HEARD. NOT A B THOUGH. RUN IT BACK.']);
+      if(!owFlag('lq1')){ owSetFlag('lq1'); return say(n.name, ['SOMEBODY SWIPED MY RECORD CRATE AND DUMPED IT IN THE COLISEUM LOT. SECURITY WON’T LET ME BACK IN.', 'GET IT BACK AND I’LL PUT YOU ON THE AIR.']); }
+      return say(n.name, ['THE COLISEUM LOT. LOOK CLOSE, IT’S A BLACK MILK CRATE.']);
+    case 'skeet':
+      if(owFlag('lg2')) return say(n.name, ['AMITYVILLE’S GOOD WITH YOU. I MADE SURE.']);
+      if(owHas('tape')){ owGive('tape', -1); owSetFlag('lg2'); sfx.cp(); say(n.name, ['MY TAPE! THE ONLY COPY OF THAT BLEND.', 'I’LL CALL DOWN TO AMITYVILLE. YOU’RE GOOD.']); reward(80, 'AMITYVILLE OPEN', 'l:lg2'); return; }
+      if(!lvDone('brentwood')) return say(n.name, ['BRENTWOOD FIRST. THEN WE TALK.']);
+      if(notB('brentwood')) return say(n.name, ['THAT BRENTWOOD RUN WASN’T A B. AMITYVILLE WILL KNOW.']);
+      if(!owFlag('lq2')){ owSetFlag('lq2'); return say(n.name, ['I LEFT A MIXTAPE IN THE PARK IN WYANDANCH. ONE OF A KIND.', 'BRING IT BACK AND I’LL VOUCH FOR YOU IN AMITYVILLE.']); }
+      return say(n.name, ['THE PARK IN WYANDANCH. A TAPE IN THE GRASS.']);
+    case 'skipper':
+      if(owFlag('lg3')) return say(n.name, ['TAKE HER OUT WHENEVER. THERE’S THINGS ON THE WATER ALL OVER THE CITY.']);
+      if(owHas('prop')){ owGive('prop', -1); owSetFlag('lg3'); owSetFlag('jetski'); sfx.cp(); owRender(); say(n.name, ['THAT’S MY PROP. THE BOAT RUNS AGAIN.', 'HERE. KEYS TO THE JET SKI. RIDE ONTO ANY WATER IN NEW YORK AND SHE’S UNDER YOU. JONES BEACH IS OPEN TOO.']); reward(100, 'THE JET SKI', 'l:lg3'); return; }
+      if(!lvDone('amityville')) return say(n.name, ['THE BAY’S NO PLACE FOR SOMEBODY WHO HASN’T RIDDEN THE ISLAND. AMITYVILLE FIRST.']);
+      if(notB('amityville')) return say(n.name, ['AMITYVILLE, SURE. GET ME A B AND WE’LL TALK BOATS.']);
+      if(!owFlag('lq3')){ owSetFlag('lq3'); return say(n.name, ['MY BOAT’S PROPELLER CAME OFF THE TRAILER SOMEWHERE OUT WEST. THE PRESERVE IN ROOSEVELT, I THINK.', 'BRING IT BACK AND I’LL GIVE YOU MY OLD JET SKI.']); }
+      return say(n.name, ['THE PRESERVE IN ROOSEVELT. IT’S BRASS, IT’LL SHINE.']);
+    case 'nettie':
+      if(owFlag('nettie')) return say(n.name, ['THE LIBRARY WROTE ME A THANK YOU. CAN YOU IMAGINE.']);
+      if(owHas('book')) return say(n.name, ['THE LIBRARY’S IN HEMPSTEAD, BABY. NORTH-WEST CORNER.']);
+      owGive('book'); return say(n.name, ['I’VE HAD THIS LIBRARY BOOK SO LONG THE FINE IS BIGGER THAN MY RENT.', 'WOULD YOU DROP IT BACK AT THE HEMPSTEAD LIBRARY? I’LL MAKE IT WORTH YOUR WHILE.']);
+    case 'bev':
+      if(owFlag('bev')) return say(n.name, ['THAT BALL’S GOT A FEW MORE SEASONS IN IT.']);
+      if(owHas('ball')){ owGive('ball', -1); owSetFlag('bev'); say(n.name, ['MY GAME BALL! SIGNED BY THE WHOLE ’88 TEAM.']); reward(70, 'LOST AND FOUND', 'l:bev'); return; }
+      return say(n.name, ['SOME KIDS TOOK MY GAME BALL TO THE BEACH AND LEFT IT THERE.', 'JONES BEACH, ON THE SAND. YOU’LL HAVE TO CROSS THE CAUSEWAY.']);
+    case 'jada': return say(n.name, ['THE ISLAND LOOP. RINGS ALL THE WAY ROUND. BEAT ME AND THE MALL LETS YOU IN.' + (w.ch.lrace ? ' YOUR BEST: ' + w.ch.lrace.toFixed(1) + 's.' : '')], [{t:'RACE', fn:() => wagerAsk(n.name, startRace)}, {t:'VIEW TIMES', fn:() => say(n.name + ' · TOP TIMES', RaceBoard.lines(RaceBoard.key()))}, {t:'NOT NOW', fn:null}]);
+    case 'flex': if(!lvDone('hempstead')) return say(n.name, ['RIDE HEMPSTEAD FIRST. THEN I GIVE YOU A NUMBER.']);
+      return say(n.name, ['SCORE ATTACK ON HEMPSTEAD, NO ENEMIES. BEAT ' + fmt(FLEX_T) + ' AND ROOSEVELT HEARS ABOUT IT.' + (w.ch.flex ? ' YOU GOT ME ONCE.' : '')], [{t:'LET’S GO', fn:() => wagerAsk(n.name, () => startScoreCh('flex', 'hempstead', 'max', FLEX_T))}, {t:'NOT NOW', fn:null}]);
+    case 'kendu': if(!lvDone('roosevelt')) return say(n.name, ['RIDE ROOSEVELT FIRST.']);
+      return say(n.name, ['COMBO METER DOWN NASSAU ROAD. KEEP IT ALIVE AND GET ' + fmt(KENDU_T) + '.'], [{t:'LET’S GO', fn:() => wagerAsk(n.name, () => startScoreCh('kendu', 'roosevelt', 'meter', KENDU_T))}, {t:'NOT NOW', fn:null}]);
+    case 'sonny': if(!lvDone('hempstead')) return say(n.name, ['RIDE HEMPSTEAD FIRST. THEN H.O.R.S.E.']);
+      return say(n.name, ['H.O.R.S.E. IN HEMPSTEAD. LOSER BUYS THE BAGELS.'], [{t:'PLAY', fn:() => wagerAsk(n.name, startCpuHorse)}, {t:'NOT NOW', fn:null}]);
+  }
+}
 function rotiShop(){ const w = W0RLD();
   if(OW.del) return say('MS. DEE', ['WHAT YOU STILL DOING HERE? THAT ROTI GETTING COLD!']);
   const pool = ROTI_PPL.filter(id => OW_NPCS.some(n => n.id === id)), to = pool[(w.dels*3 + 1) % pool.length], tn = OW_NPCS.find(n => n.id === to), secs = Math.round(45/areaDiff());
@@ -5476,11 +5895,11 @@ function qInteractables(out){
   stationAct(out);
   out.push({kind:'bridge', x:px(1), y:px(34) + 8, r:18, label:'TO THE BRONX'});
   out.push({kind:'bkroad', x:px(34), y:px(55), r:20, label:lvDone(QFINALE) ? 'TO BROOKLYN' : 'ROAD TO BROOKLYN · CLOSED'});
-  if(owFlag('qq3') && !owFlag('qg3') && !owHas('keys')) out.push({kind:'item', it:'keys', x:px(30), y:px(51), r:16, label:'PICK UP KEYS', name:'KEYS'});
-  if(owFlag('qq4') && !owFlag('gloria') && !owHas('glasses')) out.push({kind:'item', it:'glasses', x:px(37), y:px(45), r:16, label:'PICK UP GLASSES', name:'READING GLASSES'});
+  if(!owFlag('qg3') && !owHas('keys')) out.push({kind:'item', it:'keys', x:px(30), y:px(51), r:16, label:'PICK UP KEYS', name:'KEYS'});
+  if(!owFlag('gloria') && !owHas('glasses')) out.push({kind:'item', it:'glasses', x:px(37), y:px(45), r:16, label:'PICK UP GLASSES', name:'READING GLASSES'});
 }
-const raceKey = () => curArea() === 'staten' ? {best:'srace', won:'sraceWon', name:'RAE', id:'rae'} : curArea() === 'queens' ? {best:'qrace', won:'qraceWon', name:'ZEKE', id:'zeke'} : curArea() === 'brooklyn' ? {best:'brace', won:'braceWon', name:'TASHA', id:'tasha'} : {best:'race', won:'raceWon', name:'KENJI', id:'kenji'};
-const rivalWinKey = id => id === 'kenji' ? 'raceWon' : id === 'zeke' ? 'qraceWon' : id === 'tasha' ? 'braceWon' : id === 'rae' ? 'sraceWon' : id === 'sifu' ? 'champ' : id;
+const raceKey = () => curArea() === 'li' ? {best:'lrace', won:'lraceWon', name:'JADA', id:'jada'} : curArea() === 'staten' ? {best:'srace', won:'sraceWon', name:'RAE', id:'rae'} : curArea() === 'queens' ? {best:'qrace', won:'qraceWon', name:'ZEKE', id:'zeke'} : curArea() === 'brooklyn' ? {best:'brace', won:'braceWon', name:'TASHA', id:'tasha'} : {best:'race', won:'raceWon', name:'KENJI', id:'kenji'};
+const rivalWinKey = id => id === 'kenji' ? 'raceWon' : id === 'zeke' ? 'qraceWon' : id === 'tasha' ? 'braceWon' : id === 'rae' ? 'sraceWon' : id === 'jada' ? 'lraceWon' : id === 'sifu' ? 'champ' : id;
 function chestsToday(){
   const a = curArea(), base = CHEST_BASE[a] || 0;
   if(chestsToday.key !== a){ chestsToday.key = a; chestsToday.list = (CHEST_SPOTS[a] || []).map(([x, y, k]) => ({i:base + k, x, y, tier:chestTier(hash32('chestfix:' + (base + k)))})); }
@@ -5509,7 +5928,7 @@ const ChestLog = {
   st(){ if(!prog.chestF){ const old = (prog.chests && prog.chests.total) | 0, ids = []; for(let k = 0; k < Math.min(old, 20); k++) ids.push(k); for(let k = 0; k < Math.min(Math.max(0, old - 20), 20); k++) ids.push(100 + k); prog.chestF = {open:ids}; }
     return prog.chestF; },
   // v80: chests you opened before the spots moved still count for that city (ids 0-99 Bronx, 100+ Queens)
-  opened(c){ if(this.st().open.includes(c.i)) return true; const a = c.i >= 300 ? 'staten' : c.i >= 200 ? 'brooklyn' : c.i >= 100 ? 'queens' : 'bronx', cn = this.cityN(a); return cn.got >= cn.n; },
+  opened(c){ if(this.st().open.includes(c.i)) return true; const a = c.i >= 400 ? 'li' : c.i >= 300 ? 'staten' : c.i >= 200 ? 'brooklyn' : c.i >= 100 ? 'queens' : 'bronx', cn = this.cityN(a); return cn.got >= cn.n; },
   cityN(a){ a = a || curArea(); const base = CHEST_BASE[a] || 0, n = (CHEST_SPOTS[a] || []).length; return {got:Math.min(n, this.st().open.filter(i => i >= base && i < base + 100).length), n}; } };
 // what's inside. Unlocks go to Jojo's: designs and paints you haven't got yet
 function chestLoot(c){
@@ -5531,10 +5950,10 @@ function chestOpen(c){
     else if(it.k === 'cred'){ cs.bank += it.n; lines.push('+' + it.n + ' CRED'); }
     else if(it.k === 'design'){ Inv.add('spc:design:' + it.id, 1); ItemSupply.move('spc:design:' + it.id, 1); lines.push('NEW DESIGN: ' + PAINT_TYPES[it.id].name); }
     else if(it.k === 'paint'){ Inv.add('spc:paint:' + it.id, 1); ItemSupply.move('spc:paint:' + it.id, 1); lines.push('NEW PAINT: ' + PAINTS[it.id].name); } }
-  const got = coins ? Wallet.credit(coins, 'find', 'chest:' + c.i) : 0; saveProg();
+  const got = coins ? Wallet.credit(coins, 'find', 'chestb:' + c.i) : 0; // v84: new keys, old ones were reused when chests moved saveProg();
   const big = CHEST_TIERS.indexOf(c.tier) >= 2; if(big) sfx.bank(5); else sfx.can();
   OW.chestFx = {x:px(c.x), y:px(c.y), t:1.2, col:c.tier.col};
-  say(c.tier.name + ' CHEST', [(got ? '+' + got + ' COINS' : 'EMPTY... SOMEBODY GOT HERE FIRST.') + (lines.length ? ' · ' + lines.join(' · ') : '') + '.', (() => { const cn = ChestLog.cityN(); return cn.got >= cn.n ? 'THAT’S EVERY CHEST IN ' + AREA_NAMES[curArea()] + '.' : (cn.n - cn.got) + ' MORE HIDDEN IN ' + AREA_NAMES[curArea()] + '.'; })()]);
+  say(c.tier.name + ' CHEST', [(got ? '+' + got + ' COINS' : coins ? 'YOUR ACCOUNT ALREADY GOT THIS ONE\u2019S COINS' : 'NO COINS IN THIS ONE') + (lines.length ? ' · ' + lines.join(' · ') : '') + '.', (() => { const cn = ChestLog.cityN(); return cn.got >= cn.n ? 'THAT’S EVERY CHEST IN ' + AREA_NAMES[curArea()] + '.' : (cn.n - cn.got) + ' MORE HIDDEN IN ' + AREA_NAMES[curArea()] + '.'; })()]);
   if(lines.some(l => l.startsWith('NEW'))) setTimeout(() => toast('SWAP IT IN AT JOJO’S CANS'), 50);
 }
 function drawChests(cx, cy, t, ents){
@@ -5591,7 +6010,16 @@ const SONGS = [
   {key:'stapleton', city:'staten', name:'STAPLETON STEPS',           file:'audio/si_stapleton.mp3', base:80, release:'2026-12-27', lvl:'stapleton'},
   {key:'ferry',     city:'staten', name:'FIVE CENT FERRY',           file:'audio/si_ferry.mp3', base:80, release:'2026-12-27', lvl:'ferry'},
   {key:'kills',     city:'staten', name:'LANDFILL CHAMBERS',         file:'audio/si_kills.mp3', base:80, release:'2026-12-27', lvl:'kills'},
-  {key:'graveyard', city:'staten', name:'RUST ON THE ARTHUR KILL',   file:'audio/si_graveyard.mp3', base:80, release:'2026-12-27', lvl:'graveyard'}
+  {key:'graveyard', city:'staten', name:'RUST ON THE ARTHUR KILL',   file:'audio/si_graveyard.mp3', base:80, release:'2026-12-27', lvl:'graveyard'},
+  // v84 Long Island: Hank Shocklee on the city and the finale, the Bomb Squad era and the Daisy Age on the rest, Biz Markie in the bonus bin
+  {key:'l_city',     city:'li', name:'SIRENS OVER STRONG ISLAND',   file:'audio/li_city.mp3', base:60, release:'2027-01-03', need:() => lvDone(SIFINALE) ? '' : 'OPENS WITH LONG ISLAND'},
+  {key:'hempstead',  city:'li', name:'BASEMENT AT THE COLLEGE STATION', file:'audio/li_hempstead.mp3', base:80, release:'2027-01-03', lvl:'hempstead'},
+  {key:'roosevelt',  city:'li', name:'ROOSEVELT NOISE',             file:'audio/li_roosevelt.mp3', base:80, release:'2027-01-03', lvl:'roosevelt'},
+  {key:'wyandanch',  city:'li', name:'PAID IN WYANDANCH',           file:'audio/li_wyandanch.mp3', base:80, release:'2027-01-03', lvl:'wyandanch'},
+  {key:'brentwood',  city:'li', name:'STRICTLY BRENTWOOD',          file:'audio/li_brentwood.mp3', base:80, release:'2027-01-03', lvl:'brentwood'},
+  {key:'amityville', city:'li', name:'DAISIES IN AMITYVILLE',       file:'audio/li_amityville.mp3', base:80, release:'2027-01-03', lvl:'amityville'},
+  {key:'jonesbeach', city:'li', name:'NOISE ON THE BOARDWALK',      file:'audio/li_jonesbeach.mp3', base:80, release:'2027-01-03', lvl:'jonesbeach'},
+  {key:'l_100',      city:'li', name:'JUST A BEATBOX ON THE BEACH', file:'audio/li_bonus_biz.mp3', base:130, release:'2027-01-03', need:() => cityPct('li') === 100 ? '' : 'COMPLETE LONG ISLAND 100%'}
 ];
 // a track with a release date stays locked (and can't be previewed) until it drops
 const songDropped = q => !q.release || Date.now() >= Date.parse(q.release + 'T00:00:00+10:00');
@@ -5615,7 +6043,7 @@ const songItem = k => 'spc:song:' + k;
   add({id:'spc:walkman', store:'records', kind:'walkman', short:'WALKMAN', name:'WALKMAN', base:250, supply:1000, unique:true, desc:'Play any song you own while you ride the city. You need one before you can buy songs.'});
   for(const m of RIDE_MODELS) if(m.tier !== 'starter') add({id:'spc:ridem:' + m.id, store:'ridemkt', kind:'ridemkt', short:m.name, name:m.name + ' (RIDE PRICE)', base:TIERS[m.tier].price, desc:'Price of a ' + m.name + ' edition at the Bike Shop.'});
   for(const s of SONGS) add({id:songItem(s.key), store:'records', kind:'song', key:s.key, short:s.name, name:s.name, base:s.base, supply:500, unique:true, need:() => (songDropped(s) ? '' : songDropTxt(s)) || s.need() || (Inv.count('spc:walkman') ? '' : 'BUY A WALKMAN FIRST'),
-    desc:(s.release && !songDropped(s) ? 'NEW TRACK · ' + songDropTxt(s) + '. ' : '') + (s.lvl ? (s.city === 'queens' ? 'Queens ' : s.city === 'brooklyn' ? 'Brooklyn ' : s.city === 'staten' ? 'Staten Island ' : 'Level ') + LVNUM(lvIdx(s.lvl)) + ' track: ' + LEVELS[lvIdx(s.lvl)].name + '.' : s.key === 'city' ? 'The Bronx city track.' : s.key === 'q_city' ? 'The Queens city track.' : s.key === 'b_city' ? 'The Brooklyn city track.' : s.key === 's_city' ? 'The Staten Island city track.' : 'Bonus track. Record store only.')});
+    desc:(s.release && !songDropped(s) ? 'NEW TRACK · ' + songDropTxt(s) + '. ' : '') + (s.lvl ? (s.city === 'queens' ? 'Queens ' : s.city === 'brooklyn' ? 'Brooklyn ' : s.city === 'staten' ? 'Staten Island ' : s.city === 'li' ? 'Long Island ' : 'Level ') + LVNUM(lvIdx(s.lvl)) + ' track: ' + LEVELS[lvIdx(s.lvl)].name + '.' : s.key === 'city' ? 'The Bronx city track.' : s.key === 'q_city' ? 'The Queens city track.' : s.key === 'b_city' ? 'The Brooklyn city track.' : s.key === 's_city' ? 'The Staten Island city track.' : s.key === 'l_city' ? 'The Long Island city track.' : 'Bonus track. Record store only.')});
 })();
 /* ---- % complete: per level and for the whole city (v72) ---- */
 const STRICT_TARGET = 5000;
@@ -5633,29 +6061,30 @@ const lvPct = id => { const c = lvChecklist(id); return Math.floor(100*c.filter(
 const PIZZA_PPL = ['gus', 'pearl', 'jojo', 'kenji', 'lola', 'mike', 'dre'];
 // weighted: S grades count most; every task inside a group is an equal share of that group
 const PCT_W = {s:42, mode:21, rival:10, job:11, stash:6, pizza:5, chest:5};
+const BAGEL_PPL = ['dooley', 'wes', 'skeet', 'skipper', 'nettie', 'bev', 'zay', 'jada', 'flex', 'kendu', 'sonny'];
 const HERO_PPL = ['deac', 'sifu', 'deckhand', 'captain', 'rose', 'rico', 'rae', 'nino', 'diamond', 'marco'];
 const PATTY_PPL = ['raheem', 'tina', 'okafor', 'gloria', 'shorty', 'zeke', 'nia', 'trey'];
-const LV_OF = a => a === 'staten' ? STATEN_LV : a === 'brooklyn' ? BROOKLYN_LV : a === 'queens' ? QUEENS_LV : BRONX_LV;
+const LV_OF = a => a === 'li' ? LI_LV : a === 'staten' ? STATEN_LV : a === 'brooklyn' ? BROOKLYN_LV : a === 'queens' ? QUEENS_LV : BRONX_LV;
 const AREA_LV = () => LV_OF(curArea());
 function cityTasks(area){
-  area = area || curArea(); const Q = area === 'queens', BK = area === 'brooklyn', SI = area === 'staten';
+  area = area || curArea(); const Q = area === 'queens', BK = area === 'brooklyn', SI = area === 'staten', LI = area === 'li';
   const w = W0RLD(), out = [], d0 = id => (prog.done || {})[id] || {};
   for(const id of LV_OF(area)){ out.push({g:'s', lv:id, t:'S', ok:prog.best[id] === 'S'});
     for(const [m, t] of [['max', 'MAX'], ['meter', 'METER'], ['strict', 'STRICT']]) out.push({g:'mode', lv:id, t, ok:!!d0(id)[m]});
   }
-  for(const [k, t] of (SI ? [['nino', 'NINO'], ['diamond', 'DIAMOND'], ['marco', 'MARCO'], ['sraceWon', 'RAE'], ['champ', 'H.O.R.S.E. CHAMPIONSHIP']] : BK ? [['kev', 'KEV'], ['lisa', 'LISA'], ['duke', 'DUKE'], ['braceWon', 'TASHA']] : Q ? [['nia', 'NIA'], ['trey', 'TREY'], ['mook', 'MOOK'], ['qraceWon', 'ZEKE']] : [['lola', 'LOLA'], ['mia', 'MIA'], ['dre', 'DRE'], ['raceWon', 'KENJI']])) out.push({g:'rival', t, ok:!!w.ch[k]});
+  for(const [k, t] of (LI ? [['flex', 'FLEX'], ['kendu', 'KENDU'], ['sonny', 'SONNY'], ['lraceWon', 'JADA']] : SI ? [['nino', 'NINO'], ['diamond', 'DIAMOND'], ['marco', 'MARCO'], ['sraceWon', 'RAE'], ['champ', 'H.O.R.S.E. CHAMPIONSHIP']] : BK ? [['kev', 'KEV'], ['lisa', 'LISA'], ['duke', 'DUKE'], ['braceWon', 'TASHA']] : Q ? [['nia', 'NIA'], ['trey', 'TREY'], ['mook', 'MOOK'], ['qraceWon', 'ZEKE']] : [['lola', 'LOLA'], ['mia', 'MIA'], ['dre', 'DRE'], ['raceWon', 'KENJI']])) out.push({g:'rival', t, ok:!!w.ch[k]});
   // city jobs count when they're finished
-  for(const [ok, t] of (SI ? [[owFlag('sg1'), 'DECKHAND JOE'], [owFlag('sg2'), 'THE OLD CAPTAIN'], [owFlag('rose'), 'MS. ROSE']] : BK ? [[owFlag('bg1'), 'BIG RAY'], [owFlag('bg2'), 'OLD WILLIE'], [owFlag('bg3'), 'KAZ'], [owFlag('vi'), 'AUNT VI']] : Q ? [[owFlag('qg1'), 'RAHEEM'], [owFlag('qg2'), 'TINA'], [owFlag('qg3'), 'OKAFOR'], [owFlag('gloria'), 'GLORIA']] : [[owFlag('g1'), 'TONY'], [owFlag('q2d'), 'ROSA'], [owFlag('g2'), 'TRAIN YARD GATE'], [owFlag('g3'), 'SAL'], [owFlag('pearl'), 'PEARL']])) out.push({g:'job', t, ok:!!ok});
+  for(const [ok, t] of (LI ? [[owFlag('lg1'), 'DJ WES'], [owFlag('lg2'), 'SKEETER'], [owFlag('lg3'), 'THE SKIPPER'], [owFlag('nettie'), 'MS. NETTIE'], [owFlag('bev'), 'COACH BEV']] : SI ? [[owFlag('sg1'), 'DECKHAND JOE'], [owFlag('sg2'), 'THE OLD CAPTAIN'], [owFlag('rose'), 'MS. ROSE']] : BK ? [[owFlag('bg1'), 'BIG RAY'], [owFlag('bg2'), 'OLD WILLIE'], [owFlag('bg3'), 'KAZ'], [owFlag('vi'), 'AUNT VI']] : Q ? [[owFlag('qg1'), 'RAHEEM'], [owFlag('qg2'), 'TINA'], [owFlag('qg3'), 'OKAFOR'], [owFlag('gloria'), 'GLORIA']] : [[owFlag('g1'), 'TONY'], [owFlag('q2d'), 'ROSA'], [owFlag('g2'), 'TRAIN YARD GATE'], [owFlag('g3'), 'SAL'], [owFlag('pearl'), 'PEARL']])) out.push({g:'job', t, ok:!!ok});
   for(const st of AREAS[area].stash) out.push({g:'stash', t:'STASH', ok:w.stash.includes(st.id)});
   for(const n of DPPL(area)) out.push({g:'pizza', t:n.toUpperCase(), ok:!!w.f[DPRE(area) + n]});
   { const cn = ChestLog.cityN(area); for(let k = 0; k < cn.n; k++) out.push({g:'chest', t:'CHEST', ok:k < cn.got}); }
   return out;
 }
 // delivery job wording per city (v78): the most realistic run for the area, repeats allowed
-const DELIV_W = {bronx:{one:'PIZZA', many:'PIZZAS', run:'PIZZA RUN', verb:'DELIVER THE PIZZA TO '}, queens:{one:'PATTY', many:'PATTY RUNS', run:'PATTY RUN', verb:'RUN THESE PATTIES TO '}, brooklyn:{one:'ROTI', many:'ROTI RUNS', run:'ROTI RUN', verb:'RUN THIS ROTI TO '}, staten:{one:'HERO', many:'HERO RUNS', run:'HERO RUN', verb:'RUN THIS HERO TO '}};
+const DELIV_W = {bronx:{one:'PIZZA', many:'PIZZAS', run:'PIZZA RUN', verb:'DELIVER THE PIZZA TO '}, queens:{one:'PATTY', many:'PATTY RUNS', run:'PATTY RUN', verb:'RUN THESE PATTIES TO '}, brooklyn:{one:'ROTI', many:'ROTI RUNS', run:'ROTI RUN', verb:'RUN THIS ROTI TO '}, staten:{one:'HERO', many:'HERO RUNS', run:'HERO RUN', verb:'RUN THIS HERO TO '}, li:{one:'BAGEL', many:'BAGEL RUNS', run:'BAGEL RUN', verb:'RUN THESE BAGELS TO '}};
 const DELIV = a => DELIV_W[a || curArea()] || DELIV_W.bronx;
-const DPRE = a => ({staten:'hr_', brooklyn:'rt_', queens:'pt_'})[a || curArea()] || 'pz_';
-const DPPL = a => ({staten:HERO_PPL, brooklyn:ROTI_PPL, queens:PATTY_PPL})[a || curArea()] || PIZZA_PPL;
+const DPRE = a => ({li:'bg_', staten:'hr_', brooklyn:'rt_', queens:'pt_'})[a || curArea()] || 'pz_';
+const DPPL = a => ({li:BAGEL_PPL, staten:HERO_PPL, brooklyn:ROTI_PPL, queens:PATTY_PPL})[a || curArea()] || PIZZA_PPL;
 function cityPct(area){ const c = cityTasks(area); let sum = 0; for(const g in PCT_W){ const it = c.filter(x => x.g === g); if(it.length) sum += PCT_W[g]*it.filter(x => x.ok).length/it.length; } return Math.floor(sum + 1e-6); }
 const bronxPctHtml = () => { const a = (LEVEL && LEVEL.area) || 'bronx'; return `<span>${AREA_TITLE[a] || 'The Bronx'}</span><b>${cityPct(a)}% complete</b>`; };
 // the checklist on the city map: one line per level and per group
@@ -5728,13 +6157,14 @@ function storeUse(it){
 }
 const STORE_INFO = {
   market:{eyebrow:'World 1 · prices follow demand', title:'Market', back:'Back outside'},
-  jojo:{get eyebrow(){ return curArea() === 'staten' ? 'Shaolin Spray · Staten Island' : curArea() === 'brooklyn' ? 'Kings County Cans · Brooklyn' : curArea() === 'queens' ? 'Phun Factory Supply · Queens' : 'Jojo’s Cans · the alley'; }, title:'Designs and paint', get back(){ return curArea() === 'staten' ? 'Back to Rico' : curArea() === 'brooklyn' ? 'Back to Smoke' : curArea() === 'queens' ? 'Back to Dez' : 'Back to Jojo'; }},
+  jojo:{get eyebrow(){ return curArea() === 'li' ? 'Strong Island Supply · Long Island' : curArea() === 'staten' ? 'Shaolin Spray · Staten Island' : curArea() === 'brooklyn' ? 'Kings County Cans · Brooklyn' : curArea() === 'queens' ? 'Phun Factory Supply · Queens' : 'Jojo’s Cans · the alley'; }, title:'Designs and paint', get back(){ return curArea() === 'li' ? 'Back to Zay' : curArea() === 'staten' ? 'Back to Rico' : curArea() === 'brooklyn' ? 'Back to Smoke' : curArea() === 'queens' ? 'Back to Dez' : 'Back to Jojo'; }},
   bike:{eyebrow:'Sal’s Bike Shop', title:'Ride editions', back:'Back to the shop'},
   clothes:{eyebrow:'Fresh Kicks · shops row', title:'Clothes and kicks', back:'Back outside'},
-  records:{get eyebrow(){ return curArea() === 'staten' ? 'Shaolin Sounds · Staten Island tracks' : curArea() === 'brooklyn' ? 'Fulton St Records · Brooklyn tracks' : curArea() === 'queens' ? 'Jamaica Ave Records · Queens tracks' : 'Boogie Down Records · Bronx tracks'; }, title:'Records', back:'Back outside'}
+  records:{get eyebrow(){ return curArea() === 'li' ? 'Spectrum Sounds · Long Island tracks' : curArea() === 'staten' ? 'Shaolin Sounds · Staten Island tracks' : curArea() === 'brooklyn' ? 'Fulton St Records · Brooklyn tracks' : curArea() === 'queens' ? 'Jamaica Ave Records · Queens tracks' : 'Boogie Down Records · Bronx tracks'; }, title:'Records', back:'Back outside'}
 };
 let STORE = 'market';
-function recordsEnter(){ const w = W0RLD(); if(curArea() === 'staten'){ if(w.f.recordsS) return openStore('records'); w.f.recordsS = 1; saveProg(); return say('LIL KUNG', ['SHAOLIN SOUNDS. ISLAND TRACKS ONLY.', 'THE NEW SET DROPS 27 DECEMBER. YOU KNOW HOW THIS WORKS.'], null, () => openStore('records')); }
+function recordsEnter(){ const w = W0RLD(); if(curArea() === 'li'){ if(w.f.recordsL) return openStore('records'); w.f.recordsL = 1; saveProg(); return say('DJ AT THE COUNTER', ['SPECTRUM SOUNDS. LONG ISLAND TRACKS ONLY.', 'THE NEW SET DROPS 3 JANUARY.'], null, () => openStore('records')); }
+  if(curArea() === 'staten'){ if(w.f.recordsS) return openStore('records'); w.f.recordsS = 1; saveProg(); return say('LIL KUNG', ['SHAOLIN SOUNDS. ISLAND TRACKS ONLY.', 'THE NEW SET DROPS 27 DECEMBER. YOU KNOW HOW THIS WORKS.'], null, () => openStore('records')); }
   const fk = curArea() === 'brooklyn' ? 'recordsB' : curArea() === 'queens' ? 'recordsQ' : 'records';
   if(curArea() === 'brooklyn' && !w.f.recordsB){ w.f.recordsB = 1; saveProg(); return say('TEDDY T', ['FULTON ST RECORDS. BROOKLYN TRACKS ONLY.', 'THE NEW BROOKLYN SET DROPS 20 DECEMBER. UNTIL THEN THE SHELVES ARE PROMISES.'], null, () => openStore('records')); } if(!w.f[fk]){ w.f[fk] = 1; saveProg(); if(curArea() === 'queens' && w.f.records){ w.f.records = 1; saveProg(); return say('KOOL RAY', ['JAMAICA AVE RECORDS. QUEENS TRACKS ONLY IN HERE, STRAIGHT FROM THE BOROUGH.', 'YOUR WALKMAN PLAYS THEM SAME AS THE BRONX STUFF.'], null, () => openStore('records')); } w.f.records = 1; return say(curArea() === 'queens' ? 'KOOL RAY' : 'DJ AT THE COUNTER', [curArea() === 'queens' ? 'KOOL RAY, JAMAICA AVE RECORDS. QUEENS TRACKS ONLY IN HERE.' : 'WELCOME TO BOOGIE DOWN RECORDS. EVERY TRACK YOU HEAR OUT THERE, WE PRESS IT.', 'GET A WALKMAN AND YOU CAN PLAY WHATEVER YOU OWN WHILE YOU RIDE. LEVEL TRACKS COME IN ONCE YOU BEAT THAT LEVEL WITH AN A.', 'ALL A\u2019S AND ALL S\u2019S UNLOCK TWO BONUS TRACKS YOU WON\u2019T HEAR ANYWHERE ELSE.'], null, () => openStore('records')); } openStore('records'); }
 function openStore(s){ STORE = s || 'market'; renderShop.focused = false; audio.unlock(); setMode('shop'); if(!SB.on) ItemSupply.refresh().then(() => { if(mode === 'shop') renderShop(); }); }
@@ -5755,14 +6185,14 @@ function pedsInit(){
   let tries = 0;
   while(OW_PEDS.length < 28 && tries++ < 4000){ const tx = (r()*OWW)|0, ty = (r()*OWH)|0; if(!PED_OK.has(tAt(tx, ty)) || owSolidTile(tx, ty)) continue;
     if(tx > 52 && ty < 23) continue; // not inside the projects
-    const lk = {v:2, skin:pedSkin(r, curArea() === 'staten' ? 'STATEN' : curArea() === 'brooklyn' ? 'BROOKLYN' : curArea() === 'queens' ? qRegion(tx, ty) : 'BRONX'), hair:(r()*4)|0, hairC:(r()*6)|0, top:(r()*6)|0, topC:(r()*14)|0, bot:(r()*5)|0, botC:(r()*14)|0, shoe:(r()*5)|0, shoeC:(r()*14)|0, hat:r() < .6 ? 0 : 2 + ((r()*4)|0), hatC:(r()*14)|0, ride:0, rm:0};
+    const lk = {v:2, skin:pedSkin(r, curArea() === 'li' ? 'LI' : curArea() === 'staten' ? 'STATEN' : curArea() === 'brooklyn' ? 'BROOKLYN' : curArea() === 'queens' ? qRegion(tx, ty) : 'BRONX'), hair:(r()*4)|0, hairC:(r()*6)|0, top:(r()*6)|0, topC:(r()*14)|0, bot:(r()*5)|0, botC:(r()*14)|0, shoe:(r()*5)|0, shoeC:(r()*14)|0, hat:r() < .6 ? 0 : 2 + ((r()*4)|0), hatC:(r()*14)|0, ride:0, rm:0};
     if(r() < .45){ lk.body = 1; lk.hair = [3, 4, 5, 2][(r()*4)|0]; } pedEra(lk, r);
     OW_PEDS.push({x:px(tx), y:px(ty), dir:(r()*4)|0, sp:18 + r()*14, f:r()*4, hop:0, rl:resolveLook(lk), carry:r() < .2 ? ['#ff3b4e','#ffd23f','#2ec4b6','#f4f1ea'][(r()*4)|0] : null, wait:0}); }
 }
 // v78: who's on the street matches the borough in its hip hop golden era, weighted to the hip hop community.
 // Checked against the 1990 census (Bronx 31% Black, 44% Hispanic; Queens 20% Black, 20% Hispanic, 12% Asian) and leaned to the scene.
 // Mix per district: [Black, Latino, white, Asian]. Skin tones are a rough spread, people vary
-const PED_MIX = {STATEN:[.42, .22, .31, .05], BROOKLYN:[.56, .26, .13, .05], BRONX:[.46, .44, .07, .03], QUEENSBRIDGE:[.66, .2, .08, .06], CORONA:[.26, .5, .1, .14], 'PHUN FACTORY':[.4, .3, .18, .12], 'FLUSHING MEADOWS':[.25, .2, .15, .4], DEFAULT_Q:[.62, .2, .1, .08]};
+const PED_MIX = {LI:[.5, .2, .25, .05], STATEN:[.42, .22, .31, .05], BROOKLYN:[.56, .26, .13, .05], BRONX:[.46, .44, .07, .03], QUEENSBRIDGE:[.66, .2, .08, .06], CORONA:[.26, .5, .1, .14], 'PHUN FACTORY':[.4, .3, .18, .12], 'FLUSHING MEADOWS':[.25, .2, .15, .4], DEFAULT_Q:[.62, .2, .1, .08]};
 function pedSkin(r, reg){ const m = PED_MIX[reg] || (reg === 'BRONX' ? PED_MIX.BRONX : PED_MIX.DEFAULT_Q); let v = r(), g = 0; while(g < 3 && v > m[g]){ v -= m[g]; g++; }
   const pick = [[2, 3, 3, 4, 4], [1, 2, 2, 3], [0, 0, 1], [0, 1, 1]][g]; return pick[(r()*pick.length)|0]; }
 // era style: some locals wear their city's classics (fixed colourways)
@@ -5885,7 +6315,7 @@ function navTarget(){ if(OW.race && OW.race.pts && OW.race.pts[OW.race.i]){ cons
   const ob = owObjective(); if(ob.del || !OW.dest) return ob; return {t:'WAYPOINT: ' + OW.dest.t, x:OW.dest.x, y:OW.dest.y, dest:true}; }
 const ROUTE_COL = () => OW.race ? '#33e0ff' : OW.dest && !OW.del ? '#f878f8' : '#f8b800';
 // the main job is always the next level. When that level is locked, it's the step that opens it, and it says so
-function owObjective(){ if(curArea() === 'queens') return owObjectiveQ(); if(curArea() === 'brooklyn') return owObjectiveB(); if(curArea() === 'staten') return owObjectiveS(); const ob = owObjective0(); if(ob.del) return ob;
+function owObjective(){ if(curArea() === 'queens') return owObjectiveQ(); if(curArea() === 'brooklyn') return owObjectiveB(); if(curArea() === 'staten') return owObjectiveS(); if(curArea() === 'li') return owObjectiveL(); const ob = owObjective0(); if(ob.del) return ob;
   // a level you skipped (level skip item) is still a job: the earliest one comes first
   for(const e of OW_ENTRIES){ if(prog.skipped[e.lvl] && !prog.best[e.lvl]){ const i = lvIdx(e.lvl); return {t:'GO BACK AND BEAT LEVEL ' + LVNUM(i) + ': ' + LEVELS[i].name + ' (SKIPPED)', x:e.x, y:e.y}; } }
   if(ob.x == null || !lvDone('spc')) return ob;
@@ -5911,7 +6341,8 @@ function owObjective0(){
 }
 function npcTalk(n){
   const w = W0RLD();
-  if(OW.del && OW.del.to === n.id){ const t = OW.del; OW.del = null; w.dels++; w.f[DPRE() + n.id] = 1; saveProg(); say(n.name, [curArea() === 'staten' ? 'ANGIE\u2019S CHICKEN PARM? STILL HOT. SHE NEVER MISSES.' : curArea() === 'brooklyn' ? 'MS. DEE\u2019S ROTI! STILL STEAMING. TELL HER SHE\u2019S THE BEST ON ATLANTIC.' : curArea() === 'queens' ? 'MISS JUNE SENT YOU? BLESS HER. STILL HOT TOO. TELL HER I SAID THANK YOU.' : 'PIZZA! STILL HOT. TELL VINNIE HE’S THE MAN.']); reward(t.first ? 50 : 25, 'DELIVERY'); dailyEvent('deliver', 1); return; }
+  if(!(OW.del && OW.del.to === n.id) && credNameGate(n)) return;
+  if(OW.del && OW.del.to === n.id){ const t = OW.del; OW.del = null; w.dels++; w.f[DPRE() + n.id] = 1; saveProg(); say(n.name, [curArea() === 'li' ? 'MIKEY B\u2019S EVERYTHING BAGELS. STILL WARM. THAT MAN IS AN ARTIST.' : curArea() === 'staten' ? 'ANGIE\u2019S CHICKEN PARM? STILL HOT. SHE NEVER MISSES.' : curArea() === 'brooklyn' ? 'MS. DEE\u2019S ROTI! STILL STEAMING. TELL HER SHE\u2019S THE BEST ON ATLANTIC.' : curArea() === 'queens' ? 'MISS JUNE SENT YOU? BLESS HER. STILL HOT TOO. TELL HER I SAID THANK YOU.' : 'PIZZA! STILL HOT. TELL VINNIE HE’S THE MAN.']); reward(t.first ? 50 : 25, 'DELIVERY'); dailyEvent('deliver', 1); return; }
   switch(n.id){
     case 'tony':
       if(owFlag('g1')) return say(n.name, ['THE COURTS ARE PAST THE TOWERS. BIG MIKE RUNS THINGS IN THERE.']);
@@ -5948,7 +6379,7 @@ function npcTalk(n){
     case 'mia': if(!lvDone('proj')) return say(n.name, ['RIDE THE COURTS IN THE PROJECTS FIRST. THEN I’LL TEST YOUR COMBOS ON THEM.']);
       return say(n.name, ['COMBO METER ON THE COURTS. KEEP IT ALIVE AND GET 4,000.'], [{t:'LET’S GO', fn:() => wagerAsk(n.name, () => startScoreCh('mia', 'proj', 'meter', 4000))}, {t:'NOT NOW', fn:null}]);
     case 'dre': return say(n.name, ['H.O.R.S.E. ON THE COURTS LEVEL. FIRST TO SPELL IT LOSES.'], [{t:'PLAY', fn:() => wagerAsk(n.name, startCpuHorse)}, {t:'NOT NOW', fn:null}]);
-    default: return curArea() === 'staten' ? npcTalkS(n) : curArea() === 'brooklyn' ? npcTalkB(n) : npcTalkQ(n);
+    default: return curArea() === 'li' ? npcTalkL(n) : curArea() === 'staten' ? npcTalkS(n) : curArea() === 'brooklyn' ? npcTalkB(n) : npcTalkQ(n);
   }
 }
 function doorEnter(d){
@@ -5958,6 +6389,7 @@ function doorEnter(d){
   if(d.id === 'records' && owFlag('qq1') && !owFlag('qg1') && !owHas('crate')){ owGive('crate'); return say('CLERK', ['RAHEEM’S CRATE? HEAVY ONE. TELL HIM HE OWES ME A MIXTAPE.'], null, () => recordsEnter()); }
   if(d.id === 'roti') return rotiShop();
   if(d.id === 'deli') return deliShop();
+  if(d.id === 'bagel') return bagelShop();
   if(d.id === 'bodega' && curArea() === 'brooklyn'){ const fuse = false, drink = false;
     const ch = [].concat(fuse ? [{t:'BUY A FUSE · 30 COINS', fn:() => { if(Wallet.debit(30, 'shop')){ owGive('fuse'); toast('GOT A FUSE · -30 COINS'); } else say('BODEGA', ['YOU GOT ' + Wallet.balance() + ' COINS. RIDE A LEVEL AND COME BACK.']); }}] : [])
       .concat(drink ? [{t:'BUY A COLD DRINK · 10 COINS', fn:() => { if(Wallet.debit(10, 'shop')){ owGive('soda'); toast('GOT A COLD DRINK · -10 COINS'); } else say('BODEGA', ['YOU GOT ' + Wallet.balance() + ' COINS. RIDE A LEVEL AND COME BACK.']); }}] : []);
@@ -5997,7 +6429,7 @@ function clothesEnter(){ const w = W0RLD(); if(!w.f.kicks){ w.f.kicks = 1; saveP
 /* ---- side bets with the rivals: stake coins, win double ---- */
 // side bets go up with every new area of the map
 // greater New York (Jersey included) stays 25/50/100; the first raise comes with the first area outside it
-const AREA_BETS = {bronx:[25, 50, 100], queens:[25, 50, 100], brooklyn:[25, 50, 100], staten:[25, 50, 100], jersey:[25, 50, 100]};
+const AREA_BETS = {bronx:[25, 50, 100], queens:[25, 50, 100], brooklyn:[25, 50, 100], staten:[25, 50, 100], li:[25, 50, 100], jersey:[25, 50, 100]};
 const curArea = () => OW.area || 'bronx', betSizes = () => AREA_BETS[curArea()] || AREA_BETS.bronx;
 // v79: each rival takes one bet from you a day, win or lose
 function betUsed(name){ const w = W0RLD(), d = dayKey(); if(!w.betDay || w.betDay.d !== d) w.betDay = {d, n:[]}; return w.betDay.n.includes(name); }
@@ -6030,9 +6462,9 @@ function ghostPos(r){ let d = r.ghost*r.len; for(let i = 1; i < r.pts.length; i+
 function startScoreCh(id, lvl, md, target){ CH = {id, type:'score', target, mode:md}; setLevel(lvIdx(lvl)); prog.unlocked = Math.max(prog.unlocked, lvIdx(lvl) + 1); runMode = md; owLeave(); setMode('choose'); }
 function challengeResult(sc){ if(!CH) return ''; const c = CH, w = W0RLD(), won = sc >= c.target && runMode === c.mode; CH = null; let got = 0;
   if(won){ got = Wallet.credit(w.ch[c.id] ? 15 : 60, 'mode'); w.ch[c.id] = 1; saveProg(); }
-  const bs = betSettle(won); if(won && c.id === 'nino') setTimeout(() => toast('WORD GOT DOWN THE HILL · STAPLETON IS OPEN'), 1200);
+  const bs = betSettle(won); if(won && c.id === 'flex') setTimeout(() => toast('WORD GOT DOWN NASSAU ROAD · ROOSEVELT IS OPEN'), 1200); if(won && c.id === 'nino') setTimeout(() => toast('WORD GOT DOWN THE HILL · STAPLETON IS OPEN'), 1200);
   return `<span>${c.id.charAt(0).toUpperCase() + c.id.slice(1)}’s challenge (${fmt(c.target)})</span><b>${won ? 'BEATEN +' + got : 'MISSED'}</b>` + (bs ? `<span>Side bet</span><b>${bs}</b>` : ''); }
-const HORSE_RIVAL = () => HO.champ ? CHAMP_FIELD[HO.champ.round] : curArea() === 'staten' ? {id:'marco', name:'MARCO', lvl:'parkhill', look:MARCO_LOOK} : curArea() === 'brooklyn' ? {id:'duke', name:'DUKE', lvl:'marcy', look:DUKE_LOOK} : curArea() === 'queens' ? {id:'mook', name:'MOOK', lvl:'qb', look:MOOK_LOOK} : {id:'dre', name:'DRE', lvl:'proj', look:DRE_LOOK};
+const HORSE_RIVAL = () => HO.champ ? CHAMP_FIELD[HO.champ.round] : curArea() === 'li' ? {id:'sonny', name:'SONNY', lvl:'hempstead', look:SONNY_LOOK} : curArea() === 'staten' ? {id:'marco', name:'MARCO', lvl:'parkhill', look:MARCO_LOOK} : curArea() === 'brooklyn' ? {id:'duke', name:'DUKE', lvl:'marcy', look:DUKE_LOOK} : curArea() === 'queens' ? {id:'mook', name:'MOOK', lvl:'qb', look:MOOK_LOOK} : {id:'dre', name:'DRE', lvl:'proj', look:DRE_LOOK};
 // v83: the Shaolin H.O.R.S.E. championship at the ferry. Eight riders, three rounds, one jacket
 const CHAMP_FIELD = [
   {id:'ch_qf', name:'TONE', lvl:'ferry', look:{v:2, name:'TONE', skin:2, hair:0, hairC:1, top:0, topC:11, bot:2, botC:9, shoe:1, shoeC:4, hat:2, hatC:11, ride:0, rm:4}, round:'QUARTER-FINAL'},
@@ -6055,11 +6487,19 @@ function champEnd(w){ const c = HO.champ, f = CHAMP_FIELD[c.round], nm = f.name;
 function startCpuHorse(){ const hr = HORSE_RIVAL(); CH = {id:hr.id, type:'horse'}; owLeave(); audio.unlock(); HO.local = true; HO.cpu = true; HO.cpuT = 0; HO.names = {h:look.name.slice(0, 10), g:hr.name};
   runMode = 'horse'; HS = HS0(); HS.level = lvIdx(hr.lvl); HS.msg = HO.names.h + ' SETS FIRST'; HO.seen = -1; HO.next = 0; HO.att = null; setLevel(HS.level); newRun(); setMode('hwatch'); music.play('ride'); }
 const MOOK_LOOK = {v:2, name:'MOOK', skin:3, hair:2, hairC:0, top:1, topC:4, bot:2, botC:9, shoe:3, shoeC:1, hat:4, hatC:12, ride:2, rm:8};
+const SONNY_LOOK = {v:2, name:'SONNY', skin:0, hair:0, hairC:1, top:0, topC:6, bot:2, botC:9, shoe:1, shoeC:10, hat:3, hatC:12, ride:1, rm:7};
 const MARCO_LOOK = {v:2, name:'MARCO', skin:0, hair:1, hairC:0, top:1, topC:10, bot:0, botC:6, shoe:2, shoeC:10, hat:4, hatC:2, ride:2, rm:5};
 const DUKE_LOOK = {v:2, name:'DUKE', skin:3, hair:1, hairC:0, top:1, topC:12, bot:0, botC:6, shoe:0, shoeC:4, hat:2, hatC:12, ride:0, rm:4};
 const DRE_LOOK = {v:2, name:'DRE', skin:4, hair:1, hairC:0, top:3, topC:12, bot:4, botC:10, shoe:1, shoeC:12, hat:1, hatC:5, ride:1, rm:8};
+// v84: the CPU drops in where there's flat, clear ground for a good run ahead: no gaps, no walls, no climbs
+function cpuSpotOk(x){ const y0 = gY(x); if(isNaN(y0) || !groundSeg(x)) return false;
+  for(let d = 0; d <= 340; d += 20){ const y = gY(x + d); if(isNaN(y) || Math.abs(y - y0) > 10) return false; if(LV.drains.some(q => x + d > q.x1 - 30 && x + d < q.x2 + 30)) return false;
+    if((LV.plats || []).some(p => x + d > p.x - 4 && x + d < p.x + p.w + 4 && p.y < y0 && y0 - p.y < 60)) return false; }
+  return true; }
+function cpuSpot(){ for(let k = 0; k < 80; k++){ const x = 300 + Math.random()*Math.max(200, LV.fightX - 900); if(cpuSpotOk(x)) return x; }
+  for(let x = 200; x < LV.fightX - 400; x += 40) if(cpuSpotOk(x)) return x; return 200; }
 function cpuDecide(){ const s = HS; let v, x = s.spot;
-  if(s.phase === 'set'){ v = Math.random() < .2 ? 0 : 900 + Math.round(Math.random()*30)*100; for(let k = 0; k < 20; k++){ x = 300 + Math.random()*(LV.fightX - 800); if(groundSeg(x) && !LV.drains.some(d => x > d.x1 - 40 && x < d.x2 + 40)) break; } }
+  if(s.phase === 'set'){ v = Math.random() < .2 ? 0 : 900 + Math.round(Math.random()*30)*100; x = cpuSpot(); }
   else { const sk = HO.champ ? [1, .85, .7][HO.champ.round] : 1, p = (s.target < 1500 ? .7 : s.target < 2500 ? .5 : .32)*sk; v = Math.random() < p ? s.target + Math.round(Math.random()*8)*100 : Math.random() < .5 ? 0 : Math.max(0, s.target - 100 - Math.round(Math.random()*10)*100); }
   return {v, x}; }
 // v80: from the moment your score shows, one press applies it, works out the NPC's whole turn and puts you into your next one
@@ -6077,6 +6517,7 @@ function cpuHorseTurn(){
 }
 function cpuRideInput(dt){
   const c = HO.cpuRide; if(!c) return; c.t += dt;
+  if(!c.ended && c.t > .8){ if(c.px == null || P.x > c.px + 6){ c.px = P.x; c.st = 0; } else if((c.st = (c.st || 0) + dt) > .7){ cpuSkip(); return; } }
   for(const a of ACTS){ K[a] = false; E[a] = false; }
   if(c.ended) return; // his run is banked: coast while the score shows
   K.right = c.t > .3; const stack = c.v === 0;
@@ -6092,8 +6533,10 @@ function cpuHorseEnd(w){ cpuRideDone(); HO.cpu = false; CH = null; if(HO.champ) 
 /* ---- enter / leave ---- */
 function areaTravel(a, at){ const from = curArea(); owSetArea(a); const p0 = AREAS[a][at || 'bridgeIn'] || AREAS[a].bridgeIn; void from; OW.x = px(p0[0]); OW.y = px(p0[1]) + 8; owRender(); owUnstick(); OW.vx = OW.vy = 0; owRender(); const w = W0RLD(); w.x = Math.round(OW.x); w.y = Math.round(OW.y); saveProg();
   for(const gd of OW_GUARDS){ gd.st = 'patrol'; gd.heat = 0; gd.i = 1; gd.x = px(gd.path[0][0]); gd.y = px(gd.path[0][1]); }
-  banner = {text:AREA_NAMES[a], sub:a === 'queens' ? 'WELCOME TO QUEENS' : a === 'brooklyn' ? 'WELCOME TO BROOKLYN' : a === 'staten' ? 'WELCOME TO SHAOLIN' : 'BACK IN THE BOOGIE DOWN', t:2.4, good:true}; OW.region = ''; toast(AREA_NAMES[a]);
+  banner = {text:AREA_NAMES[a], sub:a === 'li' ? 'WELCOME TO STRONG ISLAND' : a === 'queens' ? 'WELCOME TO QUEENS' : a === 'brooklyn' ? 'WELCOME TO BROOKLYN' : a === 'staten' ? 'WELCOME TO SHAOLIN' : 'BACK IN THE BOOGIE DOWN', t:2.4, good:true}; OW.region = ''; toast(AREA_NAMES[a]);
   if(a === 'brooklyn' && !owFlag('bwelcome')){ owSetFlag('bwelcome'); say('PREACH', ['WELCOME TO BROOKLYN. YOU MADE IT DOWN FROM QUEENS.', 'MARCY IS RIGHT THERE, EAST OF THE AVENUE. START THERE.', 'BROOKLYN IS TOUGHER. EVERY DOOR HERE WANTS A B OR BETTER ON THE LEVEL BEFORE IT, AND A FAVOUR OR TWO.']); }
+  if(OW.trip) setTimeout(() => tripStep(false), 50);
+  if(a === 'li' && !owFlag('lwelcome')){ owSetFlag('lwelcome'); say('DOOLEY', ['YOU RODE THE L.I.E. OUT FROM QUEENS? WELCOME TO STRONG ISLAND.', 'HEMPSTEAD IS RIGHT HERE. THE COLLEGE STATION IS WHERE IT ALL GOT LOUD.', 'SAME RULES AS THE ISLAND BEFORE: B OR BETTER, A FAVOUR OR A WIN. AND THE SKIPPER AT THE MARINA HAS A JET SKI FOR WHOEVER EARNS IT.']); }
   if(a === 'staten' && !owFlag('swelcome')){ owSetFlag('swelcome'); say('DEAC', ['YOU CAME OVER THE VERRAZZANO? RESPECT. WELCOME TO STATEN ISLAND.', 'PARK HILL IS UP OFF VICTORY BOULEVARD. START THERE.', 'OUT HERE SOME DOORS OPEN WITH A FAVOUR, AND SOME OPEN WHEN YOU BEAT SOMEBODY. YOU\u2019LL SEE.']); }
   if(a === 'queens' && !owFlag('qwelcome')){ owSetFlag('qwelcome'); say('SHORTY', ['YO, WELCOME TO QUEENS. QUEENSBRIDGE IS UP NORTH, UNDER THE BIG BRIDGE.', 'EVERYTHING’S A LITTLE TOUGHER OUT HERE. SECURITY’S QUICKER, THE RACES ARE LONGER.', 'RIDE THE BRIDGE BACK WEST WHENEVER YOU WANT THE BRONX.']); } }
 // never wedged in a wall: walk outwards from where you are to the nearest open spot
@@ -6112,7 +6555,8 @@ function enterMap(){
   if(OW.welcome){ OW.welcome = false; say('COACH RAY', ['NICE WORK. THAT\u2019S THE BASICS.', 'THIS IS THE BRONX. WHERE IT ALL STARTED. RIDE ANYWHERE, TALK TO PEOPLE, DUCK INTO SHOPS.', 'THE YELLOW ARROW POINTS TO YOUR NEXT JOB. FIRST UP: THE SKATEPARK, JUST EAST OF HERE.']); }
 }
 function owGateClosed(x, y){ for(const g of OW_GATES) if(!gateOpen(g)) for(const [gx, gy] of g.tiles) if(gx === x && gy === y) return true; return false; }
-function owSolidTile(x, y){ const t = tAt(x, y); if(t < 0) return true; if(t !== TL.FENCE && t !== TL.SITE && owGateClosed(x, y)) return true; if(OW_SOLID.has(t)){ if(t === TL.BLD && OW_DOORS.some(d => d.x === x && d.y === y)) return false; if(t === TL.FENCE || t === TL.SITE){ for(const g of OW_GATES) for(const [gx, gy] of g.tiles) if(gx === x && gy === y) return !gateOpen(g); } return true; } return false; }
+const hasJet = () => owFlag('jetski');
+function owSolidTile(x, y){ const t = tAt(x, y); if(t < 0) return true; if(t === TL.WATER && hasJet()) return false; if(t !== TL.FENCE && t !== TL.SITE && owGateClosed(x, y)) return true; if(OW_SOLID.has(t)){ if(t === TL.BLD && OW_DOORS.some(d => d.x === x && d.y === y)) return false; if(t === TL.FENCE || t === TL.SITE){ for(const g of OW_GATES) for(const [gx, gy] of g.tiles) if(gx === x && gy === y) return !gateOpen(g); } return true; } return false; }
 function owSolidAt(x, y){ for(const [dx, dy] of [[-5,-3],[5,-3],[-5,2],[5,2]]) if(owSolidTile(Math.floor((x + dx)/TS), Math.floor((y + dy)/TS))) return true;
   for(const n of OW_NPCS) if(!(OW.race && n.id === raceKey().id) && Math.hypot(px(n.x) - x, px(n.y) + 4 - y) < 9) return true; return false; }
 function owInteractables(){
@@ -6127,14 +6571,17 @@ function owInteractables(){
   if(curArea() === 'queens'){ qInteractables(out); return out; }
   if(curArea() === 'brooklyn'){ bkInteractables(out); return out; }
   if(curArea() === 'staten'){ siInteractables(out); return out; }
+  if(curArea() === 'li'){ liInteractables(out); return out; }
   out.push({kind:'bridge', x:px(71), y:px(34) + 8, r:18, label:lvDone(FINALE) ? 'TO QUEENS' : 'BRIDGE CLOSED'});
   if(!owFlag('g2')) out.push({kind:'yardgate', x:px(57), y:px(46) + 4, r:18, label:owHas('crowbar') ? 'CUT THE CHAIN' : 'CHAINED UP'});
   out.push({kind:'station', x:px(59), y:px(44), r:16, label:'149 ST STATION'});
-  if(owFlag('q4') && !owFlag('pearl') && !owHas('earbuds')) out.push({kind:'item', it:'earbuds', x:px(47), y:px(43), r:16, label:'PICK UP HEADPHONES', name:'HEADPHONES'});
-  if(owFlag('q3') && !owFlag('g3') && !owHas('lunchbox')) out.push({kind:'item', it:'lunchbox', x:px(77), y:px(30) + 8, r:16, label:'PICK UP LUNCHBOX', name:'LUNCHBOX'});
+  if(!owFlag('pearl') && !owHas('earbuds')) out.push({kind:'item', it:'earbuds', x:px(47), y:px(43), r:16, label:'PICK UP HEADPHONES', name:'HEADPHONES'});
+  if(!owFlag('g3') && !owHas('lunchbox')) out.push({kind:'item', it:'lunchbox', x:px(77), y:px(30) + 8, r:16, label:'PICK UP LUNCHBOX', name:'LUNCHBOX'});
   return out;
 }
 function owAct(it){
+  // v84: no ducking into a level, a match or a challenge with security on your back
+  if(OW.chased && (it.kind === 'entry' || it.kind === 'player' || (it.kind === 'npc' && (it.n.rival || it.n.id === 'sifu')))){ sfx.hurt(); toast('LOSE SECURITY FIRST'); return; }
   if(it.kind === 'npc'){ it.n.dir = Math.abs(OW.x - it.x) > Math.abs(OW.y - it.y) ? (OW.x > it.x ? 2 : 1) : (OW.y > it.y ? 0 : 3); npcTalk(it.n); }
   else if(it.kind === 'door') doorEnter(it.d);
   else if(it.kind === 'entry'){ const e = it.e;
@@ -6153,6 +6600,8 @@ function owAct(it){
   else if(it.kind === 'soon') say('', ['LEVEL ' + it.s.n + '. THE FENCE SAYS COMING SOON.']);
   else if(it.kind === 'player') cityChallenge(it.o);
   else if(it.kind === 'vzbridge') say('', curArea() === 'staten' ? ['THE VERRAZZANO BACK TO BROOKLYN.', 'RIDE EAST ACROSS THE NARROWS.'] : lvDone(BKFINALE) ? ['THE VERRAZZANO-NARROWS BRIDGE. STATEN ISLAND IS ON THE OTHER SIDE.', 'RIDE WEST ACROSS IT.'] : ['VERRAZZANO: CLOSED TO RIDERS. A SIGN SAYS: OPENS FOR WHOEVER RUNS CONEY ISLAND.', 'BEAT THE BROOKLYN FINALE TO OPEN IT.']);
+  else if(it.kind === 'cruise') say('RED HOOK CRUISE TERMINAL', ['THE LINER TO SOUTHAMPTON. LONDON IS ON THE OTHER SIDE.', 'NO SAILINGS FOR YOU YET. THIS IS THE LAST TRIP THERE IS. RIDE THE REST OF THE WORLD FIRST.']);
+  else if(it.kind === 'libdrop'){ owGive('book', -1); owSetFlag('nettie'); sfx.cp(); reward(60, 'BOOK RETURNED', 'l:nettie'); say('HEMPSTEAD LIBRARY', ['THE LIBRARIAN LOOKS AT THE DATE STAMP, THEN AT YOU.', 'TELL MS. NETTIE THE FINE IS FORGIVEN.']); }
   else if(it.kind === 'goethals') say('', ['THE GOETHALS BRIDGE TO JERSEY. CLOSED TO RIDERS.', 'JERSEY IS COMING. NOT YET.']);
   else if(it.kind === 'bkroad') say('', curArea() === 'brooklyn' ? ['THE ROAD NORTH TO QUEENS.', 'RIDE ON UP.'] : lvDone(QFINALE) ? ['THE ROAD SOUTH TO BROOKLYN.', 'RIDE ON DOWN.'] : ['ROAD CLOSED. A SIGN SAYS: BROOKLYN OPENS FOR WHOEVER RUNS FLUSHING MEADOWS.', 'BEAT THE QUEENS FINALE TO OPEN IT.']);
   else if(it.kind === 'bridge' && curArea() === 'queens') say('', ['THE WHITESTONE BRIDGE BACK TO THE BRONX.', 'RIDE ACROSS.']);
@@ -6228,6 +6677,8 @@ function mapTick(dt){
   if(curArea() === 'brooklyn' && OW.y < .7*TS && OW.x > 33*TS && OW.x < 36*TS) return areaTravel('queens', 'fromBk');
   if(curArea() === 'brooklyn' && OW.x < .7*TS && OW.y > 44*TS && OW.y < 47*TS){ if(lvDone(BKFINALE)){ if(!owFlag('siseen')) owSetFlag('siseen'); return areaTravel('staten'); } OW.x = 1.2*TS; OW.vx = Math.max(0, OW.vx); if(!OW.vzT || Date.now() - OW.vzT > 4000){ OW.vzT = Date.now(); toast('VERRAZZANO CLOSED · BEAT CONEY ISLAND TO OPEN IT'); } }
   if(curArea() === 'staten' && OW.x > 79.3*TS && OW.y > 44*TS && OW.y < 47*TS) return areaTravel('brooklyn', 'fromSi');
+  if(curArea() === 'queens' && OW.x > 79.3*TS && ((OW.y > 21*TS && OW.y < 24*TS) || (OW.y > 39*TS && OW.y < 42*TS))){ if(cityUnlocked('li')) return areaTravel('li', OW.y > 30*TS ? 'fromSouth' : 'bridgeIn'); OW.x = 78.6*TS; OW.vx = Math.min(0, OW.vx); if(!OW.liT || Date.now() - OW.liT > 4000){ OW.liT = Date.now(); toast('LONG ISLAND OPENS ONCE STATEN ISLAND IS YOURS'); } }
+  if(curArea() === 'li' && OW.x < .7*TS && ((OW.y > 21*TS && OW.y < 24*TS) || (OW.y > 39*TS && OW.y < 42*TS))) return areaTravel('queens', OW.y > 30*TS ? 'fromLiS' : 'fromLi');
   // doors trigger as you ride into them
   for(const d of OW_DOORS){ if(Math.abs(OW.x - px(d.x)) < 7 && OW.y - (d.y + 1)*TS < 5 && OW.y > d.y*TS + 10 && OW.vy < -10){ OW.vy = 20; OW.y = (d.y + 1)*TS + 6; } } // v80: doors only open with the button
   // items and stashes
@@ -6237,11 +6688,12 @@ function mapTick(dt){
   else if(OW.near && (E.confirm || E.jump || E.shop)) owAct(OW.near);
   // just for fun: hop, trick and manual on the street. No points
   else if(OW.ride && !OW.race){ if(E.jump && !OW.hop){ OW.hop = {t:0}; OW.man = null; sfx.jump(); } else if(OW.hop && !OW.hop.trick && (E.a1 || E.jump) && OW.hop.t > .05){ OW.hop.trick = {def:TRICKS[runVeh][trickDir()], t:0}; sfx.trick(); } }
-  if(OW.hop){ OW.hop.t += dt; if(OW.hop.trick) OW.hop.trick.t += dt; if(OW.hop.t >= .55){ const mv = Math.hypot(OW.vx, OW.vy) > 30; OW.hop = null; sfx.land(); if(mv && K.jump) OW.man = {t:0}; } }
+  if(OW.hop){ OW.hop.t += dt; if(OW.hop.trick) OW.hop.trick.t += dt; if(OW.hop.t >= .55){ const mv = Math.hypot(OW.vx, OW.vy) > 30; OW.stam = Math.min(1, (OW.stam == null ? 1 : OW.stam) + (OW.hop.trick ? .22 : .06)); OW.hop = null; sfx.land(); if(mv && K.jump) OW.man = {t:0}; } }
   if(OW.man && (!K.jump || Math.hypot(OW.vx, OW.vy) < 30 || !OW.ride)) OW.man = null;
+  if(OW.man) OW.stam = Math.min(1, (OW.stam == null ? 1 : OW.stam) + dt*.12);
   // regions
   const tx2 = OW.x/TS, ty2 = OW.y/TS;
-  const zr = zoneAt(OW.x, OW.y); const reg = zr ? zr.name : curArea() === 'staten' ? siRegion(tx2, ty2) : curArea() === 'brooklyn' ? bkRegion(tx2, ty2) : curArea() === 'queens' ? qRegion(tx2, ty2) : tx2 >= 72 && ty2 > 33 && ty2 < 36 ? 'THE BRIDGE' : tx2 > 52 && ty2 < 22 ? 'THE PROJECTS' : tx2 < 28 && ty2 < 22 ? 'THE TENEMENTS' : tx2 > 51 && tx2 < 63 && ty2 > 46 ? 'THE YARD' : tx2 > 54 && tx2 < 61 && ty2 > 41 ? 'THE ALLEY' : tx2 > 31 && tx2 < 49 && ty2 > 41 ? 'THE PARK' : tx2 > 69 ? 'EAST RIVER' : tx2 > 31 && tx2 < 49 && ty2 < 22 ? 'EMPTY LOTS' : 'SOUTH BRONX';
+  const zr = zoneAt(OW.x, OW.y); const reg = zr ? zr.name : curArea() === 'li' ? liRegion(tx2, ty2) : curArea() === 'staten' ? siRegion(tx2, ty2) : curArea() === 'brooklyn' ? bkRegion(tx2, ty2) : curArea() === 'queens' ? qRegion(tx2, ty2) : tx2 >= 72 && ty2 > 33 && ty2 < 36 ? 'THE BRIDGE' : tx2 > 52 && ty2 < 22 ? 'THE PROJECTS' : tx2 < 28 && ty2 < 22 ? 'THE TENEMENTS' : tx2 > 51 && tx2 < 63 && ty2 > 46 ? 'THE YARD' : tx2 > 54 && tx2 < 61 && ty2 > 41 ? 'THE ALLEY' : tx2 > 31 && tx2 < 49 && ty2 > 41 ? 'THE PARK' : tx2 > 69 ? 'EAST RIVER' : tx2 > 31 && tx2 < 49 && ty2 < 22 ? 'EMPTY LOTS' : 'SOUTH BRONX';
   if(reg !== OW.region){ OW.region = reg; OW.regionT = 2.2; } else OW.regionT = Math.max(0, OW.regionT - dt);
   updateFx(dt);
 }
@@ -6314,7 +6766,7 @@ function drawMap(t){
   for(const s of OW_SOON){ const X = px(s.x) - cx, Y = px(s.y) - cy; if(X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue; R(b, X - 20, Y - 8, 40, 14, C.ink); R(b, X - 19, Y - 7, 38, 12, '#8d89a6'); }
   // items
   // v83: lost things look like what they are, and each city hides them harder (no bounce, only seen up close)
-  { const vis = {bronx:1e9, queens:9*TS, brooklyn:6*TS, staten:5*TS}[curArea()] || 5*TS, bob = curArea() === 'bronx';
+  { const vis = {bronx:1e9, queens:9*TS, brooklyn:6*TS, staten:5*TS, li:4*TS}[curArea()] || 5*TS, bob = curArea() === 'bronx';
     for(const it of owInteractables()) if(it.kind === 'item'){ if(Math.hypot(it.x - OW.x, it.y - OW.y) > vis) continue; const X = Math.round(it.x - cx), Y = Math.round(it.y - cy - (bob ? Math.abs(Math.sin(t*3))*3 : 0)); lostItemDraw(b, it.it, X, Y); } }
   // race rings and Kenji's ghost
   if(OW.race){ const r = OW.race; for(let k = r.i; k < Math.min(r.pts.length, r.i + 2); k++){ const X = r.pts[k][0] - cx, Y = r.pts[k][1] - cy; RING(b, X, Y, 14 + (k === r.i ? Math.sin(t*8)*2 : 0), k === r.i ? '#ffd23f' : '#ffffff', 1, 2); }
@@ -6322,14 +6774,14 @@ function drawMap(t){
   drawZones(cx, cy, t); drawRouteArrows(cx, cy, t);
   // people and the player, sorted by y
   const ents = OW_NPCS.filter(n => !(OW.race && n.id === raceKey().id)).map(n => ({y:px(n.y) + 4, f:() => owPerson(b, px(n.x) - cx, px(n.y) + 4 - cy, n.dir, n.col, ((t*1.5 + n.x)|0) % 2 && false ? 1 : 0, {carry:n.id === 'vinnie' ? '#ff3b4e' : null})}));
-  ents.push({y:OW.y, f:() => { const mv = Math.hypot(OW.vx, OW.vy) > 8; if(OW.ride) owRider(b, OW.x - cx, OW.y - cy, OW.dir, (OW.walkT|0), runVeh, null, null, mv, null, owTrickFx()); else { let rl = resolveLook(look); if(owFlag('g3') && OW.region === 'THE SITE') rl = {sty:{...rl.sty, hat:1}, col:{...rl.col, k:'#ffd23f'}}; owPerson(b, OW.x - cx, OW.y - cy, OW.dir, rl, mv ? (OW.walkT|0) : 0, {carry:OW.del ? '#ff3b4e' : null}); } }});
+  ents.push({y:OW.y, f:() => { const mv = Math.hypot(OW.vx, OW.vy) > 8; if(OW.ride) owRider(b, OW.x - cx, OW.y - cy, OW.dir, (OW.walkT|0), tAt(Math.floor(OW.x/TS), Math.floor(OW.y/TS)) === TL.WATER ? 'jetski' : runVeh, null, null, mv, null, owTrickFx()); else { let rl = resolveLook(look); if(owFlag('g3') && OW.region === 'THE SITE') rl = {sty:{...rl.sty, hat:1}, col:{...rl.col, k:'#ffd23f'}}; owPerson(b, OW.x - cx, OW.y - cy, OW.dir, rl, mv ? (OW.walkT|0) : 0, {carry:OW.del ? '#ff3b4e' : null}); } }});
   for(const d of OW_DOORS) ents.push({y:d.y*TS + 14, f:() => { const X = px(d.x) - cx, Y = d.y*TS - cy; if(X < -30 || X > W + 30 || Y < -20 || Y > H) return; R(b, X - 5, Y + 4, 10, 12, C.ink); R(b, X - 4, Y + 5, 8, 11, '#2a2438'); R(b, X - 12, Y - 3, 24, 6, C.ink); R(b, X - 11, Y - 2, 22, 4, d.col);  }});
   drawGuards(cx, cy, t, ents); drawChests(cx, cy, t, ents); cityDraw(cx, cy, ents); pedsDraw(cx, cy, ents);
   ents.sort((a, c) => a.y - c.y); for(const e of ents) e.f();
   // quest markers over NPCs
   const ob = owObjective();
   for(const n of OW_NPCS){ const X = px(n.x) - cx, Y = px(n.y) - cy - 26 + Math.sin(t*4)*1.5; if(X < -10 || X > W + 10 || Y < -10 || Y > H) continue;
-    const main = (ob.x === n.x && ob.y === n.y) || (OW.del && OW.del.to === n.id), side = !main && ((n.bang && !owFlag(n.bang) && !(OW.del && (n.bang === 'delv' || n.bang === 'delq' || n.bang === 'delb' || n.bang === 'dels'))) || jobOpen(n)), target = main || side; const rival = n.rival && !W0RLD().ch[rivalWinKey(n.id)];
+    const main = (ob.x === n.x && ob.y === n.y) || (OW.del && OW.del.to === n.id), side = !main && ((n.bang && !owFlag(n.bang) && !(OW.del && (n.bang === 'delv' || n.bang === 'delq' || n.bang === 'delb' || n.bang === 'dels' || n.bang === 'dell'))) || jobOpen(n)), target = main || side; const rival = n.rival && !W0RLD().ch[rivalWinKey(n.id)];
     if(main && !rival){ const bob = Math.round(Math.sin(t*6)*2); R(b, X - 4, Y - 14 + bob, 8, 16, C.ink); R(b, X - 3, Y - 13 + bob, 6, 9, '#ffd23f'); R(b, X - 3, Y - 2 + bob, 6, 3, '#ffd23f'); continue; }
     if(side && !rival){ const bob = Math.round(Math.sin(t*6)*2); R(b, X - 4, Y - 14 + bob, 8, 16, C.ink); R(b, X - 3, Y - 13 + bob, 6, 9, '#ffd23f'); R(b, X - 3, Y - 2 + bob, 6, 3, '#ffd23f'); continue; }
     if(target || rival){ R(b, X - 3, Y - 8, 6, 10, C.ink); R(b, X - 2, Y - 7, 4, 6, target ? '#ffd23f' : '#33e0ff'); R(b, X - 2, Y, 4, 2, target ? '#ffd23f' : '#33e0ff'); } }
@@ -6384,7 +6836,9 @@ function mapBlips(){
 // who still counts towards the city's 100%: unbeaten rivals, unfinished jobs, customers you haven't delivered to
 // v79: a "!" over anyone whose job you can do right now
 // v81: a "!" only when talking to them right now actually moves something on
-const JOB_READY = {deckhand:() => gradeAtLeast('stapleton', 'B') && !owFlag('sg1') && (!owFlag('sq1') || owHas('walkie')), captain:() => gradeAtLeast('kills', 'B') && !owFlag('sg2') && (!owFlag('sq2') || owHas('compass')), rose:() => !owFlag('sq4') || owHas('ring'),
+const JOB_READY = {wes:() => gradeAtLeast('roosevelt', 'B') && !owFlag('lg1') && (!owFlag('lq1') || owHas('record')), skeet:() => gradeAtLeast('brentwood', 'B') && !owFlag('lg2') && (!owFlag('lq2') || owHas('tape')),
+  skipper:() => gradeAtLeast('amityville', 'B') && !owFlag('lg3') && (!owFlag('lq3') || owHas('prop')), nettie:() => !owFlag('nettie') && !owHas('book'), bev:() => !owFlag('bev'),
+  deckhand:() => gradeAtLeast('stapleton', 'B') && !owFlag('sg1') && (!owFlag('sq1') || owHas('walkie')), captain:() => gradeAtLeast('kills', 'B') && !owFlag('sg2') && (!owFlag('sq2') || owHas('compass')), rose:() => !owFlag('sq4') || owHas('ring'),
   ray:() => gradeAtLeast('bedstuy', 'B') && !owFlag('bg1') && (!owFlag('bq1') || owHas('clippers')), lee:() => owHas('clippers_b'),
   willie:() => gradeAtLeast('bville', 'B') && !owFlag('bg2') && (!owFlag('bq2') || owHas('radio')), lilmo:() => owFlag('bq2') && !owFlag('bg2') && !owHas('radio'),
   kaz:() => gradeAtLeast('flatbush', 'B') && !owFlag('bg3') && (!owFlag('bq3') || owHas('deck')), vi:() => !owFlag('bq4') || owHas('hat'),
@@ -6392,8 +6846,8 @@ const JOB_READY = {deckhand:() => gradeAtLeast('stapleton', 'B') && !owFlag('sg1
   sal:() => (lvDone('sewer') && !owFlag('q3')) || owHas('lunchbox') || credGateOK('g3'), pearl:() => lvDone('tut') && (!owFlag('q4') || owHas('earbuds')), kase:() => lvDone('sewer') && !lotsOpen(),
   raheem:() => lvDone('hollis') && (!owFlag('qq1') || (owHas('crate') && owHas('cans_h') && gradeAtLeast('hollis', 'C'))), tina:() => lvDone('jam') && (!owFlag('qq2') || (owHas('metrocard') && gradeAtLeast('jam', 'C'))),
   okafor:() => lvDone('lefrak') && (!owFlag('qq3') || (owHas('keys') && gradeAtLeast('lefrak', 'C'))), gloria:() => !owFlag('qq4') || owHas('glasses')};
-const jobOpen = n => !!JOB_READY[n.id] && (n.id === 'kase' ? JOB_READY.kase() : !owFlag(NPC_JOB[n.id]) && JOB_READY[n.id]());
-const NPC_JOB = {deckhand:'sg1', captain:'sg2', rose:'rose', ray:'bg1', willie:'bg2', kaz:'bg3', vi:'vi', tony:'g1', mike:'q2d', rosa:'g2', sal:'g3', pearl:'pearl', raheem:'qg1', tina:'qg2', okafor:'qg3', gloria:'gloria'};
+const jobOpen = n => (CRED_NPC[n.id] && !owFlag(CRED_NPC[n.id]) && credGateOK(CRED_NPC[n.id])) || !!JOB_READY[n.id] && (n.id === 'kase' ? JOB_READY.kase() : !owFlag(NPC_JOB[n.id]) && JOB_READY[n.id]());
+const NPC_JOB = {wes:'lg1', skeet:'lg2', skipper:'lg3', nettie:'nettie', bev:'bev', deckhand:'sg1', captain:'sg2', rose:'rose', ray:'bg1', willie:'bg2', kaz:'bg3', vi:'vi', tony:'g1', mike:'q2d', rosa:'g2', sal:'g3', pearl:'pearl', raheem:'qg1', tina:'qg2', okafor:'qg3', gloria:'gloria'};
 function npcNeeded(n){ const w = W0RLD(), Q = curArea() === 'queens';
   if(n.rival) return !w.ch[rivalWinKey(n.id)];
   if(NPC_JOB[n.id] && !owFlag(NPC_JOB[n.id])) return true;
@@ -6471,7 +6925,7 @@ const WORLD_CITIES = [
   {id:'houston', n:'HOUSTON', g:'THE SOUTH', lo:-95.37, la:29.76}, {id:'memphis', n:'MEMPHIS', g:'THE SOUTH', lo:-90.05, la:35.15},
   {id:'chicago', n:'CHICAGO', g:'MIDWEST', lo:-87.63, la:41.88}, {id:'detroit', n:'DETROIT', g:'MIDWEST', lo:-83.05, la:42.33},
   {id:'la', n:'LOS ANGELES', g:'WEST COAST', lo:-118.24, la:34.05}, {id:'bay', n:'BAY AREA', g:'WEST COAST', lo:-122.27, la:37.8},
-  {id:'tokyo', n:'TOKYO', g:'OVERSEAS', lo:139.69, la:35.69}, {id:'sydney', n:'SYDNEY', g:'OVERSEAS', lo:151.21, la:-33.87}, {id:'london', n:'LONDON', g:'OVERSEAS', lo:-0.13, la:51.51}];
+  {id:'tokyo', n:'TOKYO', g:'OVERSEAS', lo:139.69, la:35.69}, {id:'seoul', n:'SEOUL', g:'OVERSEAS', lo:126.98, la:37.57}, {id:'sydney', n:'SYDNEY', g:'OVERSEAS', lo:151.21, la:-33.87}, {id:'london', n:'LONDON', g:'OVERSEAS', lo:-0.13, la:51.51}];
 const WORLD_LAND = [ // rough outlines, lon/lat
   [[-165,65],[-140,70],[-95,72],[-65,60],[-55,50],[-70,43],[-76,35],[-81,31],[-80,25],[-83,29],[-90,30],[-97,27],[-97,22],[-87,21],[-83,10],[-79,8],[-92,15],[-105,20],[-112,30],[-118,34],[-124,40],[-125,48],[-135,58],[-150,60],[-165,60]],
   [[-80,9],[-75,11],[-60,10],[-50,0],[-35,-6],[-40,-22],[-48,-28],[-58,-38],[-65,-55],[-72,-50],[-72,-30],[-80,-5]],
@@ -6479,9 +6933,22 @@ const WORLD_LAND = [ // rough outlines, lon/lat
   [[-17,15],[-17,21],[-10,30],[-6,36],[10,37],[20,32],[32,31],[34,28],[43,12],[51,12],[41,-2],[40,-15],[35,-25],[20,-35],[17,-29],[12,-17],[13,-5],[9,4],[-8,5],[-15,10]],
   [[114,-22],[114,-34],[118,-35],[129,-32],[138,-35],[146,-39],[151,-34],[153,-25],[145,-15],[142,-11],[136,-12],[131,-12],[125,-15]],
   [[130,31],[131,34],[135,34],[140,36],[141,40],[142,43],[140,41],[138,37],[133,35]],
+  [[126,34.5],[129.4,35.2],[129.5,37],[128.4,38.6],[126.6,37.8],[126.2,35.5]],
   [[-5,50],[1,51],[0,54],[-3,56],[-5,58],[-6,55],[-3,54]]];
 const cityBuilt = id => !!AREAS[id];
-const cityUnlocked = id => id === 'bronx' || (id === 'queens' && lvDone(FINALE)) || (id === 'brooklyn' && lvDone(QFINALE)) || (id === 'staten' && lvDone(BKFINALE));
+// v84: the world map gives directions, it never moves you. Exits per city, and which city each leads to
+const AREA_EXITS = {bronx:[{x:78, y:35, to:'queens', t:'TO QUEENS'}], queens:[{x:1, y:35, to:'bronx', t:'TO THE BRONX'}, {x:34, y:54, to:'brooklyn', t:'TO BROOKLYN'}, {x:78, y:22, to:'li', t:'TO LONG ISLAND'}], li:[{x:1, y:22, to:'queens', t:'TO QUEENS'}],
+  brooklyn:[{x:34, y:1, to:'queens', t:'TO QUEENS'}, {x:2, y:45, to:'staten', t:'TO STATEN ISLAND'}], staten:[{x:77, y:45, to:'brooklyn', t:'TO BROOKLYN'}, {x:2, y:10, to:'jersey', t:'TO JERSEY'}]};
+const exitOpen = ex => cityBuilt(ex.to) && cityUnlocked(ex.to);
+function tripNext(from, to){ const prev = {[from]:null}, q = [from]; while(q.length){ const a = q.shift(); if(a === to) break; for(const ex of AREA_EXITS[a] || []) if(!(ex.to in prev) && exitOpen(ex)){ prev[ex.to] = a; q.push(ex.to); } }
+  if(!(to in prev)) return null; let c = to; while(prev[c] !== from) c = prev[c]; return c; }
+function tripStep(first){ const to = OW.trip; if(!to) return; if(to === curArea()){ OW.trip = null; OW.dest = null; ROUTE.key = ''; if(!first) toast('YOU MADE IT TO ' + AREA_NAMES[to]); return; }
+  const c = WORLD_CITIES.find(q => q.id === to) || {n:to.toUpperCase()}, nx = tripNext(curArea(), to);
+  if(nx){ const ex = (AREA_EXITS[curArea()] || []).find(e => e.to === nx); OW.dest = {t:ex.t + (nx !== to ? ' (ON THE WAY TO ' + c.n + ')' : ''), x:ex.x, y:ex.y}; ROUTE.key = ''; toast('DIRECTIONS TO ' + c.n + ' · FOLLOW THE PINK LINE'); return; }
+  const st = STATIONS[curArea()]; OW.trip = null;
+  if(st){ OW.dest = {t:st.name + ' STATION', x:st.x, y:st.y + 1}; ROUTE.key = ''; toast(c.n + ' IS TOO FAR TO RIDE · TRAINS AREN\u2019T RUNNING YET'); }
+  else toast(c.n + ' IS TOO FAR TO RIDE · NO STATION HERE YET'); }
+const cityUnlocked = id => (id === 'li' && lvDone(SIFINALE)) || id === 'bronx' || (id === 'queens' && lvDone(FINALE)) || (id === 'brooklyn' && lvDone(QFINALE)) || (id === 'staten' && lvDone(BKFINALE));
 function worldGeom(){ const lw = Math.min(150, W*.36), mx = lw + 8, mw = W - mx - 6, mh = Math.min(H - 40, mw*.5), my = 22;
   const lon0 = -172, lon1 = 165, lat0 = 66, lat1 = -46, P = (lo, la) => [mx + (lo - lon0)/(lon1 - lon0)*mw, my + (la - lat0)/(lat1 - lat0)*mh];
   const iw = Math.min(64, mw*.17), ih = iw*.75, ix = mx + 3, iy = my + mh - ih - 3, IP = (lo, la) => [ix + (lo + 74.35)/1.05*iw, iy + (40.95 - la)/.45*ih];
@@ -6507,9 +6974,9 @@ function worldHud(){ const g = worldGeom(), sel = OW.worldSel | 0;
   WORLD_CITIES.forEach((c, i) => { if(c.g !== last){ last = c.g; y += rh; fitT(c.g, 6, y, 2.8, '#7c7c7c', 'left', g.lw - 8); } y += rh;
     const on = cityBuilt(c.id) && cityUnlocked(c.id), txt = (i === sel ? '>' : ' ') + c.n + (c.id === curArea() ? ' · HERE' : on ? '' : cityBuilt(c.id) ? ' · LOCKED' : ' · SOON');
     fitT(txt, 6, y, 3.4, i === sel ? '#ffd23f' : on ? '#ffffff' : '#6a6a7a', 'left', g.lw - 8); });
-  const c = WORLD_CITIES[sel], on = cityBuilt(c.id) && cityUnlocked(c.id), info = c.id === curArea() ? 'YOU ARE HERE' : on ? (phoneUI || padOn() ? 'A' : 'ENTER') + ': TRAVEL TO ' + c.n : cityBuilt(c.id) ? 'LOCKED · BEAT ' + LEVELS[lvIdx(({queens:FINALE, brooklyn:QFINALE, staten:BKFINALE})[c.id] || FINALE)].name + ' TO OPEN IT' : c.n + ' · COMING SOON';
+  const c = WORLD_CITIES[sel], on = cityBuilt(c.id) && cityUnlocked(c.id), info = c.id === curArea() ? 'YOU ARE HERE' : on ? (phoneUI || padOn() ? 'A' : 'ENTER') + ': DIRECTIONS TO ' + c.n : cityBuilt(c.id) ? 'LOCKED · BEAT ' + LEVELS[lvIdx(({queens:FINALE, brooklyn:QFINALE, staten:BKFINALE})[c.id] || FINALE)].name + ' TO OPEN IT' : c.n + ' · COMING SOON';
   const bx = g.mx, bw = W - bx - 4; hudRect(bx, H - 21, bw, 20, 'rgba(0,0,0,.8)'); fitT(info, bx + bw/2, H - 13, 3.8, on ? '#ffd23f' : '#bcbcbc', 'center', bw - 8);
-  fitT(phoneUI ? 'PAD: PICK · A: GO · BAG OR MAP: BACK' : padOn() ? 'D-PAD: PICK · A: GO · Y OR SELECT: BACK' : 'W/S: PICK · ENTER: GO · B OR N: BACK', bx + bw/2, H - 4, 3.2, '#9a9a9a', 'center', bw - 8); }
+  fitT(phoneUI ? 'PAD: PICK · A: DIRECTIONS · BAG OR MAP: BACK' : padOn() ? 'D-PAD: PICK · A: DIRECTIONS · Y OR SELECT: BACK' : 'W/S: PICK · ENTER: DIRECTIONS · B OR N: BACK', bx + bw/2, H - 4, 3.2, '#9a9a9a', 'center', bw - 8); }
 function worldTick(dt){ const n = WORLD_CITIES.length;
   if(E.bag || E.cmap || E.pause || E.a2){ OW.worldOpen = false; E.pause = false; sfx.blip(); return; }
   if(E.down || E.right){ OW.worldSel = ((OW.worldSel | 0) + 1) % n; sfx.blip(); } if(E.up || E.left){ OW.worldSel = ((OW.worldSel | 0) + n - 1) % n; sfx.blip(); }
@@ -6517,8 +6984,7 @@ function worldTick(dt){ const n = WORLD_CITIES.length;
     if(c.id === curArea()){ OW.worldOpen = false; return; }
     if(!cityBuilt(c.id)){ sfx.hurt(); toast(c.n + ' · COMING SOON'); return; }
     if(!cityUnlocked(c.id)){ sfx.hurt(); toast(c.n + ' IS LOCKED'); return; }
-    if(OW.del || OW.race){ sfx.hurt(); toast('FINISH WHAT YOU’RE DOING FIRST'); return; }
-    OW.worldOpen = false; OW.mapOpen = false; sfx.cp(); areaTravel(c.id, 'start'); } }
+    OW.worldOpen = false; OW.mapOpen = false; sfx.cp(); OW.trip = c.id; tripStep(true); } }
 function drawCityMap(t){
   if(OW.worldOpen) return drawWorldMap(t);
   const g = mapGeom(), P = (tx, ty) => [g.ox + (tx + .5)*RADAR_PX*g.sc, g.oy + (ty + .5)*RADAR_PX*g.sc];
@@ -6548,7 +7014,8 @@ function cityMapHud(){
     T('GREEN = DONE · ' + (phoneUI ? 'A / B / MAP' : 'E / N') + ': CLOSE', W/2, H - 4, 3.4, '#bcbcbc', 'center'); return; }
   const g = mapGeom(), P = (tx, ty) => [g.ox + (tx + .5)*RADAR_PX*g.sc, g.oy + (ty + .5)*RADAR_PX*g.sc];
   if(!phoneUI) T(AREA_NAMES[curArea()] + ' · ' + cityPct() + '% COMPLETE', g.ox + g.mw/2, 11, 6, '#ffffff', 'center'); else T(AREA_NAMES[curArea()].replace('THE ', '') + ' ' + cityPct() + '%', 6, 11, 3.6, '#ffffff');
-  for(const [n, tx, ty] of curArea() === 'staten' ? [['ST. GEORGE', 67, 8], ['NORTH SHORE', 18, 9], ['PARK HILL', 44, 23], ['STAPLETON', 60, 30], ['THE PIERS', 71, 26], ['FRESH KILLS', 22, 23], ['ARTHUR KILL', 4, 34], ['GREENBELT', 22, 37], ['NEW DORP', 44, 39], ['FORT WADSWORTH', 66, 42], ['SOUTH BEACH', 44, 52], ['VERRAZZANO', 72, 44]] : curArea() === 'brooklyn' ? [['THE BANKS', 7, 1], ['NAVY YARD', 22, 7], ['MARCY', 46, 4], ['BED-STUY', 70, 9], ['FULTON MALL', 22, 22], ['ATLANTIC YARDS', 46, 19], ['BROWNSVILLE', 68, 19], ['GOWANUS', 20, 38], ['PROSPECT PARK', 46, 34], ['FLATBUSH', 70, 37], ['CONEY ISLAND', 40, 52], ['EAST RIVER', 2, 20]] : curArea() === 'queens' ? [['QUEENSBRIDGE', 22, 8], ['PHUN FACTORY', 40, 2], ['THE 7 LINE', 45, 9], ['FLUSHING MEADOWS', 68, 17], ['LEFRAK CITY', 68, 26], ['JAMAICA AVE', 30, 40], ['COLISEUM', 44, 46], ['HOLLIS', 68, 45], ['BALLFIELD', 22, 44], ['EAST RIVER', 3, 20]] : [['PROJECTS', 61, 7], ['THE TENEMENTS', 14, 18], ['THE LOTS', 40, 11], ['THE PARK', 40, 45], ['THE ALLEY', 57, 41], ['THE YARD', 57, 54], ['EAST RIVER', 76, 20], ['SCHOOLYARD', 4, 52], ['BLOCK PARTY', 20, 53], ['FIRST CITY BANK', 20, 31], ['DOCKS', 57, 32], ['OFFICES', 68, 49]]){ const [x, y] = P(tx, ty); T(n, x, y, 3.2, 'rgba(255,255,255,.8)', 'center'); }
+  for(const [n, tx, ty] of curArea() === 'li' ? [['HEMPSTEAD', 15, 15], ['COLISEUM', 30, 2], ['WYANDANCH', 48, 13], ['BRENTWOOD', 68, 3], ['ROOSEVELT', 15, 27], ['THE COURTS', 31, 25], ['AMITYVILLE', 48, 26], ['THE MARINA', 68, 31], ['GREAT SOUTH BAY', 30, 46], ['JONES BEACH', 40, 52]] : curArea() === 'staten' ? [['ST. GEORGE', 67, 8], ['NORTH SHORE', 18, 9], ['PARK HILL', 44, 23], ['STAPLETON', 60, 30], ['THE PIERS', 71, 26], ['FRESH KILLS', 22, 23], ['ARTHUR KILL', 4, 34], ['GREENBELT', 22, 37], ['NEW DORP', 44, 39], ['FORT WADSWORTH', 66, 42], ['SOUTH BEACH', 44, 52], ['VERRAZZANO', 72, 44]] : curArea() === 'brooklyn' ? [['THE BANKS', 7, 1], ['NAVY YARD', 22, 7], ['MARCY', 46, 4], ['BED-STUY', 70, 9], ['FULTON MALL', 22, 22], ['ATLANTIC YARDS', 46, 19], ['BROWNSVILLE', 68, 19], ['GOWANUS', 20, 38], ['PROSPECT PARK', 46, 34], ['FLATBUSH', 70, 37], ['CONEY ISLAND', 40, 52], ['EAST RIVER', 2, 20]] : curArea() === 'queens' ? [['QUEENSBRIDGE', 22, 8], ['PHUN FACTORY', 40, 2], ['THE 7 LINE', 45, 9], ['FLUSHING MEADOWS', 68, 17], ['LEFRAK CITY', 68, 26], ['JAMAICA AVE', 30, 40], ['COLISEUM', 44, 46], ['HOLLIS', 68, 45], ['BALLFIELD', 22, 44], ['EAST RIVER', 3, 20]] : [['PROJECTS', 61, 7], ['THE TENEMENTS', 14, 18], ['THE LOTS', 40, 11], ['THE PARK', 40, 45], ['THE ALLEY', 57, 41], ['THE YARD', 57, 54], ['EAST RIVER', 76, 20], ['SCHOOLYARD', 4, 52], ['BLOCK PARTY', 20, 53], ['FIRST CITY BANK', 20, 31], ['DOCKS', 57, 32], ['OFFICES', 68, 49]]){ const [x, y] = P(tx, ty); T(n, x, y, 3.2, 'rgba(255,255,255,.8)', 'center'); }
+  for(const ex of AREA_EXITS[curArea()] || []){ const [x, y] = P(ex.x, ex.y), open = exitOpen(ex); T((open ? '' : 'CLOSED · ') + ex.t, Math.max(30, Math.min(W - 30, x)), y + (ex.y < 4 ? 10 : -6), 3.2, open ? '#9be564' : '#ff8a8a', 'center'); }
   const bl = mapNearBlip(), [cx, cy] = P(OW.mapCur.x, OW.mapCur.y);
   { const ly = mapListLayout(); OW.mapList = ly; fitT(phoneUI ? 'TAP A PLACE · B: CLOSE' : 'CLICK A PLACE · SHIFT / J: NEXT / BACK', 9, 23, 3.6, '#ffd23f', 'left', MAP_LIST_W - 12);
     ly.view.forEach((r, k) => { const y = 33 + k*ly.rh, fs = phoneUI ? 4 : 3.4;
@@ -6600,7 +7067,7 @@ function drawMapHud(){
   for(const e of OW_ENTRIES){ const X = px(e.x) - cx, Y = px(e.y) - cy; if(X > -30 && X < W + 30 && Y > -10 && Y < H + 10 && !(e.need && !owFlag(e.need)) && !(e.after && !lvDone(e.after))) T(String(prog.best[e.lvl] || LVNUM(lvIdx(e.lvl))), X, Y + 3, 5, prog.best[e.lvl] ? C.ink : '#ffffff', 'center'); }
   T('COINS ' + Wallet.balance(), W - 8, 13, 6, '#ffe14d', 'right');
   if(lvDone('tut')){ const ph = Cred.perHour(); T('CRED ' + credFmt(Cred.total()) + (ph ? ' +' + ph + '/HR' : ''), W - 8, 23, 4, '#ff9ec8', 'right'); T('PAINT ' + (Cred.st().tank | 0) + '/' + tankMax(), W - 8, 41, 4, '#3cbcfc', 'right'); { const cn = ChestLog.cityN(); T('CHESTS ' + cn.got + '/' + cn.n, W - 8, 32, 4, '#c49bff', 'right'); } }
-  { const n = bagItems().length; if(n){ if(n !== OW.bagN){ OW.bagFl = OW.bagN != null && n > OW.bagN ? 2 : 0; OW.bagN = n; } if(OW.bagFl > 0) OW.bagFl -= 1/60; const X = W - 86, Y = 58, on = !(OW.bagFl > 0) || ((OW.bagFl*8)|0) % 2; R(b, X - 7, Y - 5, 14, 11, C.ink); R(b, X - 6, Y - 4, 12, 9, on ? '#8a5a2b' : '#ffd23f'); R(b, X - 3, Y - 7, 6, 3, C.ink); R(b, X - 2, Y - 6, 4, 1, '#8a5a2b'); T(String(n), X - 10, Y + 3, 4, '#ffffff', 'right'); } else OW.bagN = 0; }
+  { const n = bagItems().length; if(n){ if(n !== OW.bagN){ OW.bagFl = OW.bagN != null && n > OW.bagN ? 2 : 0; OW.bagN = n; } if(OW.bagFl > 0) OW.bagFl -= 1/60; const X = W - 86, Y = 58, on = !(OW.bagFl > 0) || ((OW.bagFl*8)|0) % 2; hudRect(X - 7, Y - 5, 14, 11, C.ink); hudRect(X - 6, Y - 4, 12, 9, on ? '#8a5a2b' : '#ffd23f'); hudRect(X - 3, Y - 7, 6, 3, C.ink); hudRect(X - 2, Y - 6, 4, 1, '#8a5a2b'); T('BAG ' + n, X - 10, Y + 3, 3.4, '#ffffff', 'right'); } else OW.bagN = 0; }
   const ob = navTarget(); if(!(phoneUI && OW.dlg)){ { const mw = W*.62 - 12, sz = Math.min(5, mw/(ob.t.length + 2)); hudRect(4, 4, TW('> ' + ob.t, sz) + 10, 14, 'rgba(0,0,0,.7)'); T('> ' + ob.t, 8, 14, Math.max(2.6, sz), ob.dest ? '#f878f8' : '#ffffff'); } }
   if(ob.x != null && !OW.dlg){ const dx = px(ob.x) - OW.x, dy = px(ob.y) - OW.y, dist = Math.hypot(dx, dy);
     if(dist > 60) edgeGlow(dx, dy, t); }
@@ -6631,6 +7098,7 @@ const ov = {friends:'ovFriends', share:'ovShare', writer:'ovWriter', crew:'ovCre
 function hideAll(){ for(const k in ov) $(ov[k]).hidden = true; }
 let prevResult = '';
 function setMode(m){ prevResult = mode;
+  try { if(HO.cpuRide && m !== 'ride' && m !== 'pause') cpuRideDone(); } catch(e) {}
   if(m !== 'map'){ cityPresence(true); if(CHAT.open) closeChat(); }
   if(m === 'result' && prevResult !== 'share'){ $('btnEndShare').hidden = true; }
   if(m === 'result' && prevResult !== 'share') $('btnEndFriend').hidden = true;
@@ -6660,6 +7128,7 @@ function renderModes(){
     const done = {normal:prog.best[LEVEL.id] ? prog.best[LEVEL.id] : '', max:!!d.max, meter:!!d.meter, strict:!!d.strict, time:!!d.time};
     // v79: a pixel tick in the corner, drawn in the game's own pixels rather than a font glyph
     const TICK = '<svg class="ptick" viewBox="0 0 9 7" width="18" height="14" aria-hidden="true" shape-rendering="crispEdges"><path fill="#58d854" d="M7 1h1v1h-1v1h-1v1h-1v1h-1v1h-1v-1h-1v-1h-1v-1h1v1h1v1h1v-1h1v-1h1v-1h1z"/></svg>';
+    try { $('modeNow').textContent = '· ' + (MODE_NAME[runMode] || 'NORMAL'); } catch(e) {}
     document.querySelectorAll('#modes .mode').forEach(bt => { const m = bt.dataset.m; bt.disabled = !modeUnlocked(m); bt.setAttribute('aria-pressed', String(m === runMode)); bt.style.color = ''; bt.style.position = 'relative';
       // v80: cleared marker. A (green frame + CLEARED line) is the pick; A and C kept for comparison via window.MODE_MARK
       const cl = !!done[m], mk = window.MODE_MARK || 'A'; bt.classList.toggle('clrA', !!cl && mk === 'A');
@@ -6707,7 +7176,7 @@ function renderShop(){
   $('mktStatus').textContent = (STORE === 'records' ? 'Level tracks come in once you beat that level with an A. ' : STORE === 'jojo' ? 'Tags and basic cans are free. Everything else is limited. ' : STORE === 'bike' ? 'Ride editions other riders are selling. ' : STORE === 'clothes' ? 'Limited runs. Everything shows on your rider. ' : '') + (MKT.status || 'Prices follow demand. Sell back for 90%, or list it for other riders.');
   const i = skipIdx(), lv = LEVELS[i], tab = renderShopTabs(items), showL = !tab || STORE !== 'market' || tab === 'list';
   for(const id of ['lstHead', 'mktListForm', 'mktListings']) if($(id)) $(id).hidden = !showL; $('shopList').hidden = tab === 'list';
-  $('shopList').innerHTML = items.filter(it => !tab || tab === 'list' || shopCat(it) === tab).map(it => {
+  $('shopList').innerHTML = items.filter(it => !tab || tab === 'list' || shopCat(it) === tab || (STORE === 'clothes' && it.city && it.slot === tab)).map(it => {
     const own = Inv.count(it.id), bp = mktBuyPrice(it.id), sp = mktSellPrice(it.id), base = it.base, ch = Math.round((bp/base - 1)*100);
     const why = it.need ? it.need() : '', left = ItemSupply.left(it.id), soldOut = !SB.live() && left <= 0;
     let use = '';
@@ -6781,7 +7250,9 @@ $('btnStartOver').onclick = async () => {
   const bt = $('btnStartOver');
   if(Date.now() - startOverArm > 4000){ startOverArm = Date.now(); bt.textContent = 'Tap again to wipe everything'; setTimeout(() => { if(Date.now() - startOverArm >= 4000) bt.textContent = 'Start over'; }, 4100); return; }
   bt.textContent = 'Wiping...'; bt.disabled = true;
-  prog = {unlocked:1, best:{}, skipped:{}, v:3, garage:{cur:'board-0', bmx:false}}; saveProg(); runVeh = 'board';
+  // v84: high scores survive a start over: the boards (device and server) were never touched; keep your street race best times too
+  const keepRace = {}; try { const ch0 = (W0RLD() || {}).ch || {}; for(const k of ['race', 'qrace', 'brace', 'srace', 'lrace']) if(ch0[k]) keepRace[k] = ch0[k]; } catch(e) {}
+  prog = {unlocked:1, best:{}, skipped:{}, v:3, garage:{cur:'board-0', bmx:false}}; try { if(Object.keys(keepRace).length) W0RLD().ch = keepRace; } catch(e) {} saveProg(); runVeh = 'board';
   Wallet._set(0); Inv._set({}); look = {...DEFAULT_LOOK};
   try { localStorage.setItem('spc_rider', JSON.stringify(look)); localStorage.removeItem('spc_rider_id'); localStorage.removeItem('spc_isup'); } catch(e) {}
   CloudSave.stamp(Date.now()); try { await CloudSave.push(); } catch(e) {}
@@ -6920,6 +7391,8 @@ function renderPicks(){
   const box = $('picks'); box.innerHTML = ''; const cur = Garage.cur();
   // v78: one square per ride model. Extra copies show as a count; picking uses one that isn't impounded
   const groups = new Map(); for(const k0 of Garage.list()){ const id = rideKeyModel(k0).id; if(!groups.has(id)) groups.set(id, []); groups.get(id).push(k0); }
+  // v84: most recently ridden first, left to right then down; impounded ones come after
+  { const rec = Garage.st().recent || [], ri = id => { const i = rec.indexOf(id); return i < 0 ? 999 : i; }, curId = rideKeyModel(cur).id; const arr = [...groups].sort((a, b) => (a[0] === curId ? -1 : b[0] === curId ? 1 : ri(a[0]) - ri(b[0]))); groups.clear(); for(const [k, v] of arr) groups.set(k, v); }
   for(const [, ks] of groups){ const key = ks.includes(cur) ? cur : ks[0], m = rideKeyModel(key), bt = document.createElement('button'); bt.type = 'button'; bt.className = 'pick'; bt.setAttribute('aria-pressed', String(ks.includes(cur)));
     const c = document.createElement('canvas'); c.width = RS; c.height = RS; const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
     g.drawImage(paintRider(m.type === 'bmx' ? 'stand' : 'push', .7, 1.2, 0, {...look, rm:RIDE_MODELS.indexOf(m)}, m.type), 0, 0); bt.appendChild(c);
@@ -6957,13 +7430,14 @@ function renderBike(){
   $('bkTitle').textContent = {rides:'Rides', garage:'Your garage', rack:'Clothing rack', paint:'Paint shop'}[bkTab];
   if(bkTab === 'rides'){
     $('bkNote').textContent = 'One of each ride per rider. Prices follow demand: buy here, sell back here for 90%, or list it for other riders. Stats only count on the street; in levels every ride is equal.';
-    for(const t of VEH_ORDER){ for(const m of RIDE_MODELS.filter(x => x.type === t && x.tier !== 'starter' && (!x.city || x.city === curArea())).sort((a, c) => (c.tier === 'ultra' ? 2 : c.city ? 1 : 0) - (a.tier === 'ultra' ? 2 : a.city ? 1 : 0))){
+    { const rk = m => (m.city ? (m.tier === 'ultra' ? 0 : 1) : 2)*10 + VEH_ORDER.indexOf(m.type), list = RIDE_MODELS.filter(x => x.tier !== 'starter' && (!x.city || x.city === curArea())).sort((a, c) => rk(a) - rk(c) || RIDE_MODELS.indexOf(a) - RIDE_MODELS.indexOf(c));
+     for(const m of list){ const t = m.type;
       const tr = TIERS[m.tier], left = Supply.left(m.id), mineK = Garage.editions().filter(k => rideKeyModel(k).id === m.id), bp = rideBuyPrice(m.id), sp = rideSellPrice(m.id), ch = Math.round((bp/tr.price - 1)*100);
       const sellK = mineK.find(k => k !== Garage.cur() && !Held.has(k));
       box.appendChild(bkRow(rideThumb(m), `<h3>${m.name}${m.city ? ' · ' + AREA_NAMES[m.city].replace('THE ', '') + ' ONLY' : ''}</h3><p><span class="tier-${m.tier}">${tr.name.toUpperCase()}</span> ${RIDE_TYPES[t].name} · ${left}/${tr.supply} left${mineK.length ? ' · YOU OWN #' + mineK.map(k => k.split('#')[1]).join(', #') : ''}</p><p>Price ${bp} (${ch >= 0 ? '+' : ''}${ch}% vs ${tr.price}) · sells for ${sp}</p><canvas class="spark" data-id="${ridePriceId(m.id)}" width="120" height="26"></canvas><p>${RIDE_TYPES[t].feel}.</p>` + statBars(m),
         [mineK.length ? bkBtn('Owned · #' + mineK[0].split('#')[1], () => {}, true) : bkBtn(left ? 'Buy ' + bp : 'Sold out', async e => { e.target.disabled = true; $('bkMsg').textContent = 'Buying...'; const r = await buyRide(m.id);
-          if(r.err){ $('bkMsg').textContent = r.err; sfx.hurt(); } else { Garage.set(r.key); $('bkMsg').textContent = 'Yours: ' + rideLabel(r.key) + '. Riding it now.'; sfx.cp(); } renderBike(); }, !left || Wallet.balance() < bp),
-         bkBtn(mineK.length ? (sellK ? 'Sell ' + sp : mineK.some(k => k === Garage.cur()) ? 'Riding it' : 'Impounded') : 'Sell', async () => { if(!sellK) return; const err = await sellRide(sellK); $('bkMsg').textContent = err || 'Sold ' + rideLabel(sellK) + ' for ' + sp + '.'; if(err) sfx.hurt(); else sfx.can(); renderBike(); }, !sellK)])); } }
+          if(r.err){ $('bkMsg').textContent = r.err; sfx.hurt(); } else { Garage.set(r.key); $('bkMsg').textContent = 'Yours: ' + rideLabel(r.key) + '. Riding it now.'; sfx.cp(); } renderBike(); }, !left || Wallet.balance() < bp)].concat(!mineK.length ? [] : [
+         bkBtn(mineK.length ? (sellK ? 'Sell ' + sp : mineK.some(k => k === Garage.cur()) ? 'Riding it' : 'Impounded') : 'Sell', async () => { if(!sellK) return; const err = await sellRide(sellK); $('bkMsg').textContent = err || 'Sold ' + rideLabel(sellK) + ' for ' + sp + '.'; if(err) sfx.hurt(); else sfx.can(); renderBike(); }, !sellK)]))); } }
     setTimeout(() => box.querySelectorAll('canvas.spark').forEach(c => { if(mktItem(c.dataset.id)) drawSpark(c, sparkPath(c.dataset.id)); }), 0);
     if(!renderBike.sup){ renderBike.sup = true; Supply.refresh().then(() => { if(mode === 'bikeshop' && bkTab === 'rides') renderBike(); }); }
   }
@@ -7712,12 +8186,13 @@ const mkSong = (src, onEnd) => ({ src, el:null, bad:false,
 const LEVEL_SONGS = {tut:'audio/schoolyard.mp3', spc:'audio/blockparty.mp3', proj:'audio/projects.mp3', sewer:'audio/trainyard.mp3', lots:'audio/lots.mp3', xbx:'audio/expressway.mp3',
   qb:'audio/q_qb.mp3', hollis:'audio/q_hollis.mp3', jam:'audio/q_jam.mp3', seven:'audio/q_seven.mp3', lefrak:'audio/q_lefrak.mp3', flush:'audio/q_flush.mp3',
   marcy:'audio/bk_marcy.mp3', bedstuy:'audio/bk_bedstuy.mp3', fulton:'audio/bk_fulton.mp3', bville:'audio/bk_bville.mp3', gowanus:'audio/bk_gowanus.mp3', flatbush:'audio/bk_flatbush.mp3', banks:'audio/bk_banks.mp3', coney:'audio/bk_coney.mp3',
-  parkhill:'audio/si_parkhill.mp3', stapleton:'audio/si_stapleton.mp3', ferry:'audio/si_ferry.mp3', kills:'audio/si_kills.mp3', graveyard:'audio/si_graveyard.mp3'};
+  parkhill:'audio/si_parkhill.mp3', stapleton:'audio/si_stapleton.mp3', ferry:'audio/si_ferry.mp3', kills:'audio/si_kills.mp3', graveyard:'audio/si_graveyard.mp3',
+  hempstead:'audio/li_hempstead.mp3', roosevelt:'audio/li_roosevelt.mp3', wyandanch:'audio/li_wyandanch.mp3', brentwood:'audio/li_brentwood.mp3', amityville:'audio/li_amityville.mp3', jonesbeach:'audio/li_jonesbeach.mp3'};
 const Songs = { title:mkSong('audio/title.mp3'), city:mkSong('audio/city.mp3'), cities:null, lv:{}, wk:{},
   // v82: Brooklyn runs on the title track until each mp3 is uploaded
   sub(){ return this._sub || (this._sub = mkSong('audio/title.mp3')); },
-  cityFor(){ if(!this.cities) this.cities = {bronx:this.city, queens:mkSong('audio/q_city.mp3'), brooklyn:mkSong('audio/bk_city.mp3'), staten:mkSong('audio/si_city.mp3')}; const a = typeof curArea === 'function' ? curArea() : 'bronx', c = this.cities[a] || this.city; if(c.bad && (a === 'brooklyn' || a === 'staten')){ this.cities[a] = this.sub(); return this.cities[a]; } return c.bad ? this.city : c; },
-  level(){ const id = LEVEL && LEVEL.id; if(!id || !LEVEL_SONGS[id]) return null; const L = this.lv[id] || (this.lv[id] = mkSong(LEVEL_SONGS[id])); if(L.bad && (LEVEL.area === 'brooklyn' || LEVEL.area === 'staten')) return this.lv[id] = mkSong('audio/title.mp3'); return L; },
+  cityFor(){ if(!this.cities) this.cities = {bronx:this.city, queens:mkSong('audio/q_city.mp3'), brooklyn:mkSong('audio/bk_city.mp3'), staten:mkSong('audio/si_city.mp3'), li:mkSong('audio/li_city.mp3')}; const a = typeof curArea === 'function' ? curArea() : 'bronx', c = this.cities[a] || this.city; if(c.bad && a !== 'bronx' && a !== 'queens'){ this.cities[a] = this.sub(); return this.cities[a]; } return c.bad ? this.city : c; },
+  level(){ const id = LEVEL && LEVEL.id; if(!id || !LEVEL_SONGS[id]) return null; const L = this.lv[id] || (this.lv[id] = mkSong(LEVEL_SONGS[id])); if(L.bad && LEVEL.area !== 'bronx' && LEVEL.area !== 'queens') return this.lv[id] = mkSong('audio/title.mp3'); return L; },
   levelOn(){ const L = this.level(); return !!L && !L.bad && mode !== 'title' && !CITY_MODES.has(mode); },
   cityOK(){ return !this.city.bad; },
   // browsers only allow sound after a tap or key press, so nothing starts before your first touch
@@ -7768,7 +8243,7 @@ function frame(now){
   else {
     const sx = (Math.random() - .5)*shake, sy = (Math.random() - .5)*shake;
     const cx = cam.x + sx, cy = cam.y + sy;
-    drawBackdrop(cx, cy); drawWorld(cx, cy, t);
+    drawBackdrop(cx, cy); drawWorld(cx, cy, t); jetWater(cx, cy, t);
     if(mode === 'ride') drawRaceGhost(t);
     if(mode === 'ride' || mode === 'ridectl' || (mode === 'pause' && prevMode === 'ride')) drawRider(t);
     if(mode === 'hwatch') drawGhost(t);
