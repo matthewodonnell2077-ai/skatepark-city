@@ -20,3 +20,8 @@ insert into public.ride_models (id, name, price, supply) values
 on conflict (id) do update set name = excluded.name, price = excluded.price, supply = excluded.supply;
 
 -- applied separately as spc_10_score_caps: submit_score caps boards at 3,000,000 (was 400,000, which refused real Combo Meter scores); _time boards stay at 400,000
+
+-- spc_10b: every ride model needs its price item, or buy_ride fails on the trades foreign key (city and ultra rides could never be bought)
+insert into public.items (id, name, base, kind)
+select 'spc:ridem:' || m.id, m.name, m.price, 'ridemkt' from public.ride_models m
+on conflict (id) do nothing;
