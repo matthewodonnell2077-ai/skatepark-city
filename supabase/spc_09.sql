@@ -69,3 +69,7 @@ revoke execute on function public.alerts_take(), public.award(text, int, text), 
 grant execute on function public.alerts_take(), public.award(text, int, text), public.coin_status(), public.post_cred(numeric, text),
   public.add_friend(text), public.remove_friend(text), public.my_friends(), public.send_dm(text, text), public.dm_read(text),
   public.submit_score(text, text, integer, text, boolean), public.submit_race(text, integer, text) to authenticated;
+
+-- v83b: look codes grew to 15 characters (extras and body) but the profile check only took 13, so saved looks were silently refused
+alter table public.profiles drop constraint if exists profiles_look_check;
+alter table public.profiles add constraint profiles_look_check check (look is null or look ~ '^([0-9A-Z]{6}|[0-9A-Z]{13,15})-[A-Z0-9 ]{1,10}$');
