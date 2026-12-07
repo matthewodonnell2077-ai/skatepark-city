@@ -277,7 +277,7 @@ html,body{touch-action:manipulation}
             <button id="btnAccount" class="ghost" type="button">Account · Wallet</button>
             <button id="btnSignOut" class="ghost" type="button" hidden>Sign out</button>
           </div>
-          <p class="note kbonly" id="titleNote">Press Enter to start. M mutes.</p><p class="note" id="awayNote" hidden style="color:var(--sodium)">You were away for 10 minutes, so you were taken out of the city. Press Start to ride again.</p><p class="note" id="buildTag" style="opacity:.5;font-size:9px;margin-top:4px">BUILD 86</p>
+          <p class="note kbonly" id="titleNote">Press Enter to start. M mutes.</p><p class="note" id="awayNote" hidden style="color:var(--sodium)">You were away for 10 minutes, so you were taken out of the city. Press Start to ride again.</p><p class="note" id="buildTag" style="opacity:.5;font-size:9px;margin-top:4px">BUILD 87</p>
           <div class="initials" id="loginBox" hidden>
             <h3>SIGN IN · PICK YOUR USERNAME</h3>
             <span class="note">3 to 12 letters, numbers or _. Nobody else can have it, and every high score you set goes under it.</span>
@@ -687,7 +687,14 @@ LEVELS.push(
   { id:'illtown', num:2, name:'ILLTOWN', item:'can', items:'CANS', theme:'illtown', par:290, grades:[104000,80000,57000,35500], map:[0,0], area:'jersey' },
   { id:'portnewark', num:3, name:'PORT NEWARK', item:'can', items:'CANS', theme:'portnewark', par:310, grades:[108000,83000,59500,37000], map:[0,0], area:'jersey', jet:true },
   { id:'journal', num:4, name:'JOURNAL SQUARE', item:'can', items:'CANS', theme:'journal', par:310, grades:[113000,87000,62000,38500], map:[0,0], area:'jersey' },
-  { id:'pulaski', num:5, name:'PULASKI SKYWAY', item:'can', items:'CANS', theme:'pulaski', par:340, grades:[124000,95000,68000,42000], map:[0,0], area:'jersey', finale:true }
+  { id:'pulaski', num:5, name:'PULASKI SKYWAY', item:'can', items:'CANS', theme:'pulaski', par:340, grades:[124000,95000,68000,42000], map:[0,0], area:'jersey', finale:true },
+  // v87: Philadelphia
+  { id:'southst', num:1, name:'SOUTH STREET', item:'can', items:'CANS', theme:'southst', par:300, grades:[112000,86000,61000,38000], map:[0,0], area:'philly' },
+  { id:'fiftysecond', num:2, name:'52ND STREET', item:'can', items:'CANS', theme:'fiftysecond', par:310, grades:[117000,90000,64000,40000], map:[0,0], area:'philly' },
+  { id:'brewery', num:3, name:'BREWERYTOWN', item:'can', items:'CANS', theme:'brewery', par:320, grades:[121000,93000,66000,41000], map:[0,0], area:'philly' },
+  { id:'fdr', num:4, name:'FDR', item:'can', items:'CANS', theme:'fdr', par:320, grades:[126000,97000,69000,43000], map:[0,0], area:'philly' },
+  { id:'broadst', num:5, name:'BROAD STREET', item:'can', items:'CANS', theme:'broadst', par:340, grades:[130000,100000,71000,44000], map:[0,0], area:'philly' },
+  { id:'lovepark', num:6, name:'LOVE PARK', item:'can', items:'CANS', theme:'lovepark', par:370, grades:[140000,108000,77000,47500], map:[0,0], area:'philly', finale:true }
 );
 LEVELS[5].finale = true;
 // built and waiting for a later part of the island (Manhattan was cut)
@@ -818,7 +825,7 @@ const WalletAuth = (() => {
 })();
 const shortAddr = a => a ? a.slice(0, 6) + '...' + a.slice(-4) : '';
 /* ============ server backend (Supabase): dormant until SPC_CONFIG has a URL and anon key ============ */
-const BUILD = '86';
+const BUILD = '87';
 const bneDay = () => { try { return new Intl.DateTimeFormat('en-CA', {timeZone:'Australia/Brisbane'}).format(new Date()); } catch(e) { return new Date(Date.now() + 10*3600e3).toISOString().slice(0, 10); } };
 const SESSION_T0 = Date.now();
 // iPhone ignores the no-zoom viewport setting, so pinches are blocked here (two-finger moves and Safari's gesture events)
@@ -1142,7 +1149,13 @@ const SIG = {};
   {slot:'top',  name:'BRICK CITY BOMBER',       city:'jersey', price:340, col:'#1d1d1d', base:4},
   {slot:'bot',  name:'CAMO OVERALLS',           city:'jersey', price:260, col:'#5a6a3a', base:2},
   {slot:'shoe', name:'WHEAT WORK BOOTS',        city:'jersey', price:240, col:'#c8a050', base:3},
-  {slot:'hat',  name:'ILLTOWN SKULLY',          city:'jersey', price:180, col:'#3a7a3a', base:4}
+  {slot:'hat',  name:'ILLTOWN SKULLY',          city:'jersey', price:180, col:'#3a7a3a', base:4},
+  // v87: Philadelphia exclusives
+  {slot:'top',  name:'KELLY GREEN PULLOVER',    city:'philly', price:360, col:'#00843d', base:4},
+  {slot:'top',  name:'BOXING GYM HOODIE',       city:'philly', price:280, col:'#7c7c7c', base:1},
+  {slot:'top',  name:'LONG WHITE TEE',          city:'philly', price:200, col:'#f4f1ea', base:0},
+  {slot:'bot',  name:'GREY SWEATS',             city:'philly', price:220, col:'#8a8a8a', base:3},
+  {slot:'hat',  name:'WOOL KUFI',               city:'philly', price:180, col:'#f4f1ea', base:4}
 ].forEach(it => { it.idx = STY[it.slot].push(it.name) - 1; STY_PRICE[it.slot].push(it.price); SIG[it.slot + ':' + it.idx] = it; });
 const sigOf = (k, i) => SIG[k + ':' + (i|0)];
 const sigIdx = nm => { for(const k in SIG) if(SIG[k].name === nm) return SIG[k].idx; return -1; };
@@ -1375,7 +1388,9 @@ const RIDE_MODELS = [
   {id:'board-li',    type:'board',   tier:'rare',  city:'li',       name:'JONES BEACH',   col:'#f8d878', acc:'#3cbcfc', whl:'#fcfcfc', bonus:{acc:1, grip:1, sprint:1}},
   {id:'bmx-liu',     type:'bmx',     tier:'ultra', city:'li',       name:'STRONG ISLAND', col:'#151515', acc:'#f83800', whl:'#fcfcfc', bonus:{top:2, acc:2, grip:1, sprint:1}},
   {id:'bmx-jy',      type:'bmx',     tier:'rare',  city:'jersey',   name:'BRICK CITY',    col:'#a81000', acc:'#fcfcfc', whl:'#151515', bonus:{top:1, grip:1, sprint:1}},
-  {id:'board-jyu',   type:'board',   tier:'ultra', city:'jersey',   name:'ILLTOWN',       col:'#151515', acc:'#58d854', whl:'#fcfcfc', bonus:{top:2, acc:2, grip:1, sprint:1}}
+  {id:'board-jyu',   type:'board',   tier:'ultra', city:'jersey',   name:'ILLTOWN',       col:'#151515', acc:'#58d854', whl:'#fcfcfc', bonus:{top:2, acc:2, grip:1, sprint:1}},
+  {id:'board-ph',    type:'board',   tier:'rare',  city:'philly',   name:'LOVE PARK',     col:'#d8a8a8', acc:'#f83800', whl:'#fcfcfc', bonus:{acc:1, grip:1, sprint:1}},
+  {id:'scooter-phu', type:'scooter', tier:'ultra', city:'philly',   name:'BROAD STREET',  col:'#00843d', acc:'#fcfcfc', whl:'#ffd23f', bonus:{top:2, acc:1, grip:2, sprint:1}}
 ];
 const rideModel = id => RIDE_MODELS.find(m => m.id === id) || RIDE_MODELS[0];
 const rideStats = m => { const b = RIDE_TYPES[m.type].base, o = {}; for(const k in b) o[k] = Math.min(10, b[k] + ((m.bonus || {})[k] | 0)); return o; };
@@ -1506,7 +1521,7 @@ const TT_BASE = 400000, ttScore = secs => Math.max(1, TT_BASE - Math.round(secs*
 const ttFmt = sc => { const t = ttTime(sc), m = Math.floor(t/60); return m + ':' + (t % 60).toFixed(2).padStart(5, '0'); };
 const isTimeKey = k => /_time$/.test(String(k || ''));
 const curKey = () => runMode === 'normal' ? LEVEL.id : LEVEL.id + '_' + runMode;
-for(const L of LEVELS) if(!scoresBy[L.id + '_time']) scoresBy[L.id + '_time'] = [];
+for(const L of LEVELS) for(const m of ['', '_max', '_meter', '_strict', '_time']) if(!scoresBy[L.id + m]) scoresBy[L.id + m] = []; /* v87: every level gets its boards */
 try {
   const s1 = JSON.parse(localStorage.getItem('spc_scores2') || 'null');
   if(s1 && typeof s1 === 'object'){ for(const k in scoresBy) if(Array.isArray(s1[k])) scoresBy[k] = s1[k].filter(r => r && r.t).slice(0,10); } /* v86: drops the old seeded entries (they never had a time) */
@@ -1574,7 +1589,9 @@ function rideLook(lkObj, veh){
   return { rl, sty:rl.sty, skin:rl.col.s, hair:rl.col.h, top:rl.col.t, pants:rl.col.p, shoe:rl.col.f, hat:rl.col.k, ride:rc.col, acc:rc.acc, whl:rc.whl, tier:rc.tier };
 }
 const WHITE = '#f6efe2';
-const RCP = {"FACE":["..oooosssssho.....","...ossssowsho.....","...wossowwsho.....","...wossowwshho....","...sssssssshho....","..osssssssoo......",".ossssssssoo......",".oossooosoo.......","..oossssoo........","...ooooooo........"],"TOPS":{"spiky":["...o..o..o.o......","..ohoohoohohoo....",".ohhhhhhhhhhho....",".ohhhhhhhhhshoo..."],"buzz":["..................","....ooooooooo.....","..oohhhhhhhhhoo...",".ohhhhhhhhhhshoo.."],"afro":["..oooooooooooo....",".ohhhhhhhhhhhhoo..","ohhhhhhhhhhhhhhho.","ohhhhhhhhhhhhhhhho"],"long":["....oooooooo......","..oohhhhhhhhoo....",".ohhhhhhhhhhhho...",".ohhhhhhhhhhhhhoo."],"helmet":["....oooooooo......","..ookkkkkkkkoo....",".okkkkkkkkkkkko...",".okkkkkkkkkkkkko..","..oooooooooooooo.."],"cap":[".....oooooooo.....","...ookkkkkkkkoo...","..okkkkkkkkkkkko..","..okkkkkkkkkkkko..","okkkkkooooooooo..."],"bcap":[".....oooooooo.....","...ookkkkkkkkoo...","..okkkkkkkkkkkkoooo","..okkkkkkkkkkkkkkko","..oooooooooooooooo."],"beanie":["....oooooooo......","..ookkkkkkkkoo....",".okkkkkkkkkkkko...",".oKKKKKKKKKKKKo..."],"band":["...o..o..o.o......","..ohoohoohohoo....",".ohhhhhhhhhhho....",".okkkkkkkkkkkkoo.."],"buns":["...ooo....ooo.....","..ohhhooooohhho...",".ohhhhhhhhhhhho....",".ohhhhhhhhhhshoo..."],"hard":["....oooooooo......","..ookkkkkkkkoo....",".okkkkkkkkkkkko...","okkkkkkkkkkkkkkko.","oooooooooooooooooo"]},"SHOULDER":["ottto...","otttto..","ottttto.","ottttto.","otttto.."],"ARMS":{"down":["...ooooooooootto..","...ottttttttttto..","..otttttttotttto..",".oosstttttottttto.","ossssottttttttsso.","osssssotttttosssso",".osssootttttosssso","..ooo.otttttooooo."],"bars":["...ooooooooootto..","oooootttttttttto..","sssssoottttottto..","ssssssstttttottto.","oooooootttttttsso.","......otttttosssso","......otttttosssso","......otttttooooo."],"out":["...ooooooooootto..","..oottttttttttooo.",".ossottttttottssso","osssoottttttottsso","osssootttttttooo..",".ooo..otttttto....","......otttttto....","......ottttttoo..."],"up":["oo.ooooooooootoooo","sso.otttttttttosss","ssootttttttottosss","osstttttttttotto..",".oottttttttttto...",".....otttttttto...",".....otttttttto...","......ottttttoo..."],"grab":["...ooooooooootto..","...ottttttttttto..","..ootttttttotttto.",".osstttttttottttso",".osstttttttttosso.",".osstttttttttoo...",".ossstttttttto....",".osssoooooooo....."]},"LEGS":{"stand":["......oooooooo....",".....oppppopppo...","....opppppoppppo..","...opppppo.oppppo.","..oppppo....opppo.","..offffoo..offffo.",".owwwwwwo.owwwwwwo"],"crouch":[".....ooooooooo....","...oopppppopppoo..","..opppppppoppppppo",".oppppooo...oopppo","..offffoo...offffo",".owwwwwwo..owwwwwwo",".................."],"push1":["......oooooooo....","......oppppppo....","......oppppppo....","......opppppppo...","......oppppoppppoo",".....offffo.ooffffo","....owwwwwwo.owwwwwo"],"push2":["......oooooooo....","......opppppo.....","......oppppppo.....","......opppoppppo...","......oppo..oppppo..",".....offfo.....offffo","....owwwwwo....owwwwwo"],"pedal1":["......oooooooo....",".....oppppppppo...","....opppppppppo...","...opppppoppppo...","...oppppo.oppo....","...offffo.offfo...","..owwwwwwowwwwo..."],"pedal2":["......oooooooo....",".....oppppppppo...",".....oppppoppppo..","......oppo..oppppo","......offfo..offffo",".....owwwwo.owwwwwo",".................."],"kick":["......oooooooo....","oooooopppppppo....","offfoppppppppo....","owwwopppppppo.....",".ooo..oppppppo....","......offffo......",".....owwwwwwo....."],"back":["......ooooooooooooo",".....opppppppppppppfo",".....oppppppppppppfwo","......ooooooooooooooo","..................","..................",".................."]}};
+const RCP_SIT = ['......oooooooo....','..ooooopppppppo...','.oppppppppppppo...','.oppppoooooooo....','.opppo............','offfffo...........','owwwwwwo..........'];
+const RCP0 = {"FACE":["..oooosssssho.....","...ossssowsho.....","...wossowwsho.....","...wossowwshho....","...sssssssshho....","..osssssssoo......",".ossssssssoo......",".oossooosoo.......","..oossssoo........","...ooooooo........"],"TOPS":{"spiky":["...o..o..o.o......","..ohoohoohohoo....",".ohhhhhhhhhhho....",".ohhhhhhhhhshoo..."],"buzz":["..................","....ooooooooo.....","..oohhhhhhhhhoo...",".ohhhhhhhhhhshoo.."],"afro":["..oooooooooooo....",".ohhhhhhhhhhhhoo..","ohhhhhhhhhhhhhhho.","ohhhhhhhhhhhhhhhho"],"long":["....oooooooo......","..oohhhhhhhhoo....",".ohhhhhhhhhhhho...",".ohhhhhhhhhhhhhoo."],"helmet":["....oooooooo......","..ookkkkkkkkoo....",".okkkkkkkkkkkko...",".okkkkkkkkkkkkko..","..oooooooooooooo.."],"cap":[".....oooooooo.....","...ookkkkkkkkoo...","..okkkkkkkkkkkko..","..okkkkkkkkkkkko..","okkkkkooooooooo..."],"bcap":[".....oooooooo.....","...ookkkkkkkkoo...","..okkkkkkkkkkkkoooo","..okkkkkkkkkkkkkkko","..oooooooooooooooo."],"beanie":["....oooooooo......","..ookkkkkkkkoo....",".okkkkkkkkkkkko...",".oKKKKKKKKKKKKo..."],"band":["...o..o..o.o......","..ohoohoohohoo....",".ohhhhhhhhhhho....",".okkkkkkkkkkkkoo.."],"buns":["...ooo....ooo.....","..ohhhooooohhho...",".ohhhhhhhhhhhho....",".ohhhhhhhhhhshoo..."],"hard":["....oooooooo......","..ookkkkkkkkoo....",".okkkkkkkkkkkko...","okkkkkkkkkkkkkkko.","oooooooooooooooooo"]},"SHOULDER":["ottto...","otttto..","ottttto.","ottttto.","otttto.."],"ARMS":{"down":["...ooooooooootto..","...ottttttttttto..","..otttttttotttto..",".oosstttttottttto.","ossssottttttttsso.","osssssotttttosssso",".osssootttttosssso","..ooo.otttttooooo."],"bars":["...ooooooooootto..","oooootttttttttto..","sssssoottttottto..","ssssssstttttottto.","oooooootttttttsso.","......otttttosssso","......otttttosssso","......otttttooooo."],"out":["...ooooooooootto..","..oottttttttttooo.",".ossottttttottssso","osssoottttttottsso","osssootttttttooo..",".ooo..otttttto....","......otttttto....","......ottttttoo..."],"up":["oo.ooooooooootoooo","sso.otttttttttosss","ssootttttttottosss","osstttttttttotto..",".oottttttttttto...",".....otttttttto...",".....otttttttto...","......ottttttoo..."],"grab":["...ooooooooootto..","...ottttttttttto..","..ootttttttotttto.",".osstttttttottttso",".osstttttttttosso.",".osstttttttttoo...",".ossstttttttto....",".osssoooooooo....."]},"LEGS":{"stand":["......oooooooo....",".....oppppopppo...","....opppppoppppo..","...opppppo.oppppo.","..oppppo....opppo.","..offffoo..offffo.",".owwwwwwo.owwwwwwo"],"crouch":[".....ooooooooo....","...oopppppopppoo..","..opppppppoppppppo",".oppppooo...oopppo","..offffoo...offffo",".owwwwwwo..owwwwwwo",".................."],"push1":["......oooooooo....","......oppppppo....","......oppppppo....","......opppppppo...","......oppppoppppoo",".....offffo.ooffffo","....owwwwwwo.owwwwwo"],"push2":["......oooooooo....","......opppppo.....","......oppppppo.....","......opppoppppo...","......oppo..oppppo..",".....offfo.....offffo","....owwwwwo....owwwwwo"],"pedal1":["......oooooooo....",".....oppppppppo...","....opppppppppo...","...opppppoppppo...","...oppppo.oppo....","...offffo.offfo...","..owwwwwwowwwwo..."],"pedal2":["......oooooooo....",".....oppppppppo...",".....oppppoppppo..","......oppo..oppppo","......offfo..offffo",".....owwwwo.owwwwwo",".................."],"kick":["......oooooooo....","oooooopppppppo....","offfoppppppppo....","owwwopppppppo.....",".ooo..oppppppo....","......offffo......",".....owwwwwwo....."],"back":["......ooooooooooooo",".....opppppppppppppfo",".....oppppppppppppfwo","......ooooooooooooooo","..................","..................",".................."]}};
+const RCP = RCP0; RCP.LEGS.sit = RCP_SIT; /* v87: seated, for the jet ski */
 /* ============ level rider (v72): River City Ransom style pixel sprites ============
    Hand-pixelled grids (RCP) for head, hair/hats, shoulders, arms and legs, put together per pose like NES metasprites.
    Grids face left; the finished frame is mirrored to face right. Flat colours from the rider's look, black lines. */
@@ -2776,6 +2793,114 @@ function buildLevel(){
     { const X = cx; flat(1000); en('crew', {x:X + 200, y:cy, go:false, wr:0}); en('minion', {x:X + 440, minX:X + 360, maxX:X + 600, vx:52}); en('crew', {x:X + 640, y:cy, go:false, wr:0}); row(X + 700, cy - 14, 8, 20);
       fightX = X + 880; signs.push({x:X + 850, y:cy, t:'JERSEY CITY'}); }
     flat(520);
+  } else if(LEVEL.id === 'southst'){
+    // ===== Philly 1: South Street. Storefronts and mosaic walls, buskers, the bars and the cheesesteak lines, out to the river =====
+    const dog = (x, y) => en('dog', {x, y, vx:0, st:'idle'}), pig = (x, y) => en('pigeon', {x0:x, y0:y, x, y, st:'perch'}), drop = (x, y) => en('bag', {x, y0:y - 210, y:y - 210, st:'wait'});
+    signs.push({x:70, y:160, t:'SOUTH ST'});
+    flat(440); row(140, 146, 6, 18); pig(360, cy - 60);
+    { const X = cx; flat(800); for(const bx of [60, 330]){ rail(X + bx, cy - BENCH_H, X + bx + 170, cy - BENCH_H, 'bench'); benches.push({x1:X + bx, x2:X + bx + 170, y:cy}); } row(X + 70, cy - BENCH_H - 14, 14, 30); en('crew', {x:X + 580, y:cy, go:false, wr:0}); dog(X + 700, cy); }
+    kicker(50, 24); { const g0 = cx; gap(150); arc(g0 - 10, cy - 88, 6, 24, 38); }
+    // the mosaic walls: up the stoop, along the tiled ledge, off the end
+    { kicker(64, 36); const X = cx; plat(X + 10, cy - 70, 340); rail(X + 16, cy - 72, X + 344, cy - 72, 'ledge'); flat(460); row(X + 30, cy - 88, 10, 32); drop(X + 400, cy); }
+    { const X = cx; flat(560); pads.push({x:X + 30, y:cy}); loop(X + 260, cy, 56); cps.push({x:X + 460, y:cy, hit:false}); }
+    for(let k = 0; k < 3; k++){ kicker(40, 18 + k*4); { const g0 = cx; gap(140 + k*14); arc(g0 - 8, cy - 86, 5, 28, 38); } { const X = cx; flat(240); if(k !== 1) en('crew', {x:X + 140, y:cy, go:false, wr:0}); else dog(X + 160, cy); } }
+    { const X = cx; flat(780); rail(X + 60, cy - RAIL_H, X + 460, cy - RAIL_H); for(let x = X + 80; x < X + 450; x += 30) cansL.push({x, y:cy - RAIL_H - 14, got:false}); en('trolley', {x:X + 580, y:cy, go:false}); vend(X + 660, cy, 'life'); pig(X + 300, cy - 110); }
+    { const X = cx; flat(860); en('crew', {x:X + 180, y:cy, go:false, wr:0}); dog(X + 360, cy); en('minion', {x:X + 520, minX:X + 440, maxX:X + 640, vx:46}); row(X + 600, cy - 14, 6, 20); vend(X + 300, cy, 'item');
+      fightX = X + 760; signs.push({x:X + 730, y:cy, t:'FRONT ST'}); }
+    flat(520);
+  } else if(LEVEL.id === 'fiftysecond'){
+    // ===== Philly 2: 52nd Street. Under the El: green girders overhead, the columns, rowhouse porches, corner stores, a train going over =====
+    const dog = (x, y) => en('dog', {x, y, vx:0, st:'idle'}), pig = (x, y) => en('pigeon', {x0:x, y0:y, x, y, st:'perch'});
+    const porch = (w, h) => { plat(cx + 40, cy - h, w); rail(cx + 44, cy - h - 2, cx + 36 + w, cy - h - 2, 'ledge'); };
+    signs.push({x:70, y:160, t:'52ND ST'});
+    flat(440); row(140, 146, 6, 18); dog(380, cy);
+    // the El: a long girder overhead, cans along it
+    { const X = cx; flat(960); rail(X + 60, cy - 92, X + 620, cy - 92, 'girder'); row(X + 80, cy - 106, 18, 30); en('crew', {x:X + 700, y:cy, go:false, wr:0}); pig(X + 820, cy - 60); }
+    for(let k = 0; k < 3; k++){ { porch(150, 44 + (k % 2)*20); const X = cx; flat(270); row(X + 50, cy - 62 - (k % 2)*20, 5, 26); if(k === 1) en('crew', {x:X + 230, y:cy, go:false, wr:0}); } kicker(38, 16); { const g0 = cx; gap(150 + k*12); arc(g0 - 8, cy - 86, 5, 26, 38); } }
+    { const X = cx; flat(560); pads.push({x:X + 30, y:cy}); loop(X + 260, cy, 58); cps.push({x:X + 460, y:cy, hit:false}); }
+    { const X = cx; flat(880); for(let k = 0; k < 2; k++){ const gx = X + 80 + k*380; rail(gx, cy - 88, gx + 260, cy - 88, 'girder'); row(gx + 10, cy - 102, 8, 30); } en('minion', {x:X + 640, minX:X + 560, maxX:X + 780, vx:48}); vend(X + 600, cy, 'item'); }
+    { const X = cx; flat(620); en('crew', {x:X + 160, y:cy, go:false, wr:0}); dog(X + 380, cy); en('trolley', {x:X + 480, y:cy, go:false}); }
+    kicker(60, 30); { const g0 = cx; gap(180); arc(g0 - 10, cy - 98, 7, 26, 46); }
+    { const X = cx; flat(860); en('crew', {x:X + 200, y:cy, go:false, wr:0}); en('minion', {x:X + 420, minX:X + 340, maxX:X + 560, vx:50}); vend(X + 300, cy, 'life'); row(X + 600, cy - 14, 6, 20);
+      fightX = X + 760; signs.push({x:X + 730, y:cy, t:'MARKET ST'}); }
+    flat(520);
+  } else if(LEVEL.id === 'brewery'){
+    // ===== Philly 3: Brewerytown. Where modern graffiti started: rowhouse roofs, the old brewery buildings, tags on everything =====
+    const pig = (x, y) => en('pigeon', {x0:x, y0:y, x, y, st:'perch'}), drop = (x, y) => en('bag', {x, y0:y - 210, y:y - 210, st:'wait'});
+    const roof = (w, h) => { kicker(70, h - 12); const X = cx; plat(X, cy - h, w); rail(X + 8, cy - h - 2, X + w - 8, cy - h - 2, 'ledge'); flat(w + 50); row(X + 20, cy - h - 18, Math.floor(w/34), 32); };
+    signs.push({x:70, y:160, t:'GIRARD AVE'});
+    flat(440); row(140, 146, 6, 18); pig(360, cy - 70);
+    roof(360, 64); { const X = cx; flat(260); en('crew', {x:X + 150, y:cy, go:false, wr:0}); }
+    roof(300, 76); { const X = cx; flat(300); drop(X + 160, cy); }
+    { const X = cx; flat(560); pads.push({x:X + 30, y:cy}); loop(X + 270, cy, 60); cps.push({x:X + 470, y:cy, hit:false}); }
+    // the brewery: up the loading dock, along the long pipe, down the chute
+    { const x0 = cx, y0 = cy; slope(300, -110); const yA = x => y0 - (x - x0)/300*110; rail(x0 + 20, yA(x0 + 20) - RAIL_H, x0 + 280, yA(x0 + 280) - RAIL_H); }
+    { const X = cx; flat(700); rail(X + 40, cy - 40, X + 600, cy - 40, 'line'); row(X + 60, cy - 56, 16, 32); en('minion', {x:X + 640, minX:X + 560, maxX:X + 690, vx:46}); vend(X + 300, cy, 'item'); }
+    { const x0 = cx, y0 = cy; slope(320, 110); const yA = x => y0 + (x - x0)/320*110; for(let x = x0 + 40; x < x0 + 300; x += 30) cansL.push({x, y:yA(x) - 20, got:false}); }
+    for(let k = 0; k < 3; k++){ kicker(48, 20 + k*4); { const g0 = cx; gap(160 + k*10); arc(g0 - 8, cy - 92, 6, 28, 40); } { const X = cx; flat(420); if(k === 1) en('crew', {x:X + 200, y:cy, go:false, wr:0}); else pig(X + 220, cy - 60); } }
+    roof(420, 70); { const X = cx; flat(520); cps.push({x:X + 300, y:cy, hit:false}); vend(X + 420, cy, 'life'); }
+    { const X = cx; flat(900); en('crew', {x:X + 200, y:cy, go:false, wr:0}); en('minion', {x:X + 440, minX:X + 360, maxX:X + 600, vx:52}); row(X + 640, cy - 14, 8, 20);
+      fightX = X + 800; signs.push({x:X + 770, y:cy, t:'STRAWBERRY MANSION'}); }
+    flat(520);
+  } else if(LEVEL.id === 'fdr'){
+    // ===== Philly 4: FDR. The DIY concrete park under I-95: banks, pillars, a hip, the bowl, the highway roaring overhead =====
+    const pig = (x, y) => en('pigeon', {x0:x, y0:y, x, y, st:'perch'}), drop = (x, y) => en('bag', {x, y0:y - 210, y:y - 210, st:'wait'});
+    const bank = (l, h) => { const x0 = cx, y0 = cy; slope(l, -h); slope(l, h); arc(x0 + 10, y0 - h - 30, 4, l/2, 10); };
+    signs.push({x:70, y:160, t:'FDR'});
+    flat(420); row(140, 146, 6, 18); pig(360, cy - 70);
+    bank(120, 44); bank(110, 52);
+    { const X = cx; flat(700); rail(X + 60, cy - 30, X + 440, cy - 30, 'ledge'); row(X + 80, cy - 46, 12, 30); en('crew', {x:X + 560, y:cy, go:false, wr:0}); }
+    // the pillars: an overhead girder of I-95 to grind between them
+    { const X = cx; flat(1000); for(let k = 0; k < 3; k++){ const gx = X + 80 + k*300; rail(gx, cy - 90, gx + 200, cy - 90, 'girder'); row(gx + 10, cy - 104, 6, 30); } en('minion', {x:X + 920, minX:X + 860, maxX:X + 990, vx:48}); drop(X + 500, cy); }
+    { const X = cx; flat(560); pads.push({x:X + 30, y:cy}); loop(X + 260, cy, 64); cps.push({x:X + 460, y:cy, hit:false}); }
+    for(let k = 0; k < 3; k++){ bank(90 + k*10, 40 + k*8); kicker(44, 22 + k*4); { const g0 = cx; gap(170 + k*12); arc(g0 - 8, cy - 94, 6, 28, 42); } { const X = cx; flat(220); if(k === 2) en('crew', {x:X + 120, y:cy, go:false, wr:0}); } }
+    { const X = cx; flat(760); rail(X + 60, cy - RAIL_H, X + 520, cy - RAIL_H); for(let x = X + 80; x < X + 510; x += 30) cansL.push({x, y:cy - RAIL_H - 14, got:false}); vend(X + 640, cy, 'life'); pig(X + 300, cy - 110); }
+    bank(140, 60);
+    { const X = cx; flat(900); en('crew', {x:X + 180, y:cy, go:false, wr:0}); en('minion', {x:X + 420, minX:X + 340, maxX:X + 580, vx:54}); en('crew', {x:X + 620, y:cy, go:false, wr:0}); vend(X + 300, cy, 'item'); row(X + 680, cy - 14, 6, 20);
+      fightX = X + 800; signs.push({x:X + 770, y:cy, t:'PATTISON AVE'}); }
+    flat(520);
+  } else if(LEVEL.id === 'broadst'){
+    // ===== Philly 5: Broad Street. North up Broad: subway grates that blow you up, parade floats to ride over, the traffic Ms. Pat holds, the stadium lots =====
+    const pig = (x, y) => en('pigeon', {x0:x, y0:y, x, y, st:'perch'}), car = x => en('scooter', {x, y:cy, go:false});
+    const float_ = (w, h) => { kicker(64, h - 10); const X = cx; plat(X, cy - h, w); rail(X + 8, cy - h - 2, X + w - 8, cy - h - 2, 'ledge'); flat(w + 60); row(X + 20, cy - h - 18, Math.floor(w/32), 32); };
+    signs.push({x:70, y:160, t:'BROAD ST'});
+    flat(420); row(140, 146, 6, 18);
+    { const X = cx; flat(820); for(const vx of [120, 360, 600]) vents.push({x:X + vx, y:cy, ph:vx/700}); row(X + 100, cy - 120, 16, 34); car(X + 760); }
+    float_(320, 60); { const X = cx; flat(280); car(X + 200); }
+    for(let k = 0; k < 2; k++){ kicker(44, 20); { const g0 = cx; gap(180 + k*12); arc(g0 - 8, cy - 94, 6, 28, 42); } { const X = cx; flat(300); car(X + 200); } }
+    { const X = cx; flat(560); pads.push({x:X + 30, y:cy}); loop(X + 270, cy, 62); cps.push({x:X + 470, y:cy, hit:false}); }
+    float_(380, 72); { const X = cx; flat(320); en('crew', {x:X + 160, y:cy, go:false, wr:0}); pig(X + 260, cy - 70); }
+    { const X = cx; flat(1000); for(const vx of [100, 420]) vents.push({x:X + vx, y:cy, ph:vx/600}); rail(X + 520, cy - 40, X + 900, cy - 40, 'line'); row(X + 540, cy - 56, 12, 30); car(X + 300); car(X + 960); vend(X + 700, cy, 'item'); }
+    for(let k = 0; k < 3; k++){ kicker(50, 22 + k*4); { const g0 = cx; gap(186 + k*10); arc(g0 - 8, cy - 96, 6, 28, 42); } { const X = cx; flat(260); if(k === 1) en('crew', {x:X + 140, y:cy, go:false, wr:0}); else car(X + 180); } }
+    { const X = cx; flat(700); cps.push({x:X + 200, y:cy, hit:false}); }
+    float_(420, 66); { const X = cx; flat(320); vend(X + 200, cy, 'life'); }
+    { const X = cx; flat(960); en('crew', {x:X + 200, y:cy, go:false, wr:0}); en('minion', {x:X + 440, minX:X + 360, maxX:X + 600, vx:54}); car(X + 760); row(X + 700, cy - 14, 8, 20);
+      fightX = X + 860; signs.push({x:X + 830, y:cy, t:'THE STADIUMS'}); }
+    flat(520);
+  } else if(LEVEL.id === 'lovepark'){
+    // ===== Philly 6 (finale): Love Park. Granite ledges and the fountain, the gap by the LOVE sculpture, the cops chasing you off.
+    // Victory lap up the Parkway to the Art Museum steps =====
+    const pig = (x, y) => en('pigeon', {x0:x, y0:y, x, y, st:'perch'}), cop = (x, a, b) => en('minion', {x, minX:a, maxX:b, vx:56});
+    const ledge = (x, w, h) => { plat(x, cy - h, w); rail(x + 6, cy - h - 2, x + w - 6, cy - h - 2, 'ledge'); };
+    signs.push({x:70, y:160, t:'JFK PLAZA'});
+    flat(420); row(140, 146, 6, 18); pig(360, cy - 60);
+    // the granite: ledge after ledge
+    { const X = cx; flat(1000); ledge(X + 60, 180, 22); ledge(X + 320, 180, 30); ledge(X + 580, 200, 22); row(X + 70, cy - 40, 24, 36); cop(X + 860, X + 780, X + 980); }
+    // the gap: down the steps by the LOVE sculpture
+    { const X = cx; flat(200); ledge(X + 20, 150, 24); }
+    kicker(60, 30); { const g0 = cx; gap(190); arc(g0 - 10, cy - 104, 8, 26, 46); }
+    { const X = cx; flat(560); pads.push({x:X + 30, y:cy}); loop(X + 270, cy, 64); cps.push({x:X + 470, y:cy, hit:false}); }
+    // the fountain: grind its rim, the cops close in
+    { const X = cx; flat(940); rail(X + 80, cy - 26, X + 440, cy - 26, 'ledge'); row(X + 100, cy - 42, 11, 32); cop(X + 560, X + 480, X + 700); en('crew', {x:X + 760, y:cy, go:false, wr:0}); vend(X + 640, cy, 'item'); }
+    for(let k = 0; k < 3; k++){ kicker(48, 22 + k*5); { const g0 = cx; gap(190 + k*12); arc(g0 - 8, cy - 98, 6, 28, 44); } { const X = cx; flat(280); if(k === 1) cop(X + 160, X + 60, X + 260); else pig(X + 160, cy - 60); } }
+    { const X = cx; flat(1000); ledge(X + 80, 220, 26); ledge(X + 380, 220, 34); ledge(X + 680, 200, 26); row(X + 90, cy - 46, 26, 36); cop(X + 940, X + 860, X + 990); }
+    { const X = cx; flat(560); cps.push({x:X + 240, y:cy, hit:false}); vend(X + 420, cy, 'life'); }
+    // the Parkway to the museum, and up the steps
+    { const X = cx; flat(900); rail(X + 60, cy - RAIL_H, X + 600, cy - RAIL_H); for(let x = X + 80; x < X + 590; x += 30) cansL.push({x, y:cy - RAIL_H - 14, got:false}); en('crew', {x:X + 720, y:cy, go:false, wr:0}); }
+    { const x0 = cx, y0 = cy; slope(420, -140); const yA = x => y0 - (x - x0)/420*140; rail(x0 + 20, yA(x0 + 20) - RAIL_H, x0 + 400, yA(x0 + 400) - RAIL_H); for(let x = x0 + 40; x < x0 + 390; x += 30) cansL.push({x, y:yA(x) - RAIL_H - 14, got:false}); }
+    { const X = cx; flat(700); row(X + 100, cy - 14, 10, 24);
+      fightX = X + 560; signs.push({x:X + 530, y:cy, t:'THE ART MUSEUM'}); }
+    flat(520);
   } else if(LEVEL.id === 'lots'){
     // ===== Level 5: The Lots. A DIY spot on the empty lots at dusk: dirt rollers, shipping containers, junkyard dogs =====
     const dog = (x, y) => en('dog', {x, y, vx:0, st:'idle'});
@@ -3564,8 +3689,15 @@ Object.assign(THEMES, {
   illtown:{ sky:['#3cbcfc','#6888fc','#a4e4fc','#c4f0fc','#fce0a8','#f8d878','#fca044'], gnd:{top:'#bcbcbc', topD:'#7c7c7c', stripe:['#f83800','#3cbcfc'], body:'#a0522d', dark:'#784818', light:'#d8a868'} },
   portnewark:{ sky:['#5a5a7a','#7c7c9c','#9c9cbc','#bcbcd8','#d8d8e8','#f8d878','#fca044'], gnd:{top:'#c4f0fc', topD:'#3cbcfc', stripe:['#fcfcfc','#3cbcfc'], body:'#0058f8', dark:'#0038b8', light:'#a4e4fc'} }, // all water
   journal:{ sky:['#0058f8','#3cbcfc','#6888fc','#a4e4fc','#c4f0fc','#fce0a8','#fca044'], gnd:{top:'#fcfcfc', topD:'#bcbcbc', stripe:['#a81000','#f8d878'], body:'#9c9c9c', dark:'#6a6a6a', light:'#d8d8d8'} },
-  pulaski:{ sky:['#000020','#00005c','#1d2a6b','#3a3a8a','#6844fc','#a81000','#f87858'], gnd:{top:'#5a7a5a', topD:'#2a4a3a', stripe:['#3a5a4a','#7c9c7c'], body:'#2a3a2a', dark:'#151f15', light:'#7c9c7c'} }
+  pulaski:{ sky:['#000020','#00005c','#1d2a6b','#3a3a8a','#6844fc','#a81000','#f87858'], gnd:{top:'#5a7a5a', topD:'#2a4a3a', stripe:['#3a5a4a','#7c9c7c'], body:'#2a3a2a', dark:'#151f15', light:'#7c9c7c'} },
+  southst:{ sky:['#00005c','#4428bc','#6844fc','#9878f8','#f878f8','#fca044','#f87858'], gnd:{top:'#bcbcbc', topD:'#7c7c7c', stripe:['#f83800','#3cbcfc'], body:'#7c7c7c', dark:'#5a5a5a', light:'#bcbcbc'} },
+  fiftysecond:{ sky:['#3cbcfc','#6888fc','#a4e4fc','#c4f0fc','#fce0a8','#f8d878','#fca044'], gnd:{top:'#bcbcbc', topD:'#7c7c7c', stripe:['#00843d','#fcfcfc'], body:'#7c7c7c', dark:'#5a5a5a', light:'#bcbcbc'} },
+  brewery:{ sky:['#5a3a2a','#7a4a2a','#a0522d','#d8a868','#fce0a8','#fca044','#f87858'], gnd:{top:'#a0522d', topD:'#784818', stripe:['#881400','#f8d878'], body:'#784818', dark:'#503000', light:'#d8a868'} },
+  fdr:{ sky:['#7c7c9c','#9c9cbc','#bcbcd8','#d8d8e8','#fce0a8','#f8d878','#fca044'], gnd:{top:'#bcbcbc', topD:'#9c9c9c', stripe:['#f878f8','#3cbcfc'], body:'#9c9c9c', dark:'#7c7c7c', light:'#d8d8d8'} },
+  broadst:{ sky:['#0058f8','#3cbcfc','#6888fc','#a4e4fc','#c4f0fc','#fce0a8','#fca044'], gnd:{top:'#bcbcbc', topD:'#7c7c7c', stripe:['#00843d','#f8d878'], body:'#7c7c7c', dark:'#5a5a5a', light:'#bcbcbc'} },
+  lovepark:{ sky:['#000020','#00005c','#1d2a6b','#4428bc','#6844fc','#f878f8','#fca044'], gnd:{top:'#d8a8a8', topD:'#b88888', stripe:['#f83800','#00a800'], body:'#b88888', dark:'#8a6a6a', light:'#f0c8c8'} }
 });
+Object.assign(BG_HAZE, {southst:'#f878f8', fiftysecond:'#fce0a8', brewery:'#fca044', fdr:'#d8d8e8', broadst:'#c4f0fc', lovepark:'#6844fc'});
 Object.assign(BG_HAZE, {newark:'#f878f8', illtown:'#fce0a8', portnewark:'#bcbcd8', journal:'#c4f0fc', pulaski:'#3a3a8a'});
 Object.assign(BG_HAZE, {hempstead:'#fce0a8', roosevelt:'#fca044', wyandanch:'#c4f0fc', brentwood:'#fce0a8', amityville:'#d8f878', jonesbeach:'#c4f0fc'});
 Object.assign(BG_HAZE, {parkhill:'#fce0a8', stapleton:'#c4f0fc', ferry:'#f8d878', kills:'#d8f878', graveyard:'#9878f8'});
@@ -3729,6 +3861,41 @@ Object.assign(QBG, (() => {
       near(n, r){ for(let x = 0; x < 640; x += 80){ L(n, x, 110, x + 40, 50, ink, 4); L(n, x + 40, 50, x + 80, 110, ink, 4); L(n, x, 110, x + 40, 50, '#3a5a4a', 2); L(n, x + 40, 50, x + 80, 110, '#3a5a4a', 2); R(n, x, 48, 80, 4, ink); R(n, x, 49, 80, 2, '#3a5a4a'); } // the truss
         for(let x = 20; x < 640; x += 37) R(n, x, 100 + (x % 5), 2, 10, '#2a4a3a'); }, // the marsh below
       farFill:'#1d2a3a', nearFill:'#151f15' }
+  };
+})());
+// v87: Philadelphia backdrops
+Object.assign(QBG, (() => {
+  const ink = '#000000';
+  const tower = (f, x, w, h, c, lit, r) => { const y = 150 - h; R(f, x - 1, y - 1, w + 2, h + 1, ink); R(f, x, y, w, h, c); R(f, x, y, w, 2, shade(c, 1.3)); R(f, x + w - 3, y, 3, h, shade(c, .8));
+    for(let wy = y + 6; wy < 146; wy += 7) for(let wx = x + 3; wx < x + w - 4; wx += 5) if(r() < lit) R(f, wx, wy, 2, 3, r() < .5 ? '#f8d878' : '#fce0a8'); };
+  const skyline = (f, r, cols, hmin, hmax, lit) => { let x = 0; while(x < 512){ const w = 20 + r()*28, h = hmin + r()*(hmax - hmin); tower(f, x, w, h, cols[(r()*cols.length)|0], lit, r); x += w + 2 + r()*6; } };
+  const rowhouses = (n, r, cols) => { let x = 0; while(x < 640){ const w = 34 + r()*10, h = 52 + r()*10, c = cols[(r()*cols.length)|0]; R(n, x - 1, 110 - h - 1, w + 2, h + 1, ink); R(n, x, 110 - h, w, h, c); R(n, x, 110 - h, w, 3, '#3a3a3a');
+      for(const wy of [110 - h + 10, 110 - h + 28]) for(const wx of [x + 5, x + w - 13]) R(n, wx, wy, 8, 10, r() < .4 ? '#f8d878' : '#3a2e48'); R(n, x + w/2 - 4, 92, 8, 18, '#503000'); R(n, x + w/2 - 8, 106, 16, 4, '#bcbcbc'); x += w + 1; } };
+  const cityHall = f => { const tx = 250; R(f, tx - 9, 20, 18, 130, ink); R(f, tx - 8, 21, 16, 129, '#d8c8a8'); POLY(f, [[tx - 9, 22], [tx, 4], [tx + 9, 22]], '#9c9c9c'); R(f, tx - 1, -4, 3, 10, ink); DISC(f, tx, 40, 4, '#fcfcfc'); };
+  return {
+    southst:{ far(f, r){ skyline(f, r, ['#5a4a6a','#4a3a5a','#6a5a7a'], 40, 100, .3); cityHall(f); },
+      near(n, r){ let x = 0; while(x < 640){ const w = 46 + r()*20, h = 50 + r()*20, c = ['#a0522d','#f0d0b0','#881400','#5a5a7a'][(r()*4)|0]; R(n, x - 1, 110 - h - 1, w + 2, h + 1, ink); R(n, x, 110 - h, w, h, c);
+          for(let k = 0; k < 6; k++) R(n, x + 3 + ((k*11) % (w - 8)), 110 - h + 6 + ((k*7) % (h - 20)), 4, 4, ['#f878f8','#3cbcfc','#f8b800','#58d854','#f83800'][k % 5]); // mosaic chips
+          R(n, x + 4, 76, w - 8, 8, ink); R(n, x + 5, 77, w - 10, 6, ['#f83800','#3cbcfc','#f8b800'][(r()*3)|0]); x += w + 4; } },
+      farFill:'#4a3a5a', nearFill:'#5a5a5a' },
+    fiftysecond:{ far(f, r){ skyline(f, r, ['#7c7c7c','#9c9c9c'], 20, 50, .1); },
+      near(n, r){ rowhouses(n, r, ['#a0522d','#881400','#a81000','#7c7c7c']); R(n, 0, 14, 640, 8, ink); R(n, 0, 15, 640, 6, '#2a6a3a'); for(let x = 30; x < 640; x += 90){ R(n, x, 20, 6, 90, ink); R(n, x + 1, 20, 4, 90, '#3a8a4a'); } }, // the El overhead
+      farFill:'#9c9c9c', nearFill:'#5a5a5a' },
+    brewery:{ far(f, r){ skyline(f, r, ['#503000','#784818','#5a4a3a'], 30, 80, .15); { const tx = 380; R(f, tx - 6, 30, 12, 120, ink); R(f, tx - 5, 31, 10, 119, '#881400'); for(let y = 40; y < 140; y += 10) R(f, tx - 5, y, 10, 1, '#503000'); } }, // the brewery smokestack
+      near(n, r){ rowhouses(n, r, ['#a0522d','#881400','#784818']); for(let x = 0; x < 640; x += 70){ const t = ['CB', 'KS', 'TK', 'RX'][(x/70|0) % 4]; R(n, x + 8, 62, 22, 9, ['#f8b800','#3cbcfc','#f878f8','#58d854'][(x/70|0) % 4]); } }, // tags everywhere
+      farFill:'#784818', nearFill:'#5a4a3a' },
+    fdr:{ far(f, r){ R(f, 0, 30, 512, 12, ink); R(f, 0, 31, 512, 10, '#9c9c9c'); for(let x = 10; x < 512; x += 64){ R(f, x, 40, 14, 110, ink); R(f, x + 1, 40, 12, 110, '#bcbcbc'); } }, // I-95 overhead on its columns
+      near(n, r){ for(let x = 0; x < 640; x += 120){ POLY(n, [[x, 110], [x + 40, 70], [x + 80, 70], [x + 120, 110]], ink); POLY(n, [[x + 2, 110], [x + 41, 72], [x + 79, 72], [x + 118, 110]], '#9c9c9c'); R(n, x + 50, 80, 14, 6, '#f878f8'); } },
+      farFill:'#bcbcbc', nearFill:'#7c7c7c' },
+    broadst:{ far(f, r){ skyline(f, r, ['#6a6a8a','#7c7c9c','#5a5a7a'], 50, 120, .2); cityHall(f); },
+      near(n, r){ let x = 0; while(x < 640){ const w = 60 + r()*30, h = 60 + r()*30, c = ['#bcbcbc','#a0522d','#d8c8a8'][(r()*3)|0]; R(n, x - 1, 110 - h - 1, w + 2, h + 1, ink); R(n, x, 110 - h, w, h, c); for(let yy = 110 - h + 6; yy < 100; yy += 9) for(let xx = x + 4; xx < x + w - 6; xx += 8) R(n, xx, yy, 4, 5, r() < .3 ? '#f8d878' : '#3a2e48'); x += w + 6; }
+        for(let x = 40; x < 640; x += 160){ R(n, x, 80, 2, 30, ink); R(n, x - 6, 76, 14, 5, ink); R(n, x - 5, 77, 12, 3, '#f8d878'); } },
+      farFill:'#7c7c9c', nearFill:'#9c9c9c' },
+    lovepark:{ far(f, r){ skyline(f, r, ['#3a2e48','#4a3a5a','#5a4a6a'], 60, 130, .35); cityHall(f); },
+      near(n, r){ R(n, 0, 90, 640, 20, '#d8a8a8'); for(let x = 0; x < 640; x += 16) R(n, x, 90, 1, 20, '#b88888'); // the granite
+        for(let x = 60; x < 640; x += 300){ R(n, x - 2, 50, 36, 34, ink); R(n, x, 52, 15, 15, '#f83800'); R(n, x + 17, 52, 15, 15, '#00a800'); R(n, x, 69, 15, 15, '#3c7cff'); R(n, x + 17, 69, 15, 15, '#f83800'); R(n, x + 14, 84, 4, 8, ink); } // LOVE
+        for(let x = 200; x < 640; x += 300){ DISC(n, x, 96, 20, ink); DISC(n, x, 96, 18, '#3cbcfc'); for(let k = 0; k < 5; k++) R(n, x - 1, 78 - k*3, 2, 3, '#fcfcfc'); } },
+      farFill:'#4a3a5a', nearFill:'#d8a8a8' }
   };
 })());
 function bgWash(cv, col, a){ const g = cv.getContext('2d'); g.save(); g.globalCompositeOperation = 'source-atop'; g.globalAlpha = a; g.fillStyle = col; g.fillRect(0, 0, cv.width, cv.height); g.restore(); }
@@ -4262,29 +4429,31 @@ function riderPose(){
 const tintC = document.createElement('canvas'); tintC.width = RS; tintC.height = RS; const gTint = tintC.getContext('2d');
 // v84: the jet ski. Your rider crouched on a hull, in your ride's colours; tricks still spin and flip the whole thing
 const jetC = document.createElement('canvas'); jetC.width = RS; jetC.height = RS; const jetG = jetC.getContext('2d');
-function jetSprite(rp){ const lk = rideLook(null, runVeh), g = jetG; g.clearRect(0, 0, RS, RS); g.imageSmoothingEnabled = false;
-  // v85: a proper side-on PWC in your ride's colours (sharp nose, deck, seat, bars, intake, spray), rider standing on the deck, and its own tricks
-  const tr = P.trick && P.trick.def.jet ? P.trick : null, nm = tr ? tr.def.name : '', f = tr ? Math.min(1, tr.t/tr.def.d) : 0, arc = Math.sin(f*Math.PI), air = P.state === 'air';
-  let arms = air ? 'grab' : 'bars', legs = air ? 'crouch' : 'crouch', fx = -4, fy = 0, frot = 0, hrot = 0, hy = 0;
-  if(nm === 'No-Hander'){ arms = 'up'; legs = 'stand'; fy = -2 - arc*3; }
-  else if(nm === 'Superman'){ arms = 'bars'; legs = 'back'; frot = -1.25*arc; fx = -4 - arc*4; fy = arc*2; }
-  else if(nm === 'Cliffhanger'){ arms = 'out'; legs = 'stand'; fy = -arc*12; hy = arc*3; }
-  else if(nm === 'Nose Dive'){ arms = 'bars'; legs = 'kick'; hrot = .6*arc; }
-  else if(!air && Math.abs(P.s) > 30) legs = 'crouch';
-  const fig = rcFigureCanvas(lk, arms, legs, false), pb = cvPadBottom(fig), deck = -9;
-  g.save(); g.translate(ROX, ROY - 2); g.scale(-1, 1); g.rotate(hrot);
-  // hull: white body, ride-colour deck, dark stripe, intake
-  const hull = [[-23, deck], [10, deck], [27, -4], [21, 1], [-19, 2], [-24, -3]];
-  POLY(g, hull.map(([x, y]) => [x + (x > 0 ? 1 : -1), y + (y > -5 ? 1 : -1)]), C.ink); POLY(g, hull.map(([x, y]) => [x, y + hy]), '#fcfcfc');
-  POLY(g, [[-23, deck + hy], [10, deck + hy], [22, -5 + hy], [-23, -5 + hy]], lk.ride); R(g, -21, -3 + hy, 40, 2, C.ink); R(g, -14, 0 + hy, 8, 2, '#3a3a4a');
-  R(g, -22, deck + hy + 1, 4, 2, '#fcfcfc');
-  // seat and bars
-  R(g, -15, deck - 4 + hy, 14, 5, C.ink); R(g, -14, deck - 3 + hy, 12, 3, '#2a2438'); R(g, 4, deck - 8 + hy, 2, 8, C.ink); R(g, 2, deck - 9 + hy, 7, 2, C.ink);
-  // rider
-  g.save(); if(frot){ g.translate(6, deck - 8 + hy); g.rotate(frot); g.translate(-6, -(deck - 8 + hy)); }
-  g.drawImage(fig, Math.round(fx - fig.width/2), Math.round(deck + hy + fy - fig.height + pb + 1)); g.restore();
-  // spray off the back when it's moving on the water
-  if(!air && Math.abs(P.s) > 30){ const n = Math.min(6, Math.abs(P.s)/40 | 0), ph = (performance.now()/60 | 0) % 3; for(let k = 0; k < n; k++){ const sx = -27 - k*3 - ph, sy = -2 - ((k*7 + ph) % 6); R(g, sx, sy, 2, 2, k % 2 ? '#fcfcfc' : '#a4e4fc'); } }
+function jetSprite(rp){ const lk = rideLook(null, runVeh), g = jetG, col = lk.ride || '#f83800', ink = C.ink; g.clearRect(0, 0, RS, RS); g.imageSmoothingEnabled = false;
+  // v87: the approved v6 frames. A shorter sit-down runabout (nose left on the canvas), the rider seated on it, and real PWC tricks
+  const tr = P.trick && P.trick.def.jet ? P.trick : null, nm = tr ? tr.def.name : '', f = tr ? Math.min(1, tr.t/tr.def.d) : 0, arc = Math.sin(f*Math.PI), air = P.state === 'air', moving = !air && Math.abs(P.s) > 30;
+  const ski = r => { g.save(); g.rotate(-r);
+    if(moving){ const n = Math.min(16, Math.abs(P.s)/16 | 0), ph = (performance.now()/60 | 0) % 3; for(let k = 0; k < n; k++){ const t = k/15, x = 21 + t*26 + ph, y = -2 - Math.sin(t*Math.PI)*12; R(g, x, y, 2, 2, k % 3 ? '#fcfcfc' : '#a4e4fc'); } }
+    const hull = [[21, -9], [21, 1], [-2, 2], [-19, -1], [-27, -6], [-21, -9]];
+    POLY(g, hull.map(([x, y]) => [x + (x > 0 ? 1 : -1), y + (y > -5 ? 1 : -1)]), ink);
+    POLY(g, [[21, -3], [21, 1], [-2, 2], [-19, -1], [-23, -3]], '#1d1d2a');
+    POLY(g, [[21, -9], [-21, -9], [-27, -6], [-23, -3], [21, -3]], '#fcfcfc');
+    POLY(g, [[-26, -6], [-11, -8], [-5, -3], [-23, -3]], col); POLY(g, [[7, -8], [12, -8], [16, -3], [11, -3]], col);
+    R(g, -21, -3, 42, 1, ink); R(g, 21, -8, 2, 7, ink); R(g, 11, 2, 4, 2, ink);
+    POLY(g, [[-21, -9], [-7, -9], [-5, -15], [-11, -16]], ink); POLY(g, [[-19, -10], [-8, -10], [-6, -14], [-11, -15]], col); R(g, -10, -14, 4, 2, '#a4e4fc');
+    R(g, -7, -18, 3, 3, ink); R(g, -8, -19, 6, 2, ink); R(g, -7, -19, 4, 1, '#d8d8d8');
+    R(g, -4, -12, 19, 4, ink); R(g, -3, -11, 17, 2, '#2a2438'); R(g, 14, -14, 3, 3, ink);
+    g.restore(); };
+  const put = (fig, x, feetY, rot, pxp, pyp) => { const pb = cvPadBottom(fig); g.save(); if(rot){ g.translate(pxp, pyp); g.rotate(rot); g.translate(-pxp, -pyp); } g.drawImage(fig, Math.round(x - fig.width/2), Math.round(feetY - fig.height + pb + 1)); g.restore(); };
+  const fig = (a, l) => rcFigureCanvas(lk, a, l, false);
+  let r = air ? .1 : .05;
+  if(nm === 'No-Hander') r = .05 + .17*arc; else if(nm === 'Nose Dive') r = .05 - .65*arc; else if(nm === 'Cliffhanger') r = .05 + .13*arc;
+  g.save(); g.translate(ROX, ROY - 2); ski(r); g.rotate(-r);
+  if(nm === 'No-Hander' && arc > .2) put(fig('up', 'stand'), 4, -8);
+  else if(nm === 'Superman' && arc > .2) put(fig('bars', 'stand'), -2, -4, -1.3*Math.min(1, arc*1.4), -6, -18);
+  else if(nm === 'Cliffhanger' && arc > .2) put(fig('out', 'stand'), -5, -16, .55*arc, -5, -16);
+  else if(nm === 'Nose Dive') put(fig('bars', 'sit'), 3, -9, -.75*arc, 5, -11);
+  else put(fig('bars', 'sit'), 4, -9);
   g.restore(); return jetC; }
 function jetWater(cx, cy, t){ const J = LV.jet; if(!J || !J.x) return; const x0 = J.all ? 0 : Math.max(0, J.x - cx), y0 = J.y - cy + 2; if(x0 > W) return;
   R(b, x0, y0, W - x0, H - y0 + 20, '#0058f8'); R(b, x0, y0, W - x0, 3, '#a4e4fc');
@@ -4391,7 +4560,7 @@ const RIDE_KEYS = () => phoneUI ? [
 ].join('');
 
 /* v86: the title screen shows your rider card instead of a high score table */
-const WHATS_NEW = 'NEW IN BUILD 86: REAL H.O.R.S.E. RULES, ONLINE MATCHES FIXED, CREWS CAN UPGRADE EACH OTHER\u2019S PIECES.';
+const WHATS_NEW = 'NEW IN BUILD 87: PHILADELPHIA IS OPEN, TRAINS RUN ONCE YOU BEAT LOVE PARK, AND A NEW JET SKI.';
 function renderRiderCard(){ try {
   const cv = $('rcCv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 20, 30); const sp = dollSprite(resolveLook(look), 0, 0, 'walk'); g.drawImage(sp, Math.round(10 - sp.width/2), Math.round(29 - sp.height));
   $('rcName').textContent = User.name || look.name || 'RIDER';
@@ -4496,14 +4665,15 @@ function showResults(){
   if(LEVEL.id === QFINALE) unlockMsg += ' · Queens is yours. Ride south to Brooklyn';
   if(LEVEL.id === BKFINALE) unlockMsg += ' · Brooklyn is yours. Staten Island is next';
   if(LEVEL.id === LIFINALE) unlockMsg += ' · Long Island is yours. The Goethals to Jersey is open (Staten Island, west side)';
-  if(LEVEL.id === JFINALE) unlockMsg += ' · Jersey is yours. Philadelphia is next';
+  if(LEVEL.id === JFINALE) unlockMsg += ' · Jersey is yours. The Turnpike to Philadelphia is open (west side of Elizabeth)';
+  if(LEVEL.id === PFINALE) unlockMsg += ' · Philly is yours. The trains are running: any station takes you to any open city';
   
   if(LEVEL.id === FINALE) unlockMsg += ' · The Bronx is yours. TOWER CREW rider unlocked: varsity jacket and hard hat in the rider editor. The Whitestone Bridge to Queens is open';
   if(LEVEL.id === 'spc' && !Garage.st().bmx){ Garage.st().bmx = true; unlockMsg += ' · FREE BMX in your garage'; OW.bmxNews = true; }
   saveProg();
   const t = fightEntry.rideTime, mm = Math.floor(t/60), ss = (t % 60).toFixed(1).padStart(4, '0');
   $('endEyebrow').textContent = 'Level clear · ' + RIDE_TYPES[runVeh].name + unlockMsg;
-  $('endTitle').textContent = LEVEL.tut && !prevBest ? 'Schoolyard complete' : LEVEL.climb ? 'Top of the tower' : LEVEL.id === FINALE ? 'The Bronx is yours' : LEVEL.id === QFINALE ? 'Queens is yours' : LEVEL.id === BKFINALE ? 'Brooklyn is yours' : LEVEL.id === LIFINALE ? 'Long Island is yours' : LEVEL.id === JFINALE ? 'Jersey is yours' : 'Made it';
+  $('endTitle').textContent = LEVEL.tut && !prevBest ? 'Schoolyard complete' : LEVEL.climb ? 'Top of the tower' : LEVEL.id === FINALE ? 'The Bronx is yours' : LEVEL.id === QFINALE ? 'Queens is yours' : LEVEL.id === BKFINALE ? 'Brooklyn is yours' : LEVEL.id === LIFINALE ? 'Long Island is yours' : LEVEL.id === JFINALE ? 'Jersey is yours' : LEVEL.id === PFINALE ? 'Philly is yours' : 'Made it';
   if(LEVEL.tut && !prevBest) $('endEyebrow').textContent = 'Coach Ray: you\u2019re ready. The Bronx is waiting' + unlockMsg;
   $('endStats').innerHTML =
     `<span>Ride score</span><b>${fmt(fightEntry.rideScore)}</b>` +
@@ -4576,7 +4746,7 @@ const owHas = k => (W0RLD().inv[k] | 0) > 0;
 const owGive = (k, n) => { const w = W0RLD(); w.inv[k] = Math.max(0, (w.inv[k] | 0) + (n === undefined ? 1 : n)); saveProg(); };
 const lvDone = id => !!(prog.best[id] || prog.skipped[id]);
 // v85: a B is only asked for on about every other gate and the finale; the rest open when you finish the level before
-const B_GATE = new Set(['marcy', 'fulton', 'gowanus', 'banks', 'stapleton', 'kills', 'roosevelt', 'brentwood', 'amityville', 'newark', 'illtown', 'journal']);
+const B_GATE = new Set(['fiftysecond', 'broadst', 'marcy', 'fulton', 'gowanus', 'banks', 'stapleton', 'kills', 'roosevelt', 'brentwood', 'amityville', 'newark', 'illtown', 'journal']);
 const bOK = id => B_GATE.has(id) ? gradeAtLeast(id, 'B') : lvDone(id);
 runVeh = rideKeyModel(Garage.cur()).type; look.rm = RIDE_MODELS.indexOf(rideKeyModel(Garage.cur()));
 const lvIdx = id => LEVELS.findIndex(l => l.id === id);
@@ -4588,6 +4758,7 @@ function owBuild(){
   if(curArea() === 'staten') return siBuild();
   if(curArea() === 'li') return liBuild();
   if(curArea() === 'jersey') return jBuild();
+  if(curArea() === 'philly') return pBuild();
   OWG.fill(TL.BLD);
   // roads (3 tiles wide)
   tRect(0, 23, 71, 25, TL.ROAD); tRect(0, 39, 71, 41, TL.ROAD);
@@ -4709,6 +4880,7 @@ function owRender(){
   if(curArea() === 'staten'){ siDecor(g, r); return; }
   if(curArea() === 'li'){ liDecor(g, r); return; }
   if(curArea() === 'jersey'){ jDecor(g, r); return; }
+  if(curArea() === 'philly'){ pDecor(g, r); return; }
   // the el station on the corner by the yard: closed for now (train travel comes later)
   { const X = 60*TS, Y = 45*TS; R(g, X - 2, Y - 10, 3*TS + 4, 12, C.ink); R(g, X - 1, Y - 9, 3*TS + 2, 10, '#00a800');
     R(g, X + 4, Y + 3, 3*TS - 8, 11, C.ink); R(g, X + 5, Y + 4, 3*TS - 10, 9, '#3a2e48'); L(g, X + 4, Y + 3, X + 3*TS - 4, Y + 14, '#f8b800', 2); L(g, X + 3*TS - 4, Y + 3, X + 4, Y + 14, '#f8b800', 2); }
@@ -4922,6 +5094,10 @@ function guardsTick(dt){
 function guardCatch(gd, z){
   const painting = !!OW.paint, fine = painting ? Cred.fine() : 0; wipKeep(OW.paint); OW.paint = null;
   const fineTxt = painting ? 'AND THAT PAINT\u2019S COMING OFF. -' + credFmt(fine) + ' CRED.' : '';
+  if(z.fine && Wallet.balance() >= z.fine && Wallet.debit(z.fine, 'shop')){ /* v87: Love Park cops write tickets, they don't take your ride */
+    for(const g2 of OW_GUARDS) if(g2.zone === z.id){ g2.st = 'return'; g2.heat = 0; }
+    OW.chased = null; OW.x = px(z.out[0]); OW.y = px(z.out[1]); OW.vx = OW.vy = 0; sfx.hurt(); OW.flash = .5;
+    return say(gd.name + ' · POLICE', [(painting ? 'CAUGHT YOU WITH A CAN. ' + fineTxt + ' ' : 'NO SKATING IN THE PLAZA. ') + 'THAT\u2019S A TICKET: -' + z.fine + ' COINS.', 'NOW GET OUT OF MY PARK.']); }
   if(Garage.list().length <= 1){ // last ride: they only grab you for painting. Thrown out, paint wiped, nothing taken
     for(const g2 of OW_GUARDS) if(g2.zone === z.id){ g2.st = 'return'; g2.heat = 0; }
     OW.chased = null; OW.x = px(z.out[0]); OW.y = px(z.out[1]); OW.vx = OW.vy = 0; sfx.hurt(); OW.flash = .5;
@@ -4986,13 +5162,14 @@ const PAINTS = {
 const PAINT_KEYS = ['basic', 'chrome', 'gold', 'seven'];
 // v79: some cities have their own paint shop
 const LEE_XY = [20, 24], DECK_XY = [22, 11];
-const PAINT_SHOP = () => curArea() === 'jersey' ? {who:'TEEZ', shop:'BRICK CITY SUPPLY'} : curArea() === 'li' ? {who:'ZAY', shop:'STRONG ISLAND SUPPLY'} : curArea() === 'staten' ? {who:'RICO', shop:'SHAOLIN SPRAY'} : curArea() === 'brooklyn' ? {who:'SMOKE', shop:'KINGS COUNTY CANS'} : curArea() === 'queens' ? {who:'DEZ', shop:'PHUN FACTORY SUPPLY'} : {who:'JOJO', shop:'JOJO\u2019S CANS'};
+const PAINT_SHOP = () => curArea() === 'philly' ? {who:'SPIKE', shop:'WICKID SUPPLY'} : curArea() === 'jersey' ? {who:'TEEZ', shop:'BRICK CITY SUPPLY'} : curArea() === 'li' ? {who:'ZAY', shop:'STRONG ISLAND SUPPLY'} : curArea() === 'staten' ? {who:'RICO', shop:'SHAOLIN SPRAY'} : curArea() === 'brooklyn' ? {who:'SMOKE', shop:'KINGS COUNTY CANS'} : curArea() === 'queens' ? {who:'DEZ', shop:'PHUN FACTORY SUPPLY'} : {who:'JOJO', shop:'JOJO\u2019S CANS'};
 const HEAVEN_X = 3, CAUGHT_FINE = .1;
-const CRED_GATES = {jg1:150, jg2:450, jg3:750, lg1:120, lg2:360, lg3:600, g1:25, g2:75, g3:200, qg1:40, qg2:120, qg3:300, bg1:60, bg2:180, bg3:450, sg1:90, sg2:270};
+const MURAL_CRED = 300; /* v87: Old Head Roc's legal wall */
+const CRED_GATES = {pg1:180, pg2:540, pg3:900, jg1:150, jg2:450, jg3:750, lg1:120, lg2:360, lg3:600, g1:25, g2:75, g3:200, qg1:40, qg2:120, qg3:300, bg1:60, bg2:180, bg3:450, sg1:90, sg2:270};
 // v84: every city's errand gates also open on your name (Matt: cred has to matter in every city, new ones included)
-const CRED_NPC = {carmen:'jg1', earl:'jg2', tito:'jg3', wes:'lg1', skeet:'lg2', skipper:'lg3', raheem:'qg1', tina:'qg2', okafor:'qg3', ray:'bg1', willie:'bg2', kaz:'bg3', deckhand:'sg1', captain:'sg2'};
-const CRED_ITEMS = {jg1:['clipboard'], jg2:['lantern'], jg3:['rod'], lg1:['record'], lg2:['tape'], lg3:['prop'], qg1:['crate', 'cans_h'], qg2:['metrocard'], qg3:['keys'], bg1:['clippers_b', 'clippers'], bg2:['radio'], bg3:['deck'], sg1:['walkie'], sg2:['compass']};
-const CRED_LINE = {jg1:'MS. CARMEN WAVES YOU THROUGH THE PORT GATE. THE PORT DOCK IS OPEN.', jg2:'OLD MAN EARL UNCHAINS THE SKYWAY RAMP.', jg3:'TITO CALLS HIS COUSIN. THE BAYONNE BRIDGE IS OPEN.', lg1:'DJ WES SHOUTS YOU OUT ON THE STATION. WYANDANCH HEARD IT.', lg2:'SKEETER VOUCHES FOR YOU. AMITYVILLE IS OPEN.', lg3:'THE SKIPPER TOSSES YOU THE KEYS TO A JET SKI. THE WATER IS YOURS.', qg1:'TELL THE COLISEUM RAHEEM SAID YOU\u2019RE GOOD.', qg2:'TINA LETS YOU THROUGH THE TURNSTILE. THE 7 IS OPEN.', qg3:'MR. OKAFOR UNLOCKS THE PARK GATE FOR YOU.', bg1:'BIG RAY CALLS THE MALL. FULTON STREET IS OPEN.', bg2:'OLD WILLIE OPENS THE CANAL GATE.', bg3:'KAZ TELLS THE CREW. THE BANKS ARE OPEN.', sg1:'JOE WAVES YOU ONTO THE BOAT. THE FERRY IS OPEN.', sg2:'THE CAPTAIN SHOWS YOU THE WAY OUT TO THE WRECKS.'};
+const CRED_NPC = {hank:'pg1', pat:'pg2', nate:'pg3', carmen:'jg1', earl:'jg2', tito:'jg3', wes:'lg1', skeet:'lg2', skipper:'lg3', raheem:'qg1', tina:'qg2', okafor:'qg3', ray:'bg1', willie:'bg2', kaz:'bg3', deckhand:'sg1', captain:'sg2'};
+const CRED_ITEMS = {pg1:['gloves'], pg2:['whistle'], pg3:['deck'], jg1:['clipboard'], jg2:['lantern'], jg3:['rod'], lg1:['record'], lg2:['tape'], lg3:['prop'], qg1:['crate', 'cans_h'], qg2:['metrocard'], qg3:['keys'], bg1:['clippers_b', 'clippers'], bg2:['radio'], bg3:['deck'], sg1:['walkie'], sg2:['compass']};
+const CRED_LINE = {pg1:'COACH HANK OPENS THE OLD BREWERY GATE FOR YOU.', pg2:'MS. PAT HOLDS THE TRAFFIC. BROAD STREET IS YOURS.', pg3:'NATE TELLS YOU WHEN THE COPS SWAP. LOVE PARK IS OPEN.', jg1:'MS. CARMEN WAVES YOU THROUGH THE PORT GATE. THE PORT DOCK IS OPEN.', jg2:'OLD MAN EARL UNCHAINS THE SKYWAY RAMP.', jg3:'TITO CALLS HIS COUSIN. THE BAYONNE BRIDGE IS OPEN.', lg1:'DJ WES SHOUTS YOU OUT ON THE STATION. WYANDANCH HEARD IT.', lg2:'SKEETER VOUCHES FOR YOU. AMITYVILLE IS OPEN.', lg3:'THE SKIPPER TOSSES YOU THE KEYS TO A JET SKI. THE WATER IS YOURS.', qg1:'TELL THE COLISEUM RAHEEM SAID YOU\u2019RE GOOD.', qg2:'TINA LETS YOU THROUGH THE TURNSTILE. THE 7 IS OPEN.', qg3:'MR. OKAFOR UNLOCKS THE PARK GATE FOR YOU.', bg1:'BIG RAY CALLS THE MALL. FULTON STREET IS OPEN.', bg2:'OLD WILLIE OPENS THE CANAL GATE.', bg3:'KAZ TELLS THE CREW. THE BANKS ARE OPEN.', sg1:'JOE WAVES YOU ONTO THE BOAT. THE FERRY IS OPEN.', sg2:'THE CAPTAIN SHOWS YOU THE WAY OUT TO THE WRECKS.'};
 function credNameGate(n){ const g = CRED_NPC[n.id]; if(!g || owFlag(g) || !credGateOK(g)) return false;
   owSetFlag(g); if(g === 'lg3') owSetFlag('jetski'); for(const it of CRED_ITEMS[g] || []) while(owHas(it)) owGive(it, -1); sfx.cp(); owRender();
   say(n.name, ['HOLD ON. YOU\u2019RE ' + credName() + '? YOUR NAME IS ON EVERY GOOD WALL IN ' + AREA_NAMES[curArea()] + '.', 'FORGET THE FAVOUR. ' + CRED_LINE[g]]); return true; }
@@ -5012,6 +5189,7 @@ const CREWS_BY = {
   queens:[{id:'npc:qm', n:'DON\u2019S MOB', col:'#ffd23f'}, {id:'npc:qp', n:'PHUN CREW', col:'#ff5d9e'}, {id:'npc:q7', n:'7 YARD', col:'#9a4dff'}],
   brooklyn:[{id:'npc:b7', n:'DEADLY 7', col:'#ff3b4e'}, {id:'npc:bx', n:'XV KREW', col:'#33e0ff'}, {id:'npc:bl', n:'LAST STANDING', col:'#f8b800'}],
   jersey:[{id:'npc:j1', n:'BRICK CITY KINGS', col:'#a81000'}, {id:'npc:j2', n:'ILLTOWN WRITERS', col:'#58d854'}, {id:'npc:j3', n:'PATH RATS', col:'#3cbcfc'}],
+  philly:[{id:'npc:p1', n:'WICKID WRITERS', col:'#00843d'}, {id:'npc:p2', n:'EL BOMBERS', col:'#3cbcfc'}, {id:'npc:p3', n:'NORTH PHILLY KINGS', col:'#ffd23f'}],
   li:[{id:'npc:l1', n:'LIRR BOMBERS', col:'#58d854'}, {id:'npc:l2', n:'SOUTH SHORE KINGS', col:'#3cbcfc'}, {id:'npc:l3', n:'STRONG ISLAND WRITERS', col:'#f83800'}],
   staten:[{id:'npc:s1', n:'SHAOLIN WRITERS', col:'#ffd23f'}, {id:'npc:s2', n:'NORTH SHORE KINGS', col:'#3cbcfc'}, {id:'npc:s3', n:'FERRY BOMBERS', col:'#ff8a3d'}]};
 const CREWS = [].concat(...Object.values(CREWS_BY));
@@ -5019,15 +5197,17 @@ const spotArea = id => { for(const a in AREAS) if((AREAS[a].spots || []).some(q 
 const CREW_WIN = 8*3600e3, CREW_GRACE = 12*3600e3, CREW_ODDS = 30, CREW_LOOK = 30*86400e3;
 const hash32 = s => { let h = 2166136261; s = String(s); for(let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 function crewHit(id, k){
-  const h = hash32(id + ':' + k); if(h % 100 >= CREW_ODDS) return null;
+  const ph = spotArea(id) === 'philly'; if(id === 'pmural') return null; /* v87: the legal wall is never hit */
+  const h = hash32(id + ':' + k); if(h % 100 >= (ph ? 45 : CREW_ODDS)) return null;
+  if(ph && (h >>> 6) % 3 === 0) return {buff:true, at:k*CREW_WIN + ((h >>> 12) % 997)/997*CREW_WIN}; /* v87 Philly: the buff paints walls out grey */
   const L = CREWS_BY[spotArea(id)] || CREWS_BY.bronx, c = L[(h >>> 8) % L.length];
   return {uid:c.id, n:c.n, type:['tag', 'throw', 'throw', 'bomb', 'piece'][(h >>> 4) % 5], paint:((h >>> 20) % 5) ? 'basic' : 'chrome', at:k*CREW_WIN + ((h >>> 12) % 997)/997*CREW_WIN, crew:true};
 }
 // who holds a wall right now: the last real paint, unless a crew has been over it since (crews leave fresh work alone for 12 hours)
 function spotState(sp, now){
   now = now || Date.now(); const d = Spots.docs[sp.id] || null;
-  const from = Math.max(now - CREW_LOOK, d ? d.at + CREW_GRACE : 0);
-  for(let k = Math.floor(now/CREW_WIN); k >= Math.floor(from/CREW_WIN); k--){ const c = crewHit(sp.id, k); if(c && c.at > from && c.at <= now) return c; }
+  const from = Math.max(now - CREW_LOOK, d ? d.at + (spotArea(sp.id) === 'philly' ? CREW_GRACE/2 : CREW_GRACE) : 0);
+  for(let k = Math.floor(now/CREW_WIN); k >= Math.floor(from/CREW_WIN); k--){ const c = crewHit(sp.id, k); if(c && c.at > from && c.at <= now) return c.buff ? null : c; }
   return d;
 }
 const credMe = () => SB.live() ? SB.uid : (Backend.db && Backend.uid) ? Backend.uid : 'me';
@@ -5107,6 +5287,7 @@ function wipTick(dt){ for(const id in WIP){ const w0 = WIP[id], sp = SPOTS.find(
 function paintStart(it){
   const c = Cred.st(), sp = it.sp, s = spotState(sp);
   { const z = zoneAt(OW.x, OW.y); if(sp.zone && (!z || z.id !== sp.zone)) return toast('GET INSIDE THE FENCE TO HIT THAT WALL'); }
+  if(sp.mural && !owFlag('pmural')) return toast('A LEGAL WALL. OLD HEAD ROC DECIDES WHO GETS IT');
   const mate = !!(s && s.cr && s.cr === Crew.id() && s.uid !== credMe()); /* v86: crewmates finish and upgrade each other's pieces */
   const all = paintStops(s, c); if(!all.length) return toast(mate ? 'YOUR CREW\u2019S ' + PAINT_TYPES[s.type].name + '. YOU NEED A BIGGER DESIGN TO UPGRADE IT' : isMine(s) ? 'ALREADY YOUR BIGGEST DESIGN. GET A BIGGER ONE AT ' + PAINT_SHOP().who + '’S' : 'NO DESIGNS');
   const stops = all.filter(q => q.cost <= (c.tank | 0)); if(!stops.length) return toast('OUT OF PAINT: ' + (c.tank | 0) + '/' + all[0].cost + '. RIDE A LEVEL AND GRAB CANS TO REFILL');
@@ -5157,7 +5338,7 @@ for(const k in GF) if(GF[k].length < 20) GF[k] = GF[k].padEnd(20, '.');
 const GRAF_CACHE = new Map();
 function grafText(s){ const n = String(s.n || 'RIDER').toUpperCase().replace(/[^A-Z0-9_]/g, '') || 'RIDER'; return n; }
 function grafCanvas(s){
-  const key = s.uid + s.at + s.type + s.paint + (s.n || '') + (s.col || '') + (s.cc || ''); let cv = GRAF_CACHE.get(key); if(cv) return cv; if(GRAF_CACHE.size > 80) GRAF_CACHE.clear();
+  const key = s.uid + s.at + s.type + s.paint + (s.n || '') + (s.col || '') + (s.cc || '') + (typeof curArea === 'function' && curArea() === 'philly' ? 'P' : ''); let cv = GRAF_CACHE.get(key); if(cv) return cv; if(GRAF_CACHE.size > 80) GRAF_CACHE.clear();
   const k = s.type, [f, e] = artCols(s), sd = hash32(s.uid + s.at), nm = grafText(s);
   const txt = k === 'tag' ? nm.slice(0, 6) : k === 'throw' ? nm.slice(0, 2) : k === 'bomb' ? nm.slice(0, 3) : k === 'piece' ? nm.slice(0, 4) : nm.slice(0, 5);
   const sc = k === 'tag' ? 1 : 2, gap = k === 'tag' ? 1 : k === 'throw' || k === 'bomb' ? 1 : 0, pad = 4, lw = 4*sc, lh = 5*sc;
@@ -5197,6 +5378,7 @@ function grafCanvas(s){
   if(k === 'tag'){ g.fillStyle = f; g.fillRect(pad + 1, pad + lh + 3, W2 - pad*2 - 4, 1); g.fillRect(W2 - pad - 3, pad + lh + 2, 2, 1); g.fillRect(pad + 3 + (sd % 8), pad + lh + 4, 1, 2); }
   if(k === 'throw') for(const [x, y] of [[pad + 3, pad + lh + 5], [W2 - pad - 4, pad + lh + 5]]) if(y < H2){ px(x, y, f); px(x, y - 1, f); }
   if(k === 'piece' || k === 'burner'){ const ax = W2 - 3, ay = pad + 2; g.fillStyle = ink; g.fillRect(ax - 4, ay, 4, 2); g.fillStyle = f; g.fillRect(ax - 4, ay, 3, 1); px(ax - 2, ay - 1, f); px(ax - 2, ay + 1, f); }
+  if(k === 'tag' && typeof curArea === 'function' && curArea() === 'philly'){ const t2 = document.createElement('canvas'); t2.width = Math.max(8, Math.round(cv.width*.75)); t2.height = Math.round(cv.height*1.6); const g2 = t2.getContext('2d'); g2.imageSmoothingEnabled = false; g2.drawImage(cv, 0, 0, t2.width, t2.height); cv = t2; } /* v87: the Philly handstyle, tall and skinny */
   GRAF_CACHE.set(key, cv); return cv;
 }
 function grafSize(s){ const c = grafCanvas(s); return [c.width, c.height]; }
@@ -5244,7 +5426,11 @@ const LOST_PIX_J = { /* v86: Jersey lost things drawn as what they are */
   lantern:{p:{"o": "#151515", "m": "#7c7c7c", "M": "#4a4a4a", "y": "#ffd23f", "Y": "#f8b800", "w": "#fce0a8", "r": "#f83800"}, g:["...ooo...", "..o...o..", "..o...o..", "..ooooo..", ".oMMMMMo.", "..owwwo..", ".owwywwo.", ".owyYywo.", ".owyrywo.", "..owwwo..", ".oMMMMMo.", "ommmmmmmo", ".ooooooo."]},
   rod:{p:{"o": "#151515", "b": "#a87838", "g": "#bcbcbc", "r": "#f83800", "w": "#fcfcfc", "l": "#a4e4fc"}, g:["........oo", ".......ool", "......oo.l", ".....oo..l", "....oo...l", "...oo....l", "..ogo....l", ".ogggo...r", "obbo.....r", "obo.......", "oo........"]},
   fan:{p:{"o": "#151515", "f": "#f878f8", "w": "#fcfcfc", "b": "#a87838"}, g:[".oooooooo.", "offfwwfffo", "offwffwffo", "offfwwfffo", "offfffffff", ".offffffo.", "..oooooo..", "....ob....", "....ob....", "....ob....", "....oo...."]}};
-function lostItemDraw(b, k, X, Y){ const sp = LOST_PIX[k] || LOST_PIX_SI[k] || LOST_PIX_LI[k] || LOST_PIX_J[k]; if(!sp){ R(b, X - 5, Y - 5, 10, 8, C.ink); R(b, X - 4, Y - 4, 8, 6, '#ffffff'); return; }
+const LOST_PIX_P = { /* v87 */
+  gloves:{p:{o:'#151515', r:'#f83800', R:'#a81000', w:'#fcfcfc'}, g:['..oooo..','.orrrro.','orrrrrro','oRrrrrro','orrrrrro','.orrrro.','.owwwwo.','.oooooo.']},
+  whistle:{p:{o:'#151515', s:'#d8d8d8', S:'#7c7c7c', r:'#f83800'}, g:['r........','r.ooooo..','.oSssssoo','ossssssso','osssossso','.osssso..','..oooo...']},
+  roller:{p:{o:'#151515', w:'#ff5d9e', W:'#c83c7c', h:'#a87838'}, g:['oooooooo..','owwwwwwo..','oWWWWWWo..','oooooooo..','....o.....','....ooooo.','........o.','........o.','.......oho','.......oho','.......ooo']}};
+function lostItemDraw(b, k, X, Y){ const sp = LOST_PIX[k] || LOST_PIX_SI[k] || LOST_PIX_LI[k] || LOST_PIX_J[k] || LOST_PIX_P[k]; if(!sp){ R(b, X - 5, Y - 5, 10, 8, C.ink); R(b, X - 4, Y - 4, 8, 6, '#ffffff'); return; }
   const g = sp.g, w = g[0].length, h = g.length; for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const c = g[y][x]; if(c !== '.') R(b, X - (w >> 1) + x, Y - h + 2 + y, 1, 1, sp.p[c]); } }
 // v83: shop names always fit over their own door: two lines if needed, never running into the next shop
 // v85: the sign over a shop door is sized to its name (two lines when needed, shrunk only as a last resort)
@@ -5301,14 +5487,15 @@ async function jojoBoard(){
   if(OW.dlg && OW.dlg.name === PAINT_SHOP().who) OW.dlg = null;
   say(PAINT_SHOP().who, lines, null, jojoShop);
 }
-const PAINT_MET = {jersey:'teezMet', bronx:'jojoMet', queens:'dezMet', brooklyn:'smokeMet', staten:'ricoMet', li:'zayMet'};
+const PAINT_MET = {philly:'spikeMet', jersey:'teezMet', bronx:'jojoMet', queens:'dezMet', brooklyn:'smokeMet', staten:'ricoMet', li:'zayMet'};
 const PAINT_WALLS = {bronx:'EVERY WALL WORTH HITTING IS ON PRIVATE PROPERTY: THE BANK PLAZA, THE TENEMENT YARD, THE LOADING DOCKS, THE RIVERSIDE OFFICES.',
   queens:'EVERY WALL WORTH HITTING: THE PHUN FACTORY UP NORTH, THE COLISEUM MALL, LEFRAK PLAZA. THE LAST TWO GOT SECURITY.',
   brooklyn:'THE WALLS THAT COUNT: THE NAVY YARD, FULTON MALL AND THE ATLANTIC YARDS. ALL THREE GOT SECURITY, AND BROOKLYN SECURITY RUNS.',
   jersey:'THE WALLS: MILITARY PARK, PORT NEWARK, JOURNAL SQUARE. ALL WATCHED. THE PORT POLICE DON’T PLAY.',
+  philly:'THE WALLS: LOVE PARK, THE 69TH STREET YARD, THE PIERS. AND THE CITY BUFFS QUICK OUT HERE, SO KEEP GOING BACK. THE COPS AT LOVE PARK WRITE TICKETS.',
   li:'THE WALLS: THE COLISEUM LOT, THE STRIP MALL IN BRENTWOOD, THE MARINA. ALL WATCHED, AND THE MARINA GUYS RUN.',
   staten:'THE WALLS OUT HERE: THE FERRY TERMINAL, THE STAPLETON PIERS AND THE OLD LANDFILL GATE. FERRY SECURITY DON\u2019T SLEEP.'};
-const CRED_TALK = {jersey:'IN JERSEY ' + CRED_GATES.jg1 + ' CRED AND MS. CARMEN LETS YOU THROUGH THE PORT, ' + CRED_GATES.jg2 + ' AND OLD MAN EARL OPENS THE SKYWAY, ' + CRED_GATES.jg3 + ' AND TITO GETS YOU OVER THE BAYONNE BRIDGE.', li:'OUT HERE ' + CRED_GATES.lg1 + ' CRED AND DJ WES PUTS YOU ON, ' + CRED_GATES.lg2 + ' AND SKEETER VOUCHES, ' + CRED_GATES.lg3 + ' AND THE SKIPPER HANDS YOU THE JET SKI.', queens:'GET YOUR NAME UP. ' + CRED_GATES.qg1 + ' CRED AND RAHEEM KNOWS YOU, ' + CRED_GATES.qg2 + ' AND TINA DOES, ' + CRED_GATES.qg3 + ' AND OKAFOR OPENS HIS GATE. NO FAVOURS NEEDED.',
+const CRED_TALK = {philly:'IN PHILLY ' + CRED_GATES.pg1 + ' CRED AND COACH HANK OPENS THE BREWERY, ' + CRED_GATES.pg2 + ' AND MS. PAT HOLDS BROAD STREET, ' + CRED_GATES.pg3 + ' AND NATE GETS YOU INTO LOVE PARK. ' + MURAL_CRED + ' AND OLD HEAD ROC GIVES YOU A WALL THE BUFF DON\u2019T TOUCH.', jersey:'IN JERSEY ' + CRED_GATES.jg1 + ' CRED AND MS. CARMEN LETS YOU THROUGH THE PORT, ' + CRED_GATES.jg2 + ' AND OLD MAN EARL OPENS THE SKYWAY, ' + CRED_GATES.jg3 + ' AND TITO GETS YOU OVER THE BAYONNE BRIDGE.', li:'OUT HERE ' + CRED_GATES.lg1 + ' CRED AND DJ WES PUTS YOU ON, ' + CRED_GATES.lg2 + ' AND SKEETER VOUCHES, ' + CRED_GATES.lg3 + ' AND THE SKIPPER HANDS YOU THE JET SKI.', queens:'GET YOUR NAME UP. ' + CRED_GATES.qg1 + ' CRED AND RAHEEM KNOWS YOU, ' + CRED_GATES.qg2 + ' AND TINA DOES, ' + CRED_GATES.qg3 + ' AND OKAFOR OPENS HIS GATE. NO FAVOURS NEEDED.',
   brooklyn:'NAMES OPEN DOORS HERE TOO. ' + CRED_GATES.bg1 + ' CRED FOR BIG RAY, ' + CRED_GATES.bg2 + ' FOR OLD WILLIE, ' + CRED_GATES.bg3 + ' FOR KAZ.',
   staten:'ON THE ISLAND, ' + CRED_GATES.sg1 + ' CRED GETS YOU ON THE BOAT WITH JOE, ' + CRED_GATES.sg2 + ' AND THE CAPTAIN TAKES YOU OUT TO THE WRECKS.'};
 // v83: a writer who already met another shop owner gets the short version: where the walls are and what's new
@@ -5403,7 +5590,8 @@ const CHEST_SPOTS = {bronx:[[20,26,30],[48,38,31],[8,38,32],[64,26,33],[40,45,34
   brooklyn:[[6,12,0],[31,12,1],[56,1,2],[78,13,3],[13,25,4],[56,25,5],[79,28,6],[13,43,7],[56,42,8],[78,49,9]],
   staten:[[2,15,0],[32,15,1],[76,15,2],[2,31,3],[52,31,4],[65,31,5],[13,35,6],[32,43,7],[76,43,8],[2,53,9]],
   li:[[2,2,0],[22,2,1],[36,2,2],[56,2,3],[78,10,4],[2,38,5],[36,38,6],[56,26,11],[78,36,8],[30,52,9],[70,52,10]],
-  jersey:[[2,2,0],[23,0,1],[35,12,2],[50,1,3],[63,3,4],[79,1,5],[1,31,6],[23,47,7],[79,30,8],[79,52,9]]}; // v82: Brooklyn 10 // v80: Bronx 7, Queens 9, hand-placed out of the way (behind trains, dead ends, park corners, behind fences). Third number is the chest's id
+  jersey:[[2,2,0],[23,0,1],[35,12,2],[50,1,3],[63,3,4],[79,1,5],[1,31,6],[23,47,7],[79,30,8],[79,52,9]],
+  philly:[[0,0,0],[20,1,1],[30,7,2],[70,0,3],[25,30,4],[0,40,5],[25,55,6],[60,55,7],[73,40,8],[57,31,9]]}; // v82: Brooklyn 10 // v80: Bronx 7, Queens 9, hand-placed out of the way (behind trains, dead ends, park corners, behind fences). Third number is the chest's id
 const CHEST_SEE = 3.2*16; // you only see a chest from about 3 tiles away. Never on the radar or the map
 const CHEST_TIERS = [
   {id:'common',    name:'COMMON',    p:55, col:'#b97a45', trim:'#7a4a26'},
@@ -5416,11 +5604,11 @@ const CHEST_N = 4, CHEST_OK = new Set([TL.WALK, TL.GRASS, TL.DIRT, TL.LOT, TL.AL
 function chestTier(h){ let r = h % 100; for(const t of CHEST_TIERS){ if(r < t.p) return t; r -= t.p; } return CHEST_TIERS[0]; }
 // same chests for everyone in the city today. Some sit behind gates you haven't opened yet
 /* ============ areas (v76): the Bronx and Queens share one engine; each area swaps in its own map, people, shops and jobs ============ */
-const AREA_NAMES = {bronx:'THE BRONX', queens:'QUEENS', brooklyn:'BROOKLYN', staten:'STATEN ISLAND', li:'LONG ISLAND', jersey:'JERSEY'};
-const AREA_TITLE = {bronx:'The Bronx', queens:'Queens', brooklyn:'Brooklyn', staten:'Staten Island', li:'Long Island', jersey:'Jersey'};
-const CHEST_BASE = {bronx:0, queens:100, brooklyn:200, staten:300, li:400, jersey:500};
+const AREA_NAMES = {bronx:'THE BRONX', queens:'QUEENS', brooklyn:'BROOKLYN', staten:'STATEN ISLAND', li:'LONG ISLAND', jersey:'JERSEY', philly:'PHILADELPHIA'};
+const AREA_TITLE = {bronx:'The Bronx', queens:'Queens', brooklyn:'Brooklyn', staten:'Staten Island', li:'Long Island', jersey:'Jersey', philly:'Philly'};
+const CHEST_BASE = {bronx:0, queens:100, brooklyn:200, staten:300, li:400, jersey:500, philly:600};
 // a little harder every area: guards, races, delivery timers, rival targets
-const AREA_DIFF = {bronx:1, queens:1.1, brooklyn:1.2, staten:1.3, li:1.4, jersey:1.5};
+const AREA_DIFF = {bronx:1, queens:1.1, brooklyn:1.2, staten:1.3, li:1.4, jersey:1.5, philly:1.6};
 const areaDiff = () => AREA_DIFF[curArea()] || 1;
 const mkGuard = g => ({...g, x:px(g.path[0][0]), y:px(g.path[0][1]), i:1, st:'patrol', heat:0, lose:0, dir:0, f:0, look:g.alt ? GUARD_LOOK2 : GUARD_LOOK});
 const AREAS = {
@@ -5685,6 +5873,66 @@ const KASE_T = 12500, DUB_T = 8400;
 const LOST_J = {clipboard:[62, 6], lantern:[78, 25], rod:[56, 24], fan:[5, 43]};
 const LOST_LI = {record:[33, 13], tape:[42, 5], prop:[5, 37], ball:[40, 51]};
 AREAS.brooklyn.fromSi = [6, 45];
+// v87: PHILADELPHIA, 1985-99. In over the Ben Franklin Bridge from the east. The Schuylkill splits West Philly (52nd St under the El, Parkside, the 69th St yard,
+// 30th Street Station, the airport down south-west) from Center City (City Hall, Love Park, the Parkway to the Art Museum); Brewerytown and North Philly up top,
+// South Street and South Philly below (the Italian Market, the stadium lots, FDR under I-95), the Delaware on the east with Penn's Landing and the piers
+AREAS.philly = {
+  doors:[
+    {id:'market', x:38, y:30, name:'MARKET', col:'#ffd23f'}, {id:'records', x:41, y:30, name:'THE FUNK BOX', col:'#ff8a3d'}, {id:'clothes', x:44, y:30, name:'FRESH KICKS', col:'#ff5d9e'},
+    {id:'steaks', x:51, y:30, name:'JOEY’S STEAKS', col:'#f8b800'}, {id:'bodega', x:54, y:30, name:'CORNER STORE', col:'#2ec4b6'},
+    {id:'jojocans', x:63, y:30, name:'WICKID SUPPLY', col:'#9a4dff'}, {id:'bikeshop', x:66, y:30, name:'BIKE SHOP', col:'#3cbcfc'},
+    {id:'security', x:47, y:24, name:'SECURITY', col:'#3d5a80'}],
+  entries:[
+    {lvl:'southst', x:50, y:35, label:'SOUTH STREET'},
+    {lvl:'fiftysecond', x:15, y:21, label:'52ND STREET', after:'southst', needCh:'rell', msg:['WEST PHILLY DON’T KNOW YOU, BUL.', 'RELL RUNS SOUTH STREET. BEAT HIS SCORE AND 52ND WILL HEAR ABOUT IT.']},
+    {lvl:'brewery', x:38, y:4, label:'BREWERYTOWN', after:'fiftysecond', grade:'B', need:'pg1', msg:['THE OLD BREWERY GATE IS CHAINED.', 'COACH HANK AT THE BOXING GYM HAS THE KEY. HE MIGHT TRADE IT FOR A FAVOUR.']},
+    {lvl:'fdr', x:64, y:50, label:'FDR', after:'brewery', needCh:'praceWon', msg:['THE FDR HEADS DON’T SKATE WITH STRANGERS.', 'TAY RACES THE CITY LOOP. BEAT HIM AND YOU’RE IN.']},
+    {lvl:'broadst', x:49, y:40, label:'BROAD STREET', after:'fdr', need:'pg2', msg:['BROAD STREET IS BUMPER TO BUMPER.', 'MS. PAT THE CROSSING GUARD CAN STOP IT. SHE’S LOOKING FOR SOMETHING.']},
+    {lvl:'lovepark', x:40, y:12, label:'LOVE PARK', after:'broadst', grade:'B', need:'pg3', msg:['COPS ON EVERY CORNER OF THE PLAZA.', 'NATE KNOWS WHEN THEY SWAP SHIFTS. HE LOST SOMETHING.']}],
+  gates:[],
+  stash:[{id:'ps1', x:2, y:2}, {id:'ps2', x:20, y:12}, {id:'ps3', x:44, y:2}, {id:'ps4', x:69, y:5}, {id:'ps5', x:30, y:27}, {id:'ps6', x:2, y:40}, {id:'ps7', x:27, y:52}, {id:'ps8', x:69, y:47},
+    {id:'pz1', x:56, y:16, rare:true}, {id:'pz2', x:33, y:54, rare:true}, {id:'pz3', x:1, y:28, rare:true}, {id:'pw1', x:23, y:26, water:true}],
+  trees:[[26,1],[28,3],[26,5],[29,6],[16,2],[19,4],[16,6],[62,48],[66,47],[69,49],[61,53],[69,54],[31,16],[33,14],[42,6],[4,13]],
+  race:[[26,19],[47,19],[47,33],[59,33],[59,45],[35,45],[35,19],[26,19]],
+  npcs:[
+    {id:'gerri', name:'MISS GERRI', x:70, y:16, dir:0, col:NPCC('#6b4429','#3cbcfc','#26263a','#151515', '31230', '#3cbcfc')},
+    {id:'spike', name:'SPIKE', x:63, y:31, dir:0, col:NPCC('#8d5a3b','#9a4dff','#151515','#151515', '02135', '#9a4dff')},
+    {id:'joey', name:'JOEY', x:51, y:31, dir:0, bang:'steaks', col:NPCC('#f0b48a','#fcfcfc','#26263a','#2a1d14', '30000')},
+    {id:'hank', name:'COACH HANK', x:55, y:4, dir:0, col:NPCC('#5a3a22','#a81000','#3a3a4a','#e8e2d6', '11132')},
+    {id:'pat', name:'MS. PAT', x:49, y:37, dir:0, col:NPCC('#6b4429','#f8b800','#1d2a6b','#2a1d14', '31230', '#f8b800')},
+    {id:'nate', name:'NATE', x:36, y:12, dir:0, col:NPCC('#e8b58f','#58d854','#3d5a80','#6b3e1f', '04112', '#58d854')},
+    {id:'juanita', name:'MS. JUANITA', x:29, y:38, dir:0, col:NPCC('#c98d63','#ff5d9e','#26263a','#151515', '31230')},
+    {id:'roc', name:'OLD HEAD ROC', x:33, y:22, dir:0, col:NPCC('#5a3a22','#7c7c7c','#26263a','#bcbcbc', '11132', '#151515')},
+    {id:'rell', name:'RELL', x:44, y:35, dir:0, col:NPCC('#6b4429','#151515','#3a3a4a','#151515', '02135', '#58d854'), rival:true},
+    {id:'niecy', name:'NIECY', x:9, y:21, dir:0, col:NPCC('#8d5a3b','#f878f8','#151515','#151515', '33411', '#f878f8'), rival:true},
+    {id:'tay', name:'TAY', x:30, y:35, dir:0, col:NPCC('#5a3a22','#3cbcfc','#151515','#151515', '34314', '#3cbcfc'), rival:true},
+    {id:'boogie', name:'BOOGIE', x:6, y:33, dir:0, col:NPCC('#6b4429','#00a800','#151515','#151515', '21414', '#00a800'), rival:true}],
+  zones:[
+    {id:'lovepark', name:'LOVE PARK', x0:38, y0:13, x1:51, y1:25, out:[36, 19], fine:150},
+    {id:'elyard', name:'69TH ST YARD', x0:0, y0:22, x1:8, y1:27, out:[10, 24]},
+    {id:'piers', name:'THE PIERS', x0:66, y0:36, x1:73, y1:44, out:[64, 40]}],
+  guards:[
+    {zone:'lovepark', name:'OFFICER KELLY', path:[[38,17],[44,17]]},
+    {zone:'lovepark', name:'SGT. MOORE', path:[[37,11],[53,11],[53,25],[37,25]], alt:true},
+    {zone:'elyard', name:'TRANSIT COP', path:[[1,28],[8,28]]},
+    {zone:'elyard', name:'YARD BOSS', path:[[10,20],[10,29]], alt:true},
+    {zone:'piers', name:'DOCK GUARD', path:[[66,45],[72,45]]},
+    {zone:'piers', name:'HARBOR PATROL', path:[[64,35],[64,46]], alt:true}],
+  spots:[
+    {id:'pl1', x:39, y:13, zone:'lovepark'}, {id:'pl2', x:43, y:13, zone:'lovepark'}, {id:'plh', x:47, y:22, zone:'lovepark', heaven:true},
+    {id:'pe1', x:2, y:22, zone:'elyard'}, {id:'pe2', x:6, y:22, zone:'elyard'}, {id:'peh', x:4, y:26, zone:'elyard', heaven:true},
+    {id:'pp1', x:67, y:36, zone:'piers'}, {id:'pp2', x:71, y:36, zone:'piers'}, {id:'pph', x:69, y:42, zone:'piers', heaven:true},
+    {id:'pmural', x:31, y:37, mural:true}],
+  roofs:['#7c7c7c','#881400','#503000','#5a5a5a','#a0522d','#3a3a3a','#a81000','#1d2a6b'],
+  facades:['#a0522d','#881400','#f0d0b0','#bcbcbc','#a81000','#7c7c7c','#fce0a8'],
+  start:[72, 13], bridgeIn:[72, 13], centre:[47, 27] };
+AREAS.philly.guards = AREAS.philly.guards.map(mkGuard);
+AREAS.jersey.fromPhilly = [2, 50];
+const PHILLY_LV = ['southst', 'fiftysecond', 'brewery', 'fdr', 'broadst', 'lovepark'], PFINALE = 'lovepark';
+const RELL_T = 13500, NIECY_T = 9000;
+const LOST_P = {gloves:[27, 3], whistle:[68, 34], deck:[68, 53], roller:[3, 31]};
+const trainsOn = () => lvDone(PFINALE);
+
 const STATEN_LV = ['parkhill', 'stapleton', 'ferry', 'kills', 'graveyard'], SIFINALE = 'graveyard';
 const NINO_T = 9600, DIAMOND_T = 6400;
 const BROOKLYN_LV = ['marcy', 'bedstuy', 'fulton', 'bville', 'gowanus', 'flatbush', 'banks', 'coney'], BKFINALE = 'coney';
@@ -5768,10 +6016,10 @@ function bkBuild(){
     while(st.length){ const [a, c] = st.pop(); for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx = a + dx, ny = c + dy; if(tAt(nx, ny) === TL.BLD && OWB[ny*OWW + nx] < 0){ OWB[ny*OWW + nx] = id; st.push([nx, ny]); } } } id++; }
 }
 // v83: every borough has a station. Out of service until the trains come back
-const STATIONS = {jersey:{x:51, y:18, kind:'rail', name:'NEWARK PENN'}, li:{x:46, y:24, kind:'lirr', name:'WYANDANCH · LIRR'}, queens:{x:36, y:12, kind:'el', name:'QUEENSBORO PLAZA'}, brooklyn:{x:36, y:28, kind:'subway', name:'ATLANTIC AV'}, staten:{x:57, y:4, kind:'rail', name:'ST. GEORGE · SIR'}};
+const STATIONS = {philly:{x:21, y:22, kind:'rail', name:'30TH STREET'}, jersey:{x:51, y:18, kind:'rail', name:'NEWARK PENN'}, li:{x:46, y:24, kind:'lirr', name:'WYANDANCH · LIRR'}, queens:{x:36, y:12, kind:'el', name:'QUEENSBORO PLAZA'}, brooklyn:{x:36, y:28, kind:'subway', name:'ATLANTIC AV'}, staten:{x:57, y:4, kind:'rail', name:'ST. GEORGE · SIR'}};
 // v84: stations sit on a real line. Queens: the 7 el runs in from Queensboro Plaza; Brooklyn: a subway entrance; Staten Island: the railway runs south down the east shore
 // v85: airports, where they really are, closed until flights start (Atlanta). One per city at most
-const AIRPORTS = {queens:{x:67, y:51, name:'JFK', term:[62, 52, 66, 53]}, jersey:{x:41, y:36, name:'NEWARK AIRPORT', term:[34, 38, 39, 40]}};
+const AIRPORTS = {philly:{x:10, y:45, name:'PHILADELPHIA INTL', term:[8, 47, 13, 49]}, queens:{x:67, y:51, name:'JFK', term:[62, 52, 66, 53]}, jersey:{x:41, y:36, name:'NEWARK AIRPORT', term:[34, 38, 39, 40]}};
 const flightsOn = () => false; // flights switch on at Atlanta
 function airportDecor(g){ const ap = AIRPORTS[curArea()]; if(!ap) return; const ink = C.ink, [tx0, ty0, tx1, ty1] = ap.term;
   // the terminal: glass front, control tower, the sign; a parked jet on the apron
@@ -5798,7 +6046,7 @@ function siStations(g){ airportDecor(g); const st = STATIONS[curArea()]; if(!st)
   // the shut gate
   L(g, X - 2, Y + 1, X + TS + 2, Y + TS - 1, '#f8b800', 2); L(g, X + TS + 2, Y + 1, X - 2, Y + TS - 1, '#f8b800', 2); }
 function stationLabel(cx, cy){ { const ap = AIRPORTS[curArea()]; if(ap && !OW.mapOpen){ const X = px(ap.x) - cx, Y = ap.y*TS - cy; if(X > -60 && X < W + 60 && Y > -20 && Y < H + 20 && !inRadar(X, Y)){ T(ap.name, X, Y - 10, 3.2, '#fcfcfc', 'center'); T('CLOSED · NO FLIGHTS YET', X, Y + TS + 6, 2.4, '#ffd23f', 'center'); } } } const st = STATIONS[curArea()]; if(!st || OW.mapOpen) return; const X = px(st.x) - cx, Y = st.y*TS - cy; if(X < -60 || X > W + 60 || Y < -20 || Y > H + 20 || inRadar(X, Y)) return;
-  T(st.name, X, Y - 16, 3.2, '#fcfcfc', 'center'); T((st.kind === 'subway' ? 'SUBWAY · ' : '') + 'OUT OF SERVICE', X, Y + TS + 8, 2.4, '#ffd23f', 'center'); }
+  T(st.name, X, Y - 16, 3.2, '#fcfcfc', 'center'); T((st.kind === 'subway' ? 'SUBWAY · ' : '') + (trainsOn() ? 'TRAINS RUNNING' : 'OUT OF SERVICE'), X, Y + TS + 8, 2.4, trainsOn() ? '#9be564' : '#ffd23f', 'center'); }
 // v83: Staten Island map
 function siBuild(){
   OWG.fill(TL.BLD);
@@ -5981,6 +6229,172 @@ function jDecor(g, r){
   { const X = 1*TS, Y = 48*TS; R(g, X - 2, Y - 8, 40, 12, ink); R(g, X - 1, Y - 7, 38, 10, '#00a800'); R(g, X + 2, Y - 3, 30, 1, '#fcfcfc'); }
   siStations(g);
 }
+function pBuild(){
+  OWG.fill(TL.BLD);
+  tRect(74, 0, 79, 55, TL.WATER); tRect(22, 0, 24, 55, TL.WATER); // the Delaware, the Schuylkill
+  // West Philly: Parkside and the park edge up top, rowhouses, the 69th St yard, the rec court, 30th Street, the airport
+  tRect(0, 0, 21, 17, TL.WALK); for(let y = 1; y < 17; y += 4) for(let x = 1; x < 15; x += 4) tRect(x, y, x + 1, y + 1, TL.BLD);
+  tRect(15, 0, 21, 8, TL.GRASS);
+  tRect(0, 21, 21, 43, TL.WALK); for(let y = 22; y < 43; y += 4) for(let x = 1; x < 21; x += 4) tRect(x, y, x + 1, y + 1, TL.BLD);
+  tRect(0, 22, 8, 27, TL.DIRT); tRect(2, 33, 9, 38, TL.COURT); tRect(16, 21, 19, 24, TL.BLD);
+  tRect(0, 45, 21, 45, TL.FENCE); tRect(21, 45, 21, 55, TL.FENCE); tRect(0, 46, 20, 55, TL.RUNWAY); tRect(8, 47, 13, 49, TL.BLD);
+  // north: Fairmount Park, Brewerytown, North Philly
+  tRect(25, 0, 73, 7, TL.WALK); tRect(25, 0, 30, 7, TL.GRASS); tRect(31, 1, 35, 3, TL.BLD); tRect(40, 0, 43, 2, TL.BLD); tRect(31, 5, 33, 6, TL.BLD);
+  for(let y = 1; y < 7; y += 4) for(let x = 49; x < 71; x += 4) tRect(x, y, x + 1, y + 1, TL.BLD);
+  // Center City: blocks, the shops on South Street
+  tRect(25, 11, 73, 31, TL.WALK); for(let y = 16; y < 28; y += 5) for(let x = 26; x < 71; x += 6) tRect(x, y, x + 3, y + 2, TL.BLD);
+  tRect(25, 11, 29, 14, TL.BLD); // the Art Museum on its hill
+  for(const [x0, x1] of [[37, 45], [49, 57], [61, 70]]) tRect(x0, 28, x1, 30, TL.BLD);
+  // South Philly: rowhouses, the Italian Market, the stadium lots, FDR Park under I-95, the piers
+  tRect(25, 35, 73, 55, TL.WALK); for(let y = 36; y < 55; y += 4) for(let x = 26; x < 71; x += 4) tRect(x, y, x + 1, y + 1, TL.BLD);
+  tRect(52, 36, 56, 42, TL.PLAZA); tRect(53, 37, 53, 38, TL.BLD); tRect(55, 40, 55, 41, TL.BLD);
+  tRect(36, 47, 45, 55, TL.PLAZA); tRect(38, 50, 43, 53, TL.BLD);
+  tRect(60, 47, 70, 55, TL.GRASS); tRect(63, 49, 69, 53, TL.COURT);
+  tRect(66, 36, 73, 44, TL.PLAZA); tRect(67, 38, 68, 39, TL.BLD); tRect(71, 38, 72, 39, TL.BLD);
+  // roads, with bridges over the Schuylkill (the jet ski rides under them)
+  tRect(0, 18, 73, 20, TL.ROAD); tRect(22, 18, 24, 20, TL.PIER); // Market St
+  tRect(0, 8, 73, 10, TL.ROAD); tRect(22, 8, 24, 10, TL.PIER); // Girard Ave
+  tRect(0, 41, 21, 43, TL.ROAD); tRect(25, 44, 73, 46, TL.ROAD); tRect(22, 44, 24, 46, TL.PIER); tRect(21, 43, 21, 44, TL.ROAD); // Washington Ave and the bridge west
+  tRect(25, 32, 73, 34, TL.ROAD); // South Street
+  tRect(60, 12, 73, 14, TL.ROAD); tRect(74, 12, 79, 14, TL.PIER); // the Ben Franklin Bridge to Camden and Jersey
+  tRect(46, 0, 48, 55, TL.ROAD); tRect(12, 0, 14, 43, TL.ROAD); tRect(34, 0, 36, 55, TL.ROAD); tRect(58, 0, 60, 47, TL.ROAD); tRect(71, 0, 73, 55, TL.ROAD); // Broad, 52nd, 22nd, 8th, I-95
+  // plazas over the roads: the Parkway, Love Park, City Hall, Penn's Landing
+  tRect(30, 12, 37, 14, TL.PLAZA); tRect(38, 13, 44, 17, TL.PLAZA); tRect(43, 21, 51, 25, TL.PLAZA); tRect(45, 22, 49, 24, TL.BLD); tRect(68, 22, 73, 30, TL.PLAZA);
+  tRect(20, 21, 20, 26, TL.PLAZA); // the 30th Street platform
+  for(const [x, y] of OW_TREES) if(tAt(x, y) === TL.GRASS) tSet(x, y, TL.TREE);
+  railLine(21, 0, 21, 40, null); // the Northeast Corridor down the west bank, 30th Street beside it
+  const nb = []; for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++) if(tAt(x, y) === TL.BLD && [[1,0],[-1,0],[0,1],[0,-1]].some(([a, c]) => tAt(x + a, y + c) === TL.ROAD)) nb.push([x, y]);
+  for(const [x, y] of nb) if(!(x >= 45 && x <= 49 && y >= 22 && y <= 24) && !(y >= 28 && y <= 30)) tSet(x, y, TL.WALK);
+  for(const s0 of OW_STASH) if(!s0.water && tAt(s0.x, s0.y) !== TL.WATER && OW_SOLID.has(tAt(s0.x, s0.y))) tSet(s0.x, s0.y, TL.WALK);
+  OWB.fill(-1); let id = 0;
+  for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++){ if(tAt(x, y) !== TL.BLD || OWB[y*OWW + x] >= 0) continue; const st = [[x, y]]; OWB[y*OWW + x] = id;
+    while(st.length){ const [a, c] = st.pop(); for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx = a + dx, ny = c + dy; if(tAt(nx, ny) === TL.BLD && OWB[ny*OWW + nx] < 0){ OWB[ny*OWW + nx] = id; st.push([nx, ny]); } } } id++; }
+}
+function pDecor(g, r){
+  const ink = C.ink;
+  for(const [x, y] of OW_TREES){ if(tAt(x, y) !== TL.TREE) continue; const X = px(x), Y = px(y); DISC(g, X, Y + 4, 8, 'rgba(18,13,31,.25)'); DISC(g, X, Y - 2, 9, ink); DISC(g, X, Y - 2, 8, '#2f9e55'); DISC(g, X - 2, Y - 4, 4, '#4cc47a'); }
+  // the El over Market St in West Philly: green girders on columns
+  for(let x = 0; x < 22; x++){ const X = x*TS, Y = 18*TS; R(g, X, Y - 4, TS, 4, ink); R(g, X, Y - 3, TS, 2, '#2a6a3a'); if(x % 3 === 0){ R(g, X + 6, Y - 2, 3, 3*TS + 2, ink); R(g, X + 7, Y - 1, 1, 3*TS, '#3a8a4a'); } }
+  // the 69th St yard: parked El cars
+  for(const [x, y] of [[1, 23], [1, 25]]){ R(g, x*TS, y*TS + 2, 7*TS, TS - 4, ink); R(g, x*TS + 1, y*TS + 3, 7*TS - 2, TS - 6, '#bcbcbc'); for(let k = x*TS + 4; k < (x + 7)*TS - 4; k += 8) R(g, k, y*TS + 5, 5, 3, '#3cbcfc'); R(g, x*TS + 1, y*TS + TS - 6, 7*TS - 2, 2, '#1d4f91'); }
+  // Boathouse Row: lit houses along the east bank of the Schuylkill
+  for(let y = 1; y < 7; y += 2){ const X = 25*TS, Y = y*TS; R(g, X, Y, TS - 2, TS - 2, ink); R(g, X + 1, Y + 1, TS - 4, TS - 4, '#a0522d'); POLY(g, [[X - 1, Y + 1], [X + 7, Y - 6], [X + TS - 1, Y + 1]], ink); for(let k = 0; k < TS; k += 3) R(g, X + k, Y - 1, 1, 1, '#f8d878'); }
+  // the Art Museum: columns and the steps
+  { const X = 25*TS, Y = 11*TS; R(g, X, Y, 5*TS, 4*TS, ink); R(g, X + 1, Y + 1, 5*TS - 2, 4*TS - 2, '#f0d0b0'); for(let k = X + 6; k < X + 5*TS - 6; k += 9) R(g, k, Y + 14, 4, 4*TS - 20, '#d8a868'); POLY(g, [[X - 2, Y + 12], [X + 2.5*TS, Y - 4], [X + 5*TS + 2, Y + 12]], '#d8a868'); }
+  for(let k = 0; k < 6; k++) R(g, 30*TS, 12*TS + k*8, 2*TS, 4, k % 2 ? '#bcbcbc' : '#d8d8d8');
+  // Love Park: the LOVE sculpture and the fountain
+  { const X = 41*TS, Y = 14*TS; R(g, X - 2, Y - 14, 22, 20, ink); R(g, X, Y - 12, 8, 8, '#f83800'); R(g, X + 9, Y - 12, 8, 8, '#00a800'); R(g, X, Y - 3, 8, 8, '#3c7cff'); R(g, X + 9, Y - 3, 8, 8, '#f83800'); R(g, X + 4, Y + 6, 4, 10, ink); }
+  { const X = 41*TS + 8, Y = 16*TS + 8; DISC(g, X, Y, 14, ink); DISC(g, X, Y, 13, '#bcbcbc'); DISC(g, X, Y, 10, '#3cbcfc'); for(let k = 0; k < 6; k++) R(g, X - 1, Y - 3 - k*2, 2, 2, '#fcfcfc'); }
+  // City Hall: the tower with the statue on top
+  { const X = 47*TS + 8, Y = 22*TS; R(g, X - 9, Y - 40, 18, 44, ink); R(g, X - 8, Y - 39, 16, 42, '#f0d0b0'); DISC(g, X, Y - 30, 5, '#fcfcfc'); R(g, X, Y - 30, 1, 3, ink); POLY(g, [[X - 9, Y - 40], [X, Y - 56], [X + 9, Y - 40]], '#7c7c7c'); R(g, X - 1, Y - 64, 3, 8, ink); }
+  // the Ben Franklin Bridge: blue towers and cables
+  for(const tx of [75, 78]){ const X = tx*TS, Y = 12*TS; R(g, X, Y - 28, 6, 3*TS + 30, ink); R(g, X + 1, Y - 27, 4, 3*TS + 28, '#3c7cff'); }
+  L(g, 74*TS, 12*TS - 2, 75*TS + 3, 12*TS - 26, '#1d2a6b', 1); L(g, 75*TS + 3, 12*TS - 26, 78*TS + 3, 12*TS - 6, '#1d2a6b', 1); L(g, 78*TS + 3, 12*TS - 26, 80*TS, 12*TS - 2, '#1d2a6b', 1);
+  // the Italian Market: striped awnings
+  for(const [x, y] of [[52, 36], [52, 39], [55, 37], [55, 42]]){ for(let k = 0; k < 2*TS; k += 4) R(g, x*TS + k, y*TS, 4, 5, (k/4) % 2 ? '#fcfcfc' : '#00a800'); R(g, x*TS, y*TS + 5, 2*TS, 1, ink); }
+  // the stadium: the big concrete bowl
+  { const X = 40.5*TS, Y = 51.5*TS; DISC(g, X, Y, 46, ink); DISC(g, X, Y, 44, '#bcbcbc'); DISC(g, X, Y, 30, '#58b838'); DISC(g, X, Y, 12, '#a0522d'); }
+  // FDR: I-95 overhead, the columns, concrete banks
+  for(let y = 47; y < 56; y += 2){ R(g, 70*TS + 4, y*TS, 6, TS, ink); R(g, 70*TS + 5, y*TS, 4, TS, '#9c9c9c'); }
+  for(const [x, y] of [[63, 49], [67, 51]]){ R(g, x*TS, y*TS, 2*TS, 2*TS, '#7c7c7c'); for(let k = 0; k < 2*TS; k += 4) R(g, x*TS + k, y*TS + k/2, 4, 1, '#bcbcbc'); }
+  // Penn's Landing: a tall ship at the pier
+  { const X = 73*TS, Y = 24*TS; R(g, X - 2, Y, 10, 4*TS, ink); R(g, X - 1, Y + 1, 8, 4*TS - 2, '#503000'); for(const dy of [10, 30, 50]) { R(g, X + 2, Y + dy - 18, 2, 20, ink); R(g, X - 6, Y + dy - 14, 18, 8, '#fcfcfc'); } }
+  // murals on rowhouse walls (the city paints over graffiti with them)
+  for(const [x, y, c] of [[30, 40, '#f878f8'], [42, 44, '#3cbcfc'], [5, 30, '#f8b800'], [57, 4, '#58d854'], [66, 40, '#ff8a3d']]){ if(tAt(x, y) !== TL.BLD) continue; R(g, x*TS + 2, y*TS + 2, TS - 4, TS - 4, c); R(g, x*TS + 4, y*TS + 6, TS - 8, 3, '#fcfcfc'); }
+  // the legal wall: a sign over it
+  { const X = 31*TS + 8, Y = 37*TS - 2; R(g, X - 22, Y - 9, 44, 9, ink); R(g, X - 21, Y - 8, 42, 7, '#00a800'); R(g, X - 18, Y - 5, 36, 1, '#fcfcfc'); }
+  siStations(g);
+}
+function pRegion(x, y){ if(x > 73) return 'THE DELAWARE'; if(x >= 22 && x <= 24) return 'THE SCHUYLKILL';
+  if(x < 22){ if(y >= 45) return 'THE AIRPORT'; if(x >= 10 && x <= 16 && y >= 15 && y <= 24) return '52ND STREET'; if(y < 17) return x > 14 ? 'FAIRMOUNT PARK' : 'PARKSIDE'; return x > 15 && y < 27 ? '30TH STREET' : 'WEST PHILLY'; }
+  if(y < 8) return x < 31 ? 'FAIRMOUNT PARK' : x < 46 ? 'BREWERYTOWN' : 'NORTH PHILLY';
+  if(y < 32){ if(x < 34 && y < 16) return 'THE ART MUSEUM'; if(x >= 66) return y < 21 ? 'OLD CITY' : 'PENN’S LANDING'; return 'CENTER CITY'; }
+  if(y <= 34) return 'SOUTH STREET'; if(y >= 47 && x >= 60) return 'FDR'; if(y >= 47 && x >= 36 && x <= 45) return 'THE STADIUMS'; if(x >= 52 && x <= 56 && y <= 42) return 'THE ITALIAN MARKET';
+  return 'SOUTH PHILLY'; }
+function pInteractables(out){
+  stationAct(out);
+  for(const [k, nm, lab, done] of [['gloves', 'COACH HANK’S GLOVES', 'PICK UP GLOVES', 'pg1'], ['whistle', 'MS. PAT’S WHISTLE', 'PICK UP WHISTLE', 'pg2'], ['deck', 'NATE’S DECK', 'PICK UP DECK', 'pg3'], ['roller', 'MS. JUANITA’S ROLLER', 'PICK UP ROLLER', 'juanita']])
+    if(!owFlag(done) && !owHas(k)) out.push({kind:'item', it:k, x:px(LOST_P[k][0]), y:px(LOST_P[k][1]), r:16, label:lab, name:nm});
+  out.push({kind:'i95', x:px(72), y:px(54), r:20, label:'I-95 SOUTH · CLOSED'});
+}
+function steakShop(){ const w = W0RLD();
+  if(OW.del) return say('JOEY', ['YOU’RE STILL HERE? THEM STEAKS ARE GETTING COLD, JAWN.']);
+  const pool = STEAK_PPL.filter(id => OW_NPCS.some(n => n.id === id)), to = pool[(w.dels*3 + 1) % pool.length], tn = OW_NPCS.find(n => n.id === to), secs = Math.round(48/areaDiff());
+  return say('JOEY', [tn.name + ' WANTS TWO CHEESESTEAKS. WIT. ' + secs + ' SECONDS.'], [{t:'TAKE IT', fn:() => { OW.del = {to, t:secs, first:!w.f['ck_' + to]}; w.f.steaks = 1; saveProg(); toast(DELIV().run + ' · ' + tn.name); }}, {t:'NOT NOW', fn:null}]); }
+function owObjectiveP(){
+  if(OW.del){ const n = OW_NPCS.find(q => q.id === OW.del.to); if(n) return {t:DELIV().verb + n.name, x:n.x, y:n.y, del:true}; }
+  for(const e of OW_ENTRIES){ if(prog.skipped[e.lvl] && !prog.best[e.lvl]){ const i = lvIdx(e.lvl); return {t:'GO BACK AND BEAT ' + LEVELS[i].name + ' (SKIPPED)', x:e.x, y:e.y}; } }
+  const w = W0RLD(), E0 = id => OW_ENTRIES.find(e => e.lvl === id);
+  const B = (id, n) => bOK(id) ? null : {t:'GET A B OR BETTER ON ' + LEVELS[lvIdx(id)].name + ' (PHILLY ' + n + ')', x:E0(id).x, y:E0(id).y};
+  const ask = (pre, what) => ({t:pre + what, x:null}); // Jersey rule carries on: words say who and where, no marker
+  if(!lvDone('southst')) return {t:'RIDE SOUTH STREET (PHILLY 1)', x:50, y:35};
+  if(!w.ch.rell) return ask('TO OPEN PHILLY 2: ', 'BEAT RELL’S SCORE ATTACK (HE’S OUT ON SOUTH STREET)');
+  if(!lvDone('fiftysecond')) return {t:'RIDE 52ND STREET (PHILLY 2)', x:15, y:21};
+  if(!owFlag('pg1')){ const pre = 'TO OPEN PHILLY 3: '; { const b = B('fiftysecond', 2); if(b) return {...b, t:pre + b.t}; }
+    if(owHas('gloves')) return ask(pre, 'BRING COACH HANK HIS GLOVES (THE BOXING GYM, NORTH PHILLY)'); if(owFlag('pq1')) return ask(pre, 'FIND COACH HANK’S GLOVES (HE SAID HE RAN THE PARK BY THE BOATHOUSES)'); return ask(pre, 'TALK TO COACH HANK AT THE BOXING GYM IN NORTH PHILLY'); }
+  if(!lvDone('brewery')) return {t:'RIDE BREWERYTOWN (PHILLY 3)', x:38, y:4};
+  if(!w.ch.praceWon) return ask('TO OPEN PHILLY 4: ', 'BEAT TAY’S RACE (HE WAITS AT THE WEST END OF SOUTH STREET)');
+  if(!lvDone('fdr')) return {t:'RIDE FDR (PHILLY 4)', x:64, y:50};
+  if(!owFlag('pg2')){ const pre = 'TO OPEN PHILLY 5: ';
+    if(owHas('whistle')) return ask(pre, 'BRING MS. PAT HER WHISTLE (SHE’S ON BROAD STREET BY SOUTH PHILLY)'); if(owFlag('pq2')) return ask(pre, 'FIND MS. PAT’S WHISTLE (SHE SAID DOWN BY THE RIVER, PAST SOUTH STREET)'); return ask(pre, 'TALK TO MS. PAT, THE CROSSING GUARD ON BROAD STREET'); }
+  if(!lvDone('broadst')) return {t:'RIDE BROAD STREET (PHILLY 5)', x:49, y:40};
+  if(!owFlag('pg3')){ const pre = 'TO OPEN THE FINALE: '; { const b = B('broadst', 5); if(b) return {...b, t:pre + b.t}; }
+    if(owHas('deck')) return ask(pre, 'BRING NATE HIS DECK (HE’S ON THE PARKWAY BY LOVE PARK)'); if(owFlag('pq3')) return ask(pre, 'FIND NATE’S DECK (HE SAID HE LEFT IT AT FDR)'); return ask(pre, 'TALK TO NATE ON THE PARKWAY'); }
+  if(!lvDone(PFINALE)) return {t:'FINALE: LOVE PARK (PHILLY 6)', x:40, y:12};
+  return {t:'PHILLY IS YOURS · THE TRAINS ARE RUNNING. 30TH STREET TAKES YOU ANYWHERE WITH A STATION', x:null};
+}
+function npcTalkP(n){
+  const w = W0RLD(), notB = id => !bOK(id);
+  switch(n.id){
+    case 'gerri': return say(n.name, [['YOU CAME OVER THE BRIDGE? WELCOME TO PHILLY, JAWN. THIS IS OLD CITY.', 'SOUTH STREET FIRST. DOWN THE RIVER, THEN WEST. YOU CAN’T MISS IT.', 'SAME AS JERSEY: NOBODY HERE DRAWS YOU A MAP TO PEOPLE. THEY TELL YOU, YOU GO.', 'THE CITY BUFFS WALLS QUICK OUT HERE. GET IN GOOD WITH THE OLD HEADS AND YOU GET A WALL NOBODY TOUCHES.', 'JOEY ON SOUTH STREET MAKES THE BEST STEAK IN THE CITY. HE PAYS FOR RUNS.', 'LOVE PARK? THE COPS WRITE TICKETS THERE. THEY DON’T TAKE YOUR BOARD, THEY TAKE YOUR MONEY.'][(Date.now()/60000|0) % 6]]);
+    case 'spike': return jojoShop();
+    case 'joey': return steakShop();
+    case 'hank':
+      if(owFlag('pg1')) return say(n.name, ['THE BREWERY GATE’S OPEN FOR YOU. STAY OFF THE ROOFS. I’M PLAYING.']);
+      if(owHas('gloves')){ owGive('gloves', -1); owSetFlag('pg1'); sfx.cp(); owRender(); say(n.name, ['MY GLOVES! THESE BEEN IN THIS GYM SINCE ’71.', 'HERE. THE KEY TO THE OLD BREWERY GATE. RIDE IT.']); reward(110, 'BREWERYTOWN OPEN', 'p:pg1'); return; }
+      if(!lvDone('fiftysecond')) return say(n.name, ['THE BREWERY? RIDE 52ND STREET FIRST, YOUNGBUL.']);
+      if(notB('fiftysecond')) return say(n.name, ['52ND STREET, SURE. GET A B AND COME SEE ME.']);
+      if(!owFlag('pq1')){ owSetFlag('pq1'); return say(n.name, ['I LEFT MY GLOVES IN THE PARK THIS MORNING. RAN THE RIVER BY THE BOATHOUSES.', 'BRING THEM BACK AND THE BREWERY GATE IS YOURS.']); }
+      return say(n.name, ['THE PARK. UP BY THE BOATHOUSES ON THE RIVER.']);
+    case 'pat':
+      if(owFlag('pg2')) return say(n.name, ['WHEN YOU’RE READY, I STOP THE TRAFFIC. GO ON, BABY.']);
+      if(owHas('whistle')){ owGive('whistle', -1); owSetFlag('pg2'); sfx.cp(); say(n.name, ['MY WHISTLE! THIRTY YEARS ON THIS CORNER.', 'BROAD STREET IS YOURS. I’LL HOLD THE CARS.']); reward(110, 'BROAD STREET OPEN', 'p:pg2'); return; }
+      if(!lvDone('fdr')) return say(n.name, ['BROAD STREET AIN’T FOR BEGINNERS. GO SEE THEM AT FDR FIRST.']);
+      if(!owFlag('pq2')){ owSetFlag('pq2'); return say(n.name, ['SOMEBODY SNATCHED MY WHISTLE AND RAN IT DOWN TO THE RIVER. PAST SOUTH STREET, BY THE PIERS.', 'BRING IT BACK AND I’LL HOLD BROAD STREET FOR YOU.']); }
+      return say(n.name, ['DOWN BY THE RIVER, BABY. PAST SOUTH STREET, BY THE PIERS.']);
+    case 'nate':
+      if(owFlag('pg3')) return say(n.name, ['SHIFT CHANGE IS ON THE HOUR. GO. THE GAP IS RIGHT BY THE SCULPTURE.']);
+      if(owHas('deck')){ owGive('deck', -1); owSetFlag('pg3'); sfx.cp(); say(n.name, ['MY BOARD! I THOUGHT SOMEBODY TOOK IT HOME.', 'HERE’S THE THING: THE COPS SWAP ON THE HOUR. THAT’S YOUR WINDOW. LOVE PARK IS OPEN.']); reward(130, 'LOVE PARK OPEN', 'p:pg3'); return; }
+      if(!lvDone('broadst')) return say(n.name, ['LOVE PARK IS THE LAST STOP, MAN. RIDE BROAD STREET FIRST.']);
+      if(notB('broadst')) return say(n.name, ['BROAD STREET, COOL. GET A B ON IT AND I’LL PUT YOU ON.']);
+      if(!owFlag('pq3')){ owSetFlag('pq3'); return say(n.name, ['I LEFT MY BOARD AT FDR. UNDER I-95, BY THE RIVER END.', 'BRING IT BACK AND I’LL TELL YOU WHEN THE COPS SWAP.']); }
+      return say(n.name, ['FDR. UNDER THE HIGHWAY, DOWN THE RIVER END.']);
+    case 'juanita':
+      if(owFlag('juanita')) return say(n.name, ['EVERY WALL IN THIS CITY CAN BE A MURAL. EVEN YOURS.']);
+      if(owHas('roller')){ owGive('roller', -1); owSetFlag('juanita'); say(n.name, ['MY ROLLER! THANK YOU, MIJO. THE WALL ON MORRIS STREET WAS WAITING.']); reward(70, 'LOST AND FOUND', 'p:juanita'); return; }
+      return say(n.name, ['I LEFT MY PAINT ROLLER IN WEST PHILLY. A ROWHOUSE BLOCK SOUTH OF THE YARD.', 'WOULD YOU BRING IT BACK? I HAVE A MURAL TO FINISH.']);
+    case 'roc':
+      if(owFlag('pmural')) return say(n.name, ['THE WALL IN SOUTH PHILLY WITH THE GREEN SIGN. THAT’S YOURS. THE BUFF DON’T TOUCH IT.']);
+      if(Cred.total() >= MURAL_CRED){ owSetFlag('pmural'); sfx.cp(); return say(n.name, ['I BEEN WRITING IN THIS CITY SINCE BEFORE THERE WAS A NAME FOR IT. I KNOW YOUR NAME. THAT MEANS SOMETHING.', 'THE CITY GAVE ME A LEGAL WALL IN SOUTH PHILLY, BY THE GREEN SIGN. IT’S YOURS NOW. THE BUFF DON’T TOUCH IT.']); }
+      return say(n.name, ['THE CITY BUFFS EVERYTHING OUT HERE. TWO DAYS AND YOUR WALL IS GREY.', 'GET YOUR NAME UP. ' + MURAL_CRED + ' CRED AND I’LL GIVE YOU A WALL NOBODY BUFFS.']);
+    case 'tay': return say(n.name, ['THE CITY LOOP. MARKET, BROAD, SOUTH, ALL THE WAY ROUND. BEAT ME AND FDR KNOWS YOUR NAME.' + (w.ch.prace ? ' YOUR BEST: ' + w.ch.prace.toFixed(1) + 's.' : '')], [{t:'RACE', fn:() => wagerAsk(n.name, startRace)}, {t:'VIEW TIMES', fn:() => raceScreen({who:n.name})}, {t:'NOT NOW', fn:null}]);
+    case 'rell': if(!lvDone('southst')) return say(n.name, ['RIDE SOUTH STREET FIRST, BUL. THEN I GIVE YOU A NUMBER.']);
+      return say(n.name, ['SCORE ATTACK ON SOUTH STREET, NO ENEMIES. BEAT ' + fmt(RELL_T) + ' AND WEST PHILLY HEARS ABOUT IT.' + (w.ch.rell ? ' YOU GOT ME ONCE.' : '')], [{t:'LET’S GO', fn:() => wagerAsk(n.name, () => startScoreCh('rell', 'southst', 'max', RELL_T))}, {t:'NOT NOW', fn:null}]);
+    case 'niecy': if(!lvDone('fiftysecond')) return say(n.name, ['RIDE 52ND STREET FIRST.']);
+      return say(n.name, ['COMBO METER UNDER THE EL. KEEP IT ALIVE AND GET ' + fmt(NIECY_T) + '.'], [{t:'LET’S GO', fn:() => wagerAsk(n.name, () => startScoreCh('niecy', 'fiftysecond', 'meter', NIECY_T))}, {t:'NOT NOW', fn:null}]);
+    case 'boogie': if(!lvDone('fiftysecond')) return say(n.name, ['RIDE 52ND STREET FIRST. THEN H.O.R.S.E.']);
+      return say(n.name, ['H.O.R.S.E. ON 52ND STREET. YOU SET, I MATCH. ARD?' + (w.ch.boogie ? ' YOU GOT ME ONCE. NOT AGAIN.' : '')], [{t:'LET’S GO', fn:() => wagerAsk(n.name, startCpuHorse)}, {t:'NOT NOW', fn:null}]);
+  }
+  return say(n.name, ['...']);
+}
+const STEAK_PPL = ['gerri', 'spike', 'hank', 'pat', 'nate', 'juanita', 'roc', 'rell', 'niecy', 'tay', 'boogie'];
+const BOOGIE_LOOK = {v:2, name:'BOOGIE', skin:3, hair:1, hairC:0, top:3, topC:4, bot:2, botC:10, shoe:3, shoeC:10, hat:2, hatC:4, ride:1, rm:6};
+/* v87: trains run once Love Park is beaten. Every station links to every other open one */
+const STATION_AT = () => { const o = {bronx:[62, 45]}; for(const a in STATIONS) o[a] = [STATIONS[a].x, STATIONS[a].y + 1]; return o; };
+const STATION_NAME = a => a === 'bronx' ? '149 ST' : (STATIONS[a] || {}).name || AREA_NAMES[a];
+function trainMenu(){ const here = curArea(), at = STATION_AT(), dests = Object.keys(at).filter(a => a !== here && cityBuilt(a) && cityUnlocked(a));
+  if(!dests.length) return say(STATION_NAME(here), ['TRAINS ARE RUNNING. NOWHERE ELSE OPEN TO GO YET.']);
+  say(STATION_NAME(here) + ' · TRAINS RUNNING', ['WHERE TO?'], dests.slice(0, 6).map(a => ({t:AREA_NAMES[a] + ' · ' + STATION_NAME(a), fn:() => { AREAS[a].byTrain = at[a]; sfx.cp(); areaTravel(a, 'byTrain'); toast('OFF THE TRAIN AT ' + STATION_NAME(a)); }})).concat([{t:'NOT NOW', fn:null}])); }
 function jRegion(x, y){ return x > 63 && x < 69 ? 'NEWARK BAY' : x > 51 && x < 55 && y < 30 ? 'THE PASSAIC' : y > 53 && x > 68 ? 'KILL VAN KULL' : y < 13 && x < 24 ? 'EAST ORANGE' : y < 33 && x < 24 ? (x > 12 ? 'WEEQUAHIC PARK' : 'IRVINGTON') : y < 33 && x < 52 ? (y < 13 ? 'DOWNTOWN NEWARK' : 'BRICK CITY') : y < 28 && x < 64 ? 'THE IRONBOUND' : y < 49 && x > 54 && x < 64 ? 'PORT NEWARK' : y < 49 && x > 26 && x < 52 ? 'NEWARK AIRPORT' : x < 64 && y > 35 ? 'ELIZABETH' : y < 31 ? (y < 12 ? 'JOURNAL SQUARE' : y > 15 && x > 74 ? 'LIBERTY STATE PARK' : 'JERSEY CITY') : 'BAYONNE'; }
 function liDecor(g, r){
   const ink = C.ink;
@@ -6257,7 +6671,7 @@ function jInteractables(out){
   stationAct(out);
   for(const [k, nm, lab, done] of [['clipboard', 'MS. CARMEN’S CLIPBOARD', 'PICK UP CLIPBOARD', 'jg1'], ['lantern', 'EARL’S LANTERN', 'PICK UP LANTERN', 'jg2'], ['rod', 'TITO’S FISHING ROD', 'PICK UP ROD', 'jg3'], ['fan', 'MS. ODETTE’S CHURCH FAN', 'PICK UP FAN', 'odette']])
     if(!owFlag(done) && !owHas(k)) out.push({kind:'item', it:k, x:px(LOST_J[k][0]), y:px(LOST_J[k][1]), r:16, label:lab, name:nm});
-  out.push({kind:'turnpike', x:px(1), y:px(50), r:20, label:'NJ TURNPIKE SOUTH · CLOSED'});
+  out.push({kind:'turnpike', x:px(1), y:px(50), r:20, label:cityUnlocked('philly') ? 'NJ TURNPIKE · TO PHILADELPHIA' : 'NJ TURNPIKE SOUTH · CLOSED'});
 }
 function hotdogShop(){ const w = W0RLD();
   if(OW.del) return say('DOM', ['YOU’RE STILL HERE? THOSE DOGS ARE GETTING COLD.']);
@@ -6282,7 +6696,7 @@ function owObjectiveJ(){
     if(owHas('lantern')) return ask(pre, 'BRING OLD MAN EARL HIS LANTERN (THE SKYWAY RAMP IN THE IRONBOUND)'); if(owFlag('jq2')) return ask(pre, 'FIND EARL’S LANTERN (HE SAID LIBERTY STATE PARK)'); return ask(pre, 'TALK TO OLD MAN EARL AT THE SKYWAY RAMP'); }
   if(!lvDone(JFINALE)) return {t:'FINALE: THE PULASKI SKYWAY (JERSEY 5)', x:61, y:18};
   if(!owFlag('jg3')) return owFlag('jq3') ? ask('', owHas('rod') ? 'BRING TITO HIS ROD (BAYONNE) · OPENS THE BAYONNE BRIDGE' : 'FIND TITO’S FISHING ROD (HE SAID THE IRONBOUND RIVERBANK)') : ask('', 'JERSEY IS YOURS · TITO IN BAYONNE KNOWS A SHORTCUT HOME');
-  return {t:'JERSEY IS YOURS · PHILADELPHIA COMING SOON', x:null};
+  return {t:'JERSEY IS YOURS · THE TURNPIKE TO PHILADELPHIA IS OPEN (WEST SIDE OF ELIZABETH)', x:null};
 }
 function npcTalkJ(n){
   const w = W0RLD(), notB = id => !bOK(id);
@@ -6456,7 +6870,7 @@ function qInteractables(out){
   if(!owFlag('qg3') && !owHas('keys')) out.push({kind:'item', it:'keys', x:px(30), y:px(51), r:16, label:'PICK UP KEYS', name:'KEYS'});
   if(!owFlag('gloria') && !owHas('glasses')) out.push({kind:'item', it:'glasses', x:px(37), y:px(45), r:16, label:'PICK UP GLASSES', name:'READING GLASSES'});
 }
-const raceKey = () => curArea() === 'jersey' ? {best:'jrace', won:'jraceWon', name:'NEEK', id:'neek'} : curArea() === 'li' ? {best:'lrace', won:'lraceWon', name:'JADA', id:'jada'} : curArea() === 'staten' ? {best:'srace', won:'sraceWon', name:'RAE', id:'rae'} : curArea() === 'queens' ? {best:'qrace', won:'qraceWon', name:'ZEKE', id:'zeke'} : curArea() === 'brooklyn' ? {best:'brace', won:'braceWon', name:'TASHA', id:'tasha'} : {best:'race', won:'raceWon', name:'KENJI', id:'kenji'};
+const raceKey = () => curArea() === 'philly' ? {best:'prace', won:'praceWon', name:'TAY', id:'tay'} : curArea() === 'jersey' ? {best:'jrace', won:'jraceWon', name:'NEEK', id:'neek'} : curArea() === 'li' ? {best:'lrace', won:'lraceWon', name:'JADA', id:'jada'} : curArea() === 'staten' ? {best:'srace', won:'sraceWon', name:'RAE', id:'rae'} : curArea() === 'queens' ? {best:'qrace', won:'qraceWon', name:'ZEKE', id:'zeke'} : curArea() === 'brooklyn' ? {best:'brace', won:'braceWon', name:'TASHA', id:'tasha'} : {best:'race', won:'raceWon', name:'KENJI', id:'kenji'};
 const rivalWinKey = id => id === 'kenji' ? 'raceWon' : id === 'zeke' ? 'qraceWon' : id === 'tasha' ? 'braceWon' : id === 'rae' ? 'sraceWon' : id === 'jada' ? 'lraceWon' : id === 'neek' ? 'jraceWon' : id === 'sifu' ? 'champ' : id;
 function chestsToday(){
   const a = curArea(), base = CHEST_BASE[a] || 0;
@@ -6486,7 +6900,7 @@ const ChestLog = {
   st(){ if(!prog.chestF){ const old = (prog.chests && prog.chests.total) | 0, ids = []; for(let k = 0; k < Math.min(old, 20); k++) ids.push(k); for(let k = 0; k < Math.min(Math.max(0, old - 20), 20); k++) ids.push(100 + k); prog.chestF = {open:ids}; }
     return prog.chestF; },
   // v80: chests you opened before the spots moved still count for that city (ids 0-99 Bronx, 100+ Queens)
-  opened(c){ if(this.st().open.includes(c.i)) return true; const a = c.i >= 500 ? 'jersey' : c.i >= 400 ? 'li' : c.i >= 300 ? 'staten' : c.i >= 200 ? 'brooklyn' : c.i >= 100 ? 'queens' : 'bronx', cn = this.cityN(a); return cn.got >= cn.n; },
+  opened(c){ if(this.st().open.includes(c.i)) return true; const a = c.i >= 600 ? 'philly' : c.i >= 500 ? 'jersey' : c.i >= 400 ? 'li' : c.i >= 300 ? 'staten' : c.i >= 200 ? 'brooklyn' : c.i >= 100 ? 'queens' : 'bronx', cn = this.cityN(a); return cn.got >= cn.n; },
   cityN(a){ a = a || curArea(); const base = CHEST_BASE[a] || 0, n = (CHEST_SPOTS[a] || []).length; return {got:Math.min(n, this.st().open.filter(i => i >= base && i < base + 100).length), n}; } };
 // what's inside. Unlocks go to Jojo's: designs and paints you haven't got yet
 function chestLoot(c){
@@ -6578,6 +6992,15 @@ const SONGS = [
   {key:'journal',    city:'jersey', name:'U.N.I.T.Y. ON THE SQUARE',       file:'audio/j_journal.mp3', base:80, release:'2027-01-17', lvl:'journal'},
   {key:'pulaski',    city:'jersey', name:'SKYWAY STREETS',             file:'audio/j_pulaski.mp3', base:80, release:'2027-01-17', lvl:'pulaski'},
   {key:'j_100',      city:'jersey', name:'JERSEY’S FINEST',            file:'audio/j_bonus.mp3', base:130, release:'2027-01-17', need:() => cityPct('jersey') === 100 ? '' : 'COMPLETE JERSEY 100%'},
+  // v87: Philadelphia (DJ Jazzy Jeff city track; ?uestlove, Schoolly D and Code Money, Chuck Nice, Ruggedness, DJ Too Tuff, DJ Cash Money; a Lady B tribute bonus)
+  {key:'p_city',      city:'philly', name:'SUMMERTIME ON THE SCHUYLKILL', file:'audio/p_city.mp3', base:60, release:'2027-01-31', need:() => lvDone(JFINALE) ? '' : 'OPENS WITH PHILLY'},
+  {key:'southst',     city:'philly', name:'THE NEXT MOVEMENT ON SOUTH',   file:'audio/p_southst.mp3', base:80, release:'2027-01-31', lvl:'southst'},
+  {key:'fiftysecond', city:'philly', name:'SATURDAY NIGHT ON 52ND',       file:'audio/p_fiftysecond.mp3', base:80, release:'2027-01-31', lvl:'fiftysecond'},
+  {key:'brewery',     city:'philly', name:'GREATEST WALL ALIVE',          file:'audio/p_brewery.mp3', base:80, release:'2027-01-31', lvl:'brewery'},
+  {key:'fdr',         city:'philly', name:'RUGGED UNDER I-95',            file:'audio/p_fdr.mp3', base:80, release:'2027-01-31', lvl:'fdr'},
+  {key:'broadst',     city:'philly', name:'MY PART OF BROAD',             file:'audio/p_broadst.mp3', base:80, release:'2027-01-31', lvl:'broadst'},
+  {key:'lovepark',    city:'philly', name:'WHERE’S THE PARTY AT, LOVE PARK', file:'audio/p_lovepark.mp3', base:80, release:'2027-01-31', lvl:'lovepark'},
+  {key:'p_100',       city:'philly', name:'TO THE BEAT, PHILLY',          file:'audio/p_bonus.mp3', base:130, release:'2027-01-31', need:() => cityPct('philly') === 100 ? '' : 'COMPLETE PHILLY 100%'},
   {key:'l_city',     city:'li', name:'SIRENS OVER STRONG ISLAND',   file:'audio/li_city.mp3', base:60, release:'2027-01-03', need:() => lvDone(SIFINALE) ? '' : 'OPENS WITH LONG ISLAND'},
   {key:'hempstead',  city:'li', name:'BASEMENT AT THE COLLEGE STATION', file:'audio/li_hempstead.mp3', base:80, release:'2027-01-03', lvl:'hempstead'},
   {key:'roosevelt',  city:'li', name:'ROOSEVELT NOISE',             file:'audio/li_roosevelt.mp3', base:80, release:'2027-01-03', lvl:'roosevelt'},
@@ -6609,7 +7032,7 @@ const songItem = k => 'spc:song:' + k;
   add({id:'spc:walkman', store:'records', kind:'walkman', short:'WALKMAN', name:'WALKMAN', base:250, supply:1000, unique:true, desc:'Play any song you own while you ride the city. You need one before you can buy songs.'});
   for(const m of RIDE_MODELS) if(m.tier !== 'starter') add({id:'spc:ridem:' + m.id, store:'ridemkt', kind:'ridemkt', short:m.name, name:m.name + ' (RIDE PRICE)', base:TIERS[m.tier].price, desc:'Price of a ' + m.name + ' edition at the Bike Shop.'});
   for(const s of SONGS) add({id:songItem(s.key), store:'records', kind:'song', key:s.key, short:s.name, name:s.name, base:s.base, supply:500, unique:true, need:() => (songDropped(s) ? '' : songDropTxt(s)) || s.need() || (Inv.count('spc:walkman') ? '' : 'BUY A WALKMAN FIRST'),
-    desc:(s.release && !songDropped(s) ? 'NEW TRACK · ' + songDropTxt(s) + '. ' : '') + (s.lvl ? (s.city === 'queens' ? 'Queens ' : s.city === 'brooklyn' ? 'Brooklyn ' : s.city === 'staten' ? 'Staten Island ' : s.city === 'li' ? 'Long Island ' : s.city === 'jersey' ? 'Jersey ' : 'Level ') + LVNUM(lvIdx(s.lvl)) + ' track: ' + LEVELS[lvIdx(s.lvl)].name + '.' : s.key === 'city' ? 'The Bronx city track.' : s.key === 'q_city' ? 'The Queens city track.' : s.key === 'b_city' ? 'The Brooklyn city track.' : s.key === 's_city' ? 'The Staten Island city track.' : s.key === 'l_city' ? 'The Long Island city track.' : 'Bonus track. Record store only.')});
+    desc:(s.release && !songDropped(s) ? 'NEW TRACK · ' + songDropTxt(s) + '. ' : '') + (s.lvl ? (s.city === 'queens' ? 'Queens ' : s.city === 'brooklyn' ? 'Brooklyn ' : s.city === 'staten' ? 'Staten Island ' : s.city === 'li' ? 'Long Island ' : s.city === 'jersey' ? 'Jersey ' : s.city === 'philly' ? 'Philly ' : 'Level ') + LVNUM(lvIdx(s.lvl)) + ' track: ' + LEVELS[lvIdx(s.lvl)].name + '.' : s.key === 'city' ? 'The Bronx city track.' : s.key === 'q_city' ? 'The Queens city track.' : s.key === 'b_city' ? 'The Brooklyn city track.' : s.key === 's_city' ? 'The Staten Island city track.' : s.key === 'l_city' ? 'The Long Island city track.' : s.key === 'j_city' ? 'The Jersey city track.' : s.key === 'p_city' ? 'The Philly city track.' : 'Bonus track. Record store only.')});
 })();
 /* ---- % complete: per level and for the whole city (v72) ---- */
 const STRICT_TARGET = 5000;
@@ -6630,27 +7053,27 @@ const PCT_W = {s:42, mode:21, rival:10, job:11, stash:6, pizza:5, chest:5};
 const BAGEL_PPL = ['dooley', 'wes', 'skeet', 'skipper', 'nettie', 'bev', 'zay', 'jada', 'flex', 'kendu', 'sonny'];
 const HERO_PPL = ['deac', 'sifu', 'deckhand', 'captain', 'rose', 'rico', 'rae', 'nino', 'diamond', 'marco'];
 const PATTY_PPL = ['raheem', 'tina', 'okafor', 'gloria', 'shorty', 'zeke', 'nia', 'trey'];
-const LV_OF = a => a === 'jersey' ? JERSEY_LV : a === 'li' ? LI_LV : a === 'staten' ? STATEN_LV : a === 'brooklyn' ? BROOKLYN_LV : a === 'queens' ? QUEENS_LV : BRONX_LV;
+const LV_OF = a => a === 'philly' ? PHILLY_LV : a === 'jersey' ? JERSEY_LV : a === 'li' ? LI_LV : a === 'staten' ? STATEN_LV : a === 'brooklyn' ? BROOKLYN_LV : a === 'queens' ? QUEENS_LV : BRONX_LV;
 const AREA_LV = () => LV_OF(curArea());
 function cityTasks(area){
-  area = area || curArea(); const Q = area === 'queens', BK = area === 'brooklyn', SI = area === 'staten', LI = area === 'li', JY = area === 'jersey';
+  area = area || curArea(); const Q = area === 'queens', BK = area === 'brooklyn', SI = area === 'staten', LI = area === 'li', JY = area === 'jersey', PH = area === 'philly';
   const w = W0RLD(), out = [], d0 = id => (prog.done || {})[id] || {};
   for(const id of LV_OF(area)){ out.push({g:'s', lv:id, t:'S', ok:prog.best[id] === 'S'});
     for(const [m, t] of [['max', 'MAX'], ['meter', 'METER'], ['strict', 'STRICT']]) out.push({g:'mode', lv:id, t, ok:!!d0(id)[m]});
   }
-  for(const [k, t] of (JY ? [['kasey', 'KASE'], ['dub', 'DUB'], ['kash', 'KASH'], ['jraceWon', 'NEEK']] : LI ? [['flex', 'FLEX'], ['kendu', 'KENDU'], ['sonny', 'SONNY'], ['lraceWon', 'JADA']] : SI ? [['nino', 'NINO'], ['diamond', 'DIAMOND'], ['marco', 'MARCO'], ['sraceWon', 'RAE'], ['champ', 'H.O.R.S.E. CHAMPIONSHIP']] : BK ? [['kev', 'KEV'], ['lisa', 'LISA'], ['duke', 'DUKE'], ['braceWon', 'TASHA']] : Q ? [['nia', 'NIA'], ['trey', 'TREY'], ['mook', 'MOOK'], ['qraceWon', 'ZEKE']] : [['lola', 'LOLA'], ['mia', 'MIA'], ['dre', 'DRE'], ['raceWon', 'KENJI']])) out.push({g:'rival', t, ok:!!w.ch[k]});
+  for(const [k, t] of (PH ? [['rell', 'RELL'], ['niecy', 'NIECY'], ['boogie', 'BOOGIE'], ['praceWon', 'TAY']] : JY ? [['kasey', 'KASE'], ['dub', 'DUB'], ['kash', 'KASH'], ['jraceWon', 'NEEK']] : LI ? [['flex', 'FLEX'], ['kendu', 'KENDU'], ['sonny', 'SONNY'], ['lraceWon', 'JADA']] : SI ? [['nino', 'NINO'], ['diamond', 'DIAMOND'], ['marco', 'MARCO'], ['sraceWon', 'RAE'], ['champ', 'H.O.R.S.E. CHAMPIONSHIP']] : BK ? [['kev', 'KEV'], ['lisa', 'LISA'], ['duke', 'DUKE'], ['braceWon', 'TASHA']] : Q ? [['nia', 'NIA'], ['trey', 'TREY'], ['mook', 'MOOK'], ['qraceWon', 'ZEKE']] : [['lola', 'LOLA'], ['mia', 'MIA'], ['dre', 'DRE'], ['raceWon', 'KENJI']])) out.push({g:'rival', t, ok:!!w.ch[k]});
   // city jobs count when they're finished
-  for(const [ok, t] of (JY ? [[owFlag('jg1'), 'MS. CARMEN'], [owFlag('jg2'), 'OLD MAN EARL'], [owFlag('jg3'), 'TITO'], [owFlag('odette'), 'MS. ODETTE']] : LI ? [[owFlag('lg1'), 'DJ WES'], [owFlag('lg2'), 'SKEETER'], [owFlag('lg3'), 'THE SKIPPER'], [owFlag('nettie'), 'MS. NETTIE'], [owFlag('bev'), 'COACH BEV']] : SI ? [[owFlag('sg1'), 'DECKHAND JOE'], [owFlag('sg2'), 'THE OLD CAPTAIN'], [owFlag('rose'), 'MS. ROSE']] : BK ? [[owFlag('bg1'), 'BIG RAY'], [owFlag('bg2'), 'OLD WILLIE'], [owFlag('bg3'), 'KAZ'], [owFlag('vi'), 'AUNT VI']] : Q ? [[owFlag('qg1'), 'RAHEEM'], [owFlag('qg2'), 'TINA'], [owFlag('qg3'), 'OKAFOR'], [owFlag('gloria'), 'GLORIA']] : [[owFlag('g1'), 'TONY'], [owFlag('q2d'), 'ROSA'], [owFlag('g2'), 'CONCOURSE YARD GATE'], [owFlag('g3'), 'SAL'], [owFlag('pearl'), 'PEARL']])) out.push({g:'job', t, ok:!!ok});
+  for(const [ok, t] of (PH ? [[owFlag('pg1'), 'COACH HANK'], [owFlag('pg2'), 'MS. PAT'], [owFlag('pg3'), 'NATE'], [owFlag('juanita'), 'MS. JUANITA']] : JY ? [[owFlag('jg1'), 'MS. CARMEN'], [owFlag('jg2'), 'OLD MAN EARL'], [owFlag('jg3'), 'TITO'], [owFlag('odette'), 'MS. ODETTE']] : LI ? [[owFlag('lg1'), 'DJ WES'], [owFlag('lg2'), 'SKEETER'], [owFlag('lg3'), 'THE SKIPPER'], [owFlag('nettie'), 'MS. NETTIE'], [owFlag('bev'), 'COACH BEV']] : SI ? [[owFlag('sg1'), 'DECKHAND JOE'], [owFlag('sg2'), 'THE OLD CAPTAIN'], [owFlag('rose'), 'MS. ROSE']] : BK ? [[owFlag('bg1'), 'BIG RAY'], [owFlag('bg2'), 'OLD WILLIE'], [owFlag('bg3'), 'KAZ'], [owFlag('vi'), 'AUNT VI']] : Q ? [[owFlag('qg1'), 'RAHEEM'], [owFlag('qg2'), 'TINA'], [owFlag('qg3'), 'OKAFOR'], [owFlag('gloria'), 'GLORIA']] : [[owFlag('g1'), 'TONY'], [owFlag('q2d'), 'ROSA'], [owFlag('g2'), 'CONCOURSE YARD GATE'], [owFlag('g3'), 'SAL'], [owFlag('pearl'), 'PEARL']])) out.push({g:'job', t, ok:!!ok});
   for(const st of AREAS[area].stash) out.push({g:'stash', t:'STASH', ok:w.stash.includes(st.id)});
   for(const n of DPPL(area)) out.push({g:'pizza', t:n.toUpperCase(), ok:!!w.f[DPRE(area) + n]});
   { const cn = ChestLog.cityN(area); for(let k = 0; k < cn.n; k++) out.push({g:'chest', t:'CHEST', ok:k < cn.got}); }
   return out;
 }
 // delivery job wording per city (v78): the most realistic run for the area, repeats allowed
-const DELIV_W = {bronx:{one:'PIZZA', many:'PIZZAS', run:'PIZZA RUN', verb:'DELIVER THE PIZZA TO '}, queens:{one:'PATTY', many:'PATTY RUNS', run:'PATTY RUN', verb:'RUN THESE PATTIES TO '}, brooklyn:{one:'ROTI', many:'ROTI RUNS', run:'ROTI RUN', verb:'RUN THIS ROTI TO '}, staten:{one:'HERO', many:'HERO RUNS', run:'HERO RUN', verb:'RUN THIS HERO TO '}, li:{one:'BAGEL', many:'BAGEL RUNS', run:'BAGEL RUN', verb:'RUN THESE BAGELS TO '}, jersey:{one:'HOT DOG', many:'HOT DOG RUNS', run:'HOT DOG RUN', verb:'RUN THESE HOT DOGS TO '}};
+const DELIV_W = {bronx:{one:'PIZZA', many:'PIZZAS', run:'PIZZA RUN', verb:'DELIVER THE PIZZA TO '}, queens:{one:'PATTY', many:'PATTY RUNS', run:'PATTY RUN', verb:'RUN THESE PATTIES TO '}, brooklyn:{one:'ROTI', many:'ROTI RUNS', run:'ROTI RUN', verb:'RUN THIS ROTI TO '}, staten:{one:'HERO', many:'HERO RUNS', run:'HERO RUN', verb:'RUN THIS HERO TO '}, li:{one:'BAGEL', many:'BAGEL RUNS', run:'BAGEL RUN', verb:'RUN THESE BAGELS TO '}, jersey:{one:'HOT DOG', many:'HOT DOG RUNS', run:'HOT DOG RUN', verb:'RUN THESE HOT DOGS TO '}, philly:{one:'CHEESESTEAK', many:'STEAK RUNS', run:'STEAK RUN', verb:'RUN THESE STEAKS TO '}};
 const DELIV = a => DELIV_W[a || curArea()] || DELIV_W.bronx;
-const DPRE = a => ({jersey:'hd_', li:'bg_', staten:'hr_', brooklyn:'rt_', queens:'pt_'})[a || curArea()] || 'pz_';
-const DPPL = a => ({jersey:HOTDOG_PPL, li:BAGEL_PPL, staten:HERO_PPL, brooklyn:ROTI_PPL, queens:PATTY_PPL})[a || curArea()] || PIZZA_PPL;
+const DPRE = a => ({philly:'ck_', jersey:'hd_', li:'bg_', staten:'hr_', brooklyn:'rt_', queens:'pt_'})[a || curArea()] || 'pz_';
+const DPPL = a => ({philly:STEAK_PPL, jersey:HOTDOG_PPL, li:BAGEL_PPL, staten:HERO_PPL, brooklyn:ROTI_PPL, queens:PATTY_PPL})[a || curArea()] || PIZZA_PPL;
 function cityPct(area){ const c = cityTasks(area); let sum = 0; for(const g in PCT_W){ const it = c.filter(x => x.g === g); if(it.length) sum += PCT_W[g]*it.filter(x => x.ok).length/it.length; } return Math.floor(sum + 1e-6); }
 const bronxPctHtml = () => { const a = (LEVEL && LEVEL.area) || 'bronx'; return `<span>${AREA_TITLE[a] || 'The Bronx'}</span><b>${cityPct(a)}% complete</b>`; };
 // the checklist on the city map: one line per level and per group
@@ -6723,13 +7146,14 @@ function storeUse(it){
 }
 const STORE_INFO = {
   market:{eyebrow:'World 1 · prices follow demand', title:'Market', back:'Back outside'},
-  jojo:{get eyebrow(){ return curArea() === 'jersey' ? 'Brick City Supply · Jersey' : curArea() === 'li' ? 'Strong Island Supply · Long Island' : curArea() === 'staten' ? 'Shaolin Spray · Staten Island' : curArea() === 'brooklyn' ? 'Kings County Cans · Brooklyn' : curArea() === 'queens' ? 'Phun Factory Supply · Queens' : 'Jojo’s Cans · the alley'; }, title:'Designs and paint', get back(){ return curArea() === 'li' ? 'Back to Zay' : curArea() === 'staten' ? 'Back to Rico' : curArea() === 'brooklyn' ? 'Back to Smoke' : curArea() === 'queens' ? 'Back to Dez' : 'Back to Jojo'; }},
+  jojo:{get eyebrow(){ return curArea() === 'philly' ? 'Wickid Supply · Philly' : curArea() === 'jersey' ? 'Brick City Supply · Jersey' : curArea() === 'li' ? 'Strong Island Supply · Long Island' : curArea() === 'staten' ? 'Shaolin Spray · Staten Island' : curArea() === 'brooklyn' ? 'Kings County Cans · Brooklyn' : curArea() === 'queens' ? 'Phun Factory Supply · Queens' : 'Jojo’s Cans · the alley'; }, title:'Designs and paint', get back(){ return curArea() === 'philly' ? 'Back to Spike' : curArea() === 'jersey' ? 'Back to Teez' : curArea() === 'li' ? 'Back to Zay' : curArea() === 'staten' ? 'Back to Rico' : curArea() === 'brooklyn' ? 'Back to Smoke' : curArea() === 'queens' ? 'Back to Dez' : 'Back to Jojo'; }},
   bike:{eyebrow:'Sal’s Bike Shop', title:'Ride editions', back:'Back to the shop'},
   clothes:{eyebrow:'Fresh Kicks · shops row', title:'Clothes and kicks', back:'Back outside'},
-  records:{get eyebrow(){ return curArea() === 'jersey' ? 'Brick City Records · Jersey tracks' : curArea() === 'li' ? 'Spectrum Sounds · Long Island tracks' : curArea() === 'staten' ? 'Shaolin Sounds · Staten Island tracks' : curArea() === 'brooklyn' ? 'Fulton St Records · Brooklyn tracks' : curArea() === 'queens' ? 'Jamaica Ave Records · Queens tracks' : 'Boogie Down Records · Bronx tracks'; }, title:'Records', back:'Back outside'}
+  records:{get eyebrow(){ return curArea() === 'philly' ? 'The Funk Box · Philly tracks' : curArea() === 'jersey' ? 'Brick City Records · Jersey tracks' : curArea() === 'li' ? 'Spectrum Sounds · Long Island tracks' : curArea() === 'staten' ? 'Shaolin Sounds · Staten Island tracks' : curArea() === 'brooklyn' ? 'Fulton St Records · Brooklyn tracks' : curArea() === 'queens' ? 'Jamaica Ave Records · Queens tracks' : 'Boogie Down Records · Bronx tracks'; }, title:'Records', back:'Back outside'}
 };
 let STORE = 'market';
-function recordsEnter(){ const w = W0RLD(); if(curArea() === 'jersey'){ if(w.f.recordsJ) return openStore('records'); w.f.recordsJ = 1; saveProg(); return say('DJ AT THE COUNTER', ['BRICK CITY RECORDS. JERSEY TRACKS ONLY. NEWARK, EAST ORANGE, ILLTOWN, JERSEY CITY. ALL OF IT.', 'THE NEW SET DROPS 17 JANUARY.'], null, () => openStore('records')); }
+function recordsEnter(){ const w = W0RLD(); if(curArea() === 'philly'){ if(w.f.recordsP) return openStore('records'); w.f.recordsP = 1; saveProg(); return say('DJ AT THE COUNTER', ['THE FUNK BOX. PHILLY TRACKS ONLY. WEST, NORTH, SOUTH, ALL OF IT.', 'THE NEW SET DROPS 31 JANUARY.'], null, () => openStore('records')); }
+  if(curArea() === 'jersey'){ if(w.f.recordsJ) return openStore('records'); w.f.recordsJ = 1; saveProg(); return say('DJ AT THE COUNTER', ['BRICK CITY RECORDS. JERSEY TRACKS ONLY. NEWARK, EAST ORANGE, ILLTOWN, JERSEY CITY. ALL OF IT.', 'THE NEW SET DROPS 17 JANUARY.'], null, () => openStore('records')); }
   if(curArea() === 'li'){ if(w.f.recordsL) return openStore('records'); w.f.recordsL = 1; saveProg(); return say('DJ AT THE COUNTER', ['SPECTRUM SOUNDS. LONG ISLAND TRACKS ONLY.', 'THE NEW SET DROPS 3 JANUARY.'], null, () => openStore('records')); }
   if(curArea() === 'staten'){ if(w.f.recordsS) return openStore('records'); w.f.recordsS = 1; saveProg(); return say('LIL KUNG', ['SHAOLIN SOUNDS. ISLAND TRACKS ONLY.', 'THE NEW SET DROPS 27 DECEMBER. YOU KNOW HOW THIS WORKS.'], null, () => openStore('records')); }
   const fk = curArea() === 'brooklyn' ? 'recordsB' : curArea() === 'queens' ? 'recordsQ' : 'records';
@@ -6752,14 +7176,14 @@ function pedsInit(){
   let tries = 0;
   while(OW_PEDS.length < 28 && tries++ < 4000){ const tx = (r()*OWW)|0, ty = (r()*OWH)|0; if(!PED_OK.has(tAt(tx, ty)) || owSolidTile(tx, ty)) continue;
     if(tx > 52 && ty < 23) continue; // not inside the projects
-    const lk = {v:2, skin:pedSkin(r, curArea() === 'jersey' ? 'JERSEY' : curArea() === 'li' ? 'LI' : curArea() === 'staten' ? 'STATEN' : curArea() === 'brooklyn' ? 'BROOKLYN' : curArea() === 'queens' ? qRegion(tx, ty) : 'BRONX'), hair:(r()*4)|0, hairC:(r()*6)|0, top:(r()*6)|0, topC:(r()*14)|0, bot:(r()*5)|0, botC:(r()*14)|0, shoe:(r()*5)|0, shoeC:(r()*14)|0, hat:r() < .6 ? 0 : 2 + ((r()*4)|0), hatC:(r()*14)|0, ride:0, rm:0};
+    const lk = {v:2, skin:pedSkin(r, curArea() === 'philly' ? 'PHILLY' : curArea() === 'jersey' ? 'JERSEY' : curArea() === 'li' ? 'LI' : curArea() === 'staten' ? 'STATEN' : curArea() === 'brooklyn' ? 'BROOKLYN' : curArea() === 'queens' ? qRegion(tx, ty) : 'BRONX'), hair:(r()*4)|0, hairC:(r()*6)|0, top:(r()*6)|0, topC:(r()*14)|0, bot:(r()*5)|0, botC:(r()*14)|0, shoe:(r()*5)|0, shoeC:(r()*14)|0, hat:r() < .6 ? 0 : 2 + ((r()*4)|0), hatC:(r()*14)|0, ride:0, rm:0};
     if(r() < .45){ lk.body = 1; lk.hair = [3, 4, 5, 2][(r()*4)|0]; } pedEra(lk, r);
     OW_PEDS.push({x:px(tx), y:px(ty), dir:(r()*4)|0, sp:18 + r()*14, f:r()*4, hop:0, rl:resolveLook(lk), carry:r() < .2 ? ['#ff3b4e','#ffd23f','#2ec4b6','#f4f1ea'][(r()*4)|0] : null, wait:0}); }
 }
 // v78: who's on the street matches the borough in its hip hop golden era, weighted to the hip hop community.
 // Checked against the 1990 census (Bronx 31% Black, 44% Hispanic; Queens 20% Black, 20% Hispanic, 12% Asian) and leaned to the scene.
 // Mix per district: [Black, Latino, white, Asian]. Skin tones are a rough spread, people vary
-const PED_MIX = {JERSEY:[.58, .26, .13, .03], LI:[.5, .2, .25, .05], STATEN:[.42, .22, .31, .05], BROOKLYN:[.56, .26, .13, .05], BRONX:[.46, .44, .07, .03], QUEENSBRIDGE:[.66, .2, .08, .06], CORONA:[.26, .5, .1, .14], 'PHUN FACTORY':[.4, .3, .18, .12], 'FLUSHING MEADOWS':[.25, .2, .15, .4], DEFAULT_Q:[.62, .2, .1, .08]};
+const PED_MIX = {PHILLY:[.62, .12, .2, .06], JERSEY:[.58, .26, .13, .03], LI:[.5, .2, .25, .05], STATEN:[.42, .22, .31, .05], BROOKLYN:[.56, .26, .13, .05], BRONX:[.46, .44, .07, .03], QUEENSBRIDGE:[.66, .2, .08, .06], CORONA:[.26, .5, .1, .14], 'PHUN FACTORY':[.4, .3, .18, .12], 'FLUSHING MEADOWS':[.25, .2, .15, .4], DEFAULT_Q:[.62, .2, .1, .08]};
 function pedSkin(r, reg){ const m = PED_MIX[reg] || (reg === 'BRONX' ? PED_MIX.BRONX : PED_MIX.DEFAULT_Q); let v = r(), g = 0; while(g < 3 && v > m[g]){ v -= m[g]; g++; }
   const pick = [[2, 3, 3, 4, 4], [1, 2, 2, 3], [0, 0, 1], [0, 1, 1]][g]; return pick[(r()*pick.length)|0]; }
 // era style: some locals wear their city's classics (fixed colourways)
@@ -6882,7 +7306,7 @@ function navTarget(){ if(OW.race && OW.race.pts && OW.race.pts[OW.race.i]){ cons
   const ob = owObjective(); if(ob.del || !OW.dest) return ob; return {t:'WAYPOINT: ' + OW.dest.t, x:OW.dest.x, y:OW.dest.y, dest:true}; }
 const ROUTE_COL = () => OW.race ? '#33e0ff' : OW.dest && !OW.del ? '#f878f8' : '#f8b800';
 // the main job is always the next level. When that level is locked, it's the step that opens it, and it says so
-function owObjective(){ if(curArea() === 'jersey') return owObjectiveJ(); if(curArea() === 'queens') return owObjectiveQ(); if(curArea() === 'brooklyn') return owObjectiveB(); if(curArea() === 'staten') return owObjectiveS(); if(curArea() === 'li') return owObjectiveL(); const ob = owObjective0(); if(ob.del) return ob;
+function owObjective(){ if(curArea() === 'philly') return owObjectiveP(); if(curArea() === 'jersey') return owObjectiveJ(); if(curArea() === 'queens') return owObjectiveQ(); if(curArea() === 'brooklyn') return owObjectiveB(); if(curArea() === 'staten') return owObjectiveS(); if(curArea() === 'li') return owObjectiveL(); const ob = owObjective0(); if(ob.del) return ob;
   // a level you skipped (level skip item) is still a job: the earliest one comes first
   for(const e of OW_ENTRIES){ if(prog.skipped[e.lvl] && !prog.best[e.lvl]){ const i = lvIdx(e.lvl); return {t:'GO BACK AND BEAT LEVEL ' + LVNUM(i) + ': ' + LEVELS[i].name + ' (SKIPPED)', x:e.x, y:e.y}; } }
   if(ob.x == null || !lvDone('spc')) return ob;
@@ -6909,7 +7333,7 @@ function owObjective0(){
 function npcTalk(n){
   const w = W0RLD();
   if(!(OW.del && OW.del.to === n.id) && credNameGate(n)) return;
-  if(OW.del && OW.del.to === n.id){ const t = OW.del; OW.del = null; w.dels++; w.f[DPRE() + n.id] = 1; saveProg(); say(n.name, [curArea() === 'jersey' ? 'DOM\u2019S HOT DOGS! PEPPERS AND ONIONS AND EVERYTHING. BRICK CITY’S FINEST.' : curArea() === 'li' ? 'MIKEY B\u2019S EVERYTHING BAGELS. STILL WARM. THAT MAN IS AN ARTIST.' : curArea() === 'staten' ? 'ANGIE\u2019S CHICKEN PARM? STILL HOT. SHE NEVER MISSES.' : curArea() === 'brooklyn' ? 'MS. DEE\u2019S ROTI! STILL STEAMING. TELL HER SHE\u2019S THE BEST ON ATLANTIC.' : curArea() === 'queens' ? 'MISS JUNE SENT YOU? BLESS HER. STILL HOT TOO. TELL HER I SAID THANK YOU.' : 'PIZZA! STILL HOT. TELL VINNIE HE’S THE MAN.']); if(t.first) reward(50, 'FIRST DELIVERY', ('dl:' + curArea() + ':' + n.id).toLowerCase().replace(/[^a-z0-9_:\-]/g, '')); else reward(10, 'DELIVERY'); dailyEvent('deliver', 1); return; } // v85: first drop to each customer pays once, repeats pay 10
+  if(OW.del && OW.del.to === n.id){ const t = OW.del; OW.del = null; w.dels++; w.f[DPRE() + n.id] = 1; saveProg(); say(n.name, [curArea() === 'philly' ? 'JOEY\u2019S STEAKS! WIT, STILL HOT. THAT\u2019S A PHILLY BREAKFAST, JAWN.' : curArea() === 'jersey' ? 'DOM\u2019S HOT DOGS! PEPPERS AND ONIONS AND EVERYTHING. BRICK CITY’S FINEST.' : curArea() === 'li' ? 'MIKEY B\u2019S EVERYTHING BAGELS. STILL WARM. THAT MAN IS AN ARTIST.' : curArea() === 'staten' ? 'ANGIE\u2019S CHICKEN PARM? STILL HOT. SHE NEVER MISSES.' : curArea() === 'brooklyn' ? 'MS. DEE\u2019S ROTI! STILL STEAMING. TELL HER SHE\u2019S THE BEST ON ATLANTIC.' : curArea() === 'queens' ? 'MISS JUNE SENT YOU? BLESS HER. STILL HOT TOO. TELL HER I SAID THANK YOU.' : 'PIZZA! STILL HOT. TELL VINNIE HE’S THE MAN.']); if(t.first) reward(50, 'FIRST DELIVERY', ('dl:' + curArea() + ':' + n.id).toLowerCase().replace(/[^a-z0-9_:\-]/g, '')); else reward(10, 'DELIVERY'); dailyEvent('deliver', 1); return; } // v85: first drop to each customer pays once, repeats pay 10
   switch(n.id){
     case 'tony':
       if(owFlag('g1')) return say(n.name, ['THE COURTS ARE PAST THE TOWERS. BIG MIKE RUNS THINGS IN THERE.']);
@@ -6946,7 +7370,7 @@ function npcTalk(n){
     case 'mia': if(!lvDone('proj')) return say(n.name, ['RIDE THE COURTS IN THE BRONX RIVER HOUSES FIRST. THEN I’LL TEST YOUR COMBOS ON THEM.']);
       return say(n.name, ['COMBO METER ON THE COURTS. KEEP IT ALIVE AND GET 4,000.'], [{t:'LET’S GO', fn:() => wagerAsk(n.name, () => startScoreCh('mia', 'proj', 'meter', 4000))}, {t:'NOT NOW', fn:null}]);
     case 'dre': return say(n.name, ['H.O.R.S.E. ON THE COURTS LEVEL. FIRST TO SPELL IT LOSES.'], [{t:'PLAY', fn:() => wagerAsk(n.name, startCpuHorse)}, {t:'NOT NOW', fn:null}]);
-    default: return curArea() === 'jersey' ? npcTalkJ(n) : curArea() === 'li' ? npcTalkL(n) : curArea() === 'staten' ? npcTalkS(n) : curArea() === 'brooklyn' ? npcTalkB(n) : npcTalkQ(n);
+    default: return curArea() === 'philly' ? npcTalkP(n) : curArea() === 'jersey' ? npcTalkJ(n) : curArea() === 'li' ? npcTalkL(n) : curArea() === 'staten' ? npcTalkS(n) : curArea() === 'brooklyn' ? npcTalkB(n) : npcTalkQ(n);
   }
 }
 function doorEnter(d){
@@ -6958,6 +7382,7 @@ function doorEnter(d){
   if(d.id === 'deli') return deliShop();
   if(d.id === 'bagel') return bagelShop();
   if(d.id === 'hotdog') return hotdogShop();
+  if(d.id === 'steaks') return steakShop();
   if(d.id === 'bodega' && curArea() === 'brooklyn'){ const fuse = false, drink = false;
     const ch = [].concat(fuse ? [{t:'BUY A FUSE · 30 COINS', fn:() => { if(Wallet.debit(30, 'shop')){ owGive('fuse'); toast('GOT A FUSE · -30 COINS'); } else say('BODEGA', ['YOU GOT ' + Wallet.balance() + ' COINS. RIDE A LEVEL AND COME BACK.']); }}] : [])
       .concat(drink ? [{t:'BUY A COLD DRINK · 10 COINS', fn:() => { if(Wallet.debit(10, 'shop')){ owGive('soda'); toast('GOT A COLD DRINK · -10 COINS'); } else say('BODEGA', ['YOU GOT ' + Wallet.balance() + ' COINS. RIDE A LEVEL AND COME BACK.']); }}] : []);
@@ -6997,7 +7422,7 @@ function clothesEnter(){ const w = W0RLD(); if(!w.f.kicks){ w.f.kicks = 1; saveP
 /* ---- side bets with the rivals: stake coins, win double ---- */
 // side bets go up with every new area of the map
 // greater New York (Jersey included) stays 25/50/100; the first raise comes with the first area outside it
-const AREA_BETS = {bronx:[25, 50, 100], queens:[25, 50, 100], brooklyn:[25, 50, 100], staten:[25, 50, 100], li:[25, 50, 100], jersey:[25, 50, 100]};
+const AREA_BETS = {bronx:[25, 50, 100], queens:[25, 50, 100], brooklyn:[25, 50, 100], staten:[25, 50, 100], li:[25, 50, 100], jersey:[25, 50, 100], philly:[50, 100, 200]};
 const curArea = () => OW.area || 'bronx', betSizes = () => AREA_BETS[curArea()] || AREA_BETS.bronx;
 // v79: each rival takes one bet from you a day, win or lose
 function betUsed(name){ const w = W0RLD(), d = dayKey(); if(!w.betDay || w.betDay.d !== d) w.betDay = {d, n:[]}; return w.betDay.n.includes(name); }
@@ -7032,7 +7457,7 @@ function challengeResult(sc){ if(!CH) return ''; const c = CH, w = W0RLD(), won 
   if(won){ w.ch[c.id] = 1; saveProg(); } // v85: the side bet is the only pay
   const bs = betSettle(won); if(won && c.id === 'flex') setTimeout(() => toast('WORD GOT DOWN NASSAU ROAD · ROOSEVELT IS OPEN'), 1200); if(won && c.id === 'nino') setTimeout(() => toast('WORD GOT DOWN THE HILL · STAPLETON IS OPEN'), 1200); if(won && c.id === 'kasey') setTimeout(() => toast('WORD GOT UP TO EAST ORANGE · ILLTOWN IS OPEN'), 1200);
   const cn = (OW_NPCS.find(q => q.id === c.id) || {name:c.id.toUpperCase()}).name; return `<span>${cn.charAt(0) + cn.slice(1).toLowerCase()}’s challenge (${fmt(c.target)})</span><b>${won ? 'BEATEN' : 'MISSED'}</b>` + (bs ? `<span>Side bet</span><b>${bs}</b>` : ''); }
-const HORSE_RIVAL = () => HO.champ ? CHAMP_FIELD[HO.champ.round] : curArea() === 'jersey' ? {id:'kash', name:'KASH', lvl:'newark', look:KASH_LOOK} : curArea() === 'li' ? {id:'sonny', name:'SONNY', lvl:'hempstead', look:SONNY_LOOK} : curArea() === 'staten' ? {id:'marco', name:'MARCO', lvl:'parkhill', look:MARCO_LOOK} : curArea() === 'brooklyn' ? {id:'duke', name:'DUKE', lvl:'marcy', look:DUKE_LOOK} : curArea() === 'queens' ? {id:'mook', name:'MOOK', lvl:'qb', look:MOOK_LOOK} : {id:'dre', name:'DRE', lvl:'proj', look:DRE_LOOK};
+const HORSE_RIVAL = () => HO.champ ? CHAMP_FIELD[HO.champ.round] : curArea() === 'philly' ? {id:'boogie', name:'BOOGIE', lvl:'fiftysecond', look:BOOGIE_LOOK} : curArea() === 'jersey' ? {id:'kash', name:'KASH', lvl:'newark', look:KASH_LOOK} : curArea() === 'li' ? {id:'sonny', name:'SONNY', lvl:'hempstead', look:SONNY_LOOK} : curArea() === 'staten' ? {id:'marco', name:'MARCO', lvl:'parkhill', look:MARCO_LOOK} : curArea() === 'brooklyn' ? {id:'duke', name:'DUKE', lvl:'marcy', look:DUKE_LOOK} : curArea() === 'queens' ? {id:'mook', name:'MOOK', lvl:'qb', look:MOOK_LOOK} : {id:'dre', name:'DRE', lvl:'proj', look:DRE_LOOK};
 // v83: the Shaolin H.O.R.S.E. championship at the ferry. Eight riders, three rounds, one jacket
 const CHAMP_FIELD = [
   {id:'ch_qf', name:'TONE', lvl:'ferry', look:{v:2, name:'TONE', skin:2, hair:0, hairC:1, top:0, topC:11, bot:2, botC:9, shoe:1, shoeC:4, hat:2, hatC:11, ride:0, rm:4}, round:'QUARTER-FINAL'},
@@ -7101,9 +7526,10 @@ function cpuHorseEnd(w){ cpuRideDone(); HO.cpu = false; CH = null; if(HO.champ) 
 /* ---- enter / leave ---- */
 function areaTravel(a, at){ const from = curArea(); owSetArea(a); const p0 = AREAS[a][at || 'bridgeIn'] || AREAS[a].bridgeIn; void from; OW.x = px(p0[0]); OW.y = px(p0[1]) + 8; owRender(); owUnstick(); OW.vx = OW.vy = 0; owRender(); const w = W0RLD(); w.x = Math.round(OW.x); w.y = Math.round(OW.y); saveProg();
   for(const gd of OW_GUARDS){ gd.st = 'patrol'; gd.heat = 0; gd.i = 1; gd.x = px(gd.path[0][0]); gd.y = px(gd.path[0][1]); }
-  banner = {text:AREA_NAMES[a], sub:a === 'jersey' ? 'WELCOME TO BRICK CITY' : a === 'li' ? 'WELCOME TO STRONG ISLAND' : a === 'queens' ? 'WELCOME TO QUEENS' : a === 'brooklyn' ? 'WELCOME TO BROOKLYN' : a === 'staten' ? 'WELCOME TO SHAOLIN' : 'BACK IN THE BOOGIE DOWN', t:2.4, good:true}; OW.region = ''; toast(AREA_NAMES[a]);
+  banner = {text:AREA_NAMES[a], sub:a === 'philly' ? 'WELCOME TO PHILLY' : a === 'jersey' ? 'WELCOME TO BRICK CITY' : a === 'li' ? 'WELCOME TO STRONG ISLAND' : a === 'queens' ? 'WELCOME TO QUEENS' : a === 'brooklyn' ? 'WELCOME TO BROOKLYN' : a === 'staten' ? 'WELCOME TO SHAOLIN' : 'BACK IN THE BOOGIE DOWN', t:2.4, good:true}; OW.region = ''; toast(AREA_NAMES[a]);
   if(a === 'brooklyn' && !owFlag('bwelcome')){ owSetFlag('bwelcome'); say('PREACH', ['WELCOME TO BROOKLYN. YOU MADE IT DOWN FROM QUEENS.', 'MARCY IS RIGHT THERE, EAST OF THE AVENUE. START THERE.', 'BROOKLYN IS TOUGHER. SOME DOORS HERE WANT A B OR BETTER ON THE LEVEL BEFORE IT, SOME WANT A FAVOUR.']); }
   if(OW.trip) setTimeout(() => tripStep(false), 50);
+  if(a === 'philly' && !owFlag('pwelcome')){ owSetFlag('pwelcome'); say('MISS GERRI', ['YOU CAME OVER THE BRIDGE? WELCOME TO PHILLY, JAWN. THIS IS OLD CITY.', 'SOUTH STREET FIRST. DOWN THE RIVER AND WEST.', 'SAME AS JERSEY: NOBODY HERE DRAWS YOU A MAP TO PEOPLE. THEY TELL YOU WHERE, YOU GO FIND IT.']); }
   if(a === 'jersey' && !owFlag('jwelcome')){ owSetFlag('jwelcome'); say('UNCLE CLYDE', ['YOU CAME OVER THE GOETHALS? WELCOME TO JERSEY. THIS IS ELIZABETH.', 'NEWARK IS UP GROVE STREET. BRICK CITY FIRST.', 'ONE THING: OUT HERE NOBODY DRAWS YOU A MAP TO PEOPLE. THEY TELL YOU WHERE, YOU GO FIND IT. THE PIN ON YOUR MAP IS FOR LEVELS AND RUNS ONLY.']); }
   if(a === 'li' && !owFlag('lwelcome')){ owSetFlag('lwelcome'); say('DOOLEY', ['YOU RODE THE L.I.E. OUT FROM QUEENS? WELCOME TO STRONG ISLAND.', 'HEMPSTEAD IS RIGHT HERE. THE COLLEGE STATION IS WHERE IT ALL GOT LOUD.', 'SAME RULES AS THE ISLAND BEFORE: SOME DOORS WANT A B OR BETTER, SOME A FAVOUR OR A WIN. AND THE SKIPPER AT THE MARINA HAS A JET SKI FOR WHOEVER EARNS IT.']); }
   if(a === 'staten' && !owFlag('swelcome')){ owSetFlag('swelcome'); say('DEAC', ['YOU CAME OVER THE VERRAZZANO? RESPECT. WELCOME TO STATEN ISLAND.', 'PARK HILL IS UP OFF VICTORY BOULEVARD. START THERE.', 'OUT HERE SOME DOORS OPEN WITH A FAVOUR, AND SOME OPEN WHEN YOU BEAT SOMEBODY. YOU\u2019LL SEE.']); }
@@ -7128,6 +7554,7 @@ const hasJet = () => owFlag('jetski');
 // v85: jet ski docks. The jet ski only goes in (and comes out) at a dock, and only on the water that dock serves.
 // Each water body is its own zone, so a dock is a gate: it can want a flag, cred or a city unlock (need)
 const DOCK_AT = {bronx:[{x:71, y:18, name:'EAST RIVER DOCK'}], queens:[{x:7, y:14, name:'POPS\u2019 DOCK'}], brooklyn:[{x:5, y:30, name:'RED HOOK DOCK'}], staten:[{x:71, y:8, name:'ST. GEORGE DOCK'}], li:[{x:60, y:41, name:'THE MARINA'}],
+  philly:[{x:25, y:4, name:'BOATHOUSE ROW'}, {x:72, y:26, name:'PENN’S LANDING'}],
   jersey:[{x:55, y:22, name:'IRONBOUND DOCK'}, {x:69, y:45, name:'BAYONNE DOCK'}, {x:63, y:44, name:'PORT NEWARK DOCK', need:'jg1'}]};
 let DOCKS = [], WBODY = null, OVER = null;
 /* v86: a bridge over water is an overpass. Water runs under it, so the jet ski rides under bridges.
@@ -7171,6 +7598,7 @@ function owInteractables(){
   if(curArea() === 'staten'){ siInteractables(out); return out; }
   if(curArea() === 'li'){ liInteractables(out); return out; }
   if(curArea() === 'jersey'){ jInteractables(out); return out; }
+  if(curArea() === 'philly'){ pInteractables(out); return out; }
   out.push({kind:'bridge', x:px(71), y:px(34) + 8, r:18, label:lvDone(FINALE) ? 'TO QUEENS' : 'BRIDGE CLOSED'});
   if(!owFlag('g2')) out.push({kind:'yardgate', x:px(57), y:px(46) + 4, r:18, label:owHas('crowbar') ? 'CUT THE CHAIN' : 'CHAINED UP'});
   out.push({kind:'station', x:px(62), y:px(44), r:16, label:'149 ST STATION'});
@@ -7203,13 +7631,15 @@ function owAct(it){
   else if(it.kind === 'cruise') say('RED HOOK CRUISE TERMINAL', ['THE LINER TO SOUTHAMPTON. LONDON IS ON THE OTHER SIDE.', 'NO SAILINGS FOR YOU YET. THIS IS THE LAST TRIP THERE IS. RIDE THE REST OF THE WORLD FIRST.']);
   else if(it.kind === 'libdrop'){ owGive('book', -1); owSetFlag('nettie'); sfx.cp(); reward(60, 'BOOK RETURNED', 'l:nettie'); say('HEMPSTEAD LIBRARY', ['THE LIBRARIAN LOOKS AT THE DATE STAMP, THEN AT YOU.', 'TELL MS. NETTIE THE FINE IS FORGIVEN.']); }
   else if(it.kind === 'goethals') say('', cityUnlocked('jersey') ? ['THE GOETHALS BRIDGE TO JERSEY. OVER THE ARTHUR KILL AND NORTH TO ELIZABETH.'] : ['THE GOETHALS BRIDGE TO JERSEY. CLOSED TO RIDERS.', 'IT OPENS ONCE LONG ISLAND IS YOURS.']);
-  else if(it.kind === 'turnpike') say('NJ TURNPIKE', ['SOUTH TO PHILADELPHIA. CLOSED.', 'PHILLY IS COMING. NOT YET.']);
+  else if(it.kind === 'turnpike') say('NJ TURNPIKE', cityUnlocked('philly') ? ['SOUTH TO PHILADELPHIA. RIDE OFF THE WEST EDGE ON THE BIG ROAD.'] : ['SOUTH TO PHILADELPHIA. CLOSED.', 'IT OPENS ONCE THE SKYWAY IS RIDDEN.']);
+  else if(it.kind === 'i95') say('I-95 SOUTH', ['SOUTH TO VIRGINIA BEACH. CLOSED.', 'NOT YET.']);
   else if(it.kind === 'bkroad') say('', curArea() === 'brooklyn' ? ['THE ROAD NORTH TO QUEENS.', 'RIDE ON UP.'] : lvDone(QFINALE) ? ['THE ROAD SOUTH TO BROOKLYN.', 'RIDE ON DOWN.'] : ['ROAD CLOSED. A SIGN SAYS: BROOKLYN OPENS FOR WHOEVER RUNS FLUSHING MEADOWS.', 'BEAT THE QUEENS FINALE TO OPEN IT.']);
   else if(it.kind === 'bridge' && curArea() === 'queens') say('', ['THE WHITESTONE BRIDGE BACK TO THE BRONX.', 'RIDE ACROSS.']);
   else if(it.kind === 'bridge') say('', lvDone(FINALE) ? ['THE WHITESTONE BRIDGE. QUEENS IS ON THE OTHER SIDE.', 'RIDE ACROSS.'] : ['WHITESTONE BRIDGE: CLOSED. A SIGN SAYS: OPENS FOR WHOEVER RUNS THE ROOFTOPS.', 'BEAT THE 161ST STREET (LEVEL 6) TO OPEN IT.']);
   else if(it.kind === 'item'){ owGive(it.it); sfx.can(); toast('GOT ' + it.name); }
   else if(it.kind === 'chest') chestOpen(it.c);
   else if(it.kind === 'airport') say(it.ap.name, flightsOn() ? ['FLIGHTS ARE BOARDING.'] : ['NO FLIGHTS YET. THE GATE IS CHAINED AND THE BOARD SAYS CANCELLED.', 'WORD IS FLIGHTS START ONCE YOU\u2019VE MADE IT DOWN SOUTH TO ATLANTA.']);
+  else if(it.kind === 'station' && trainsOn()) trainMenu();
   else if(it.kind === 'station' && STATIONS[curArea()]) say(STATIONS[curArea()].name, ['OUT OF SERVICE. THE GATES ARE CHAINED AND THE BOARD SAYS NOTHING.', 'WORD IS THE TRAINS COME BACK ONCE THE WHOLE CITY KNOWS YOUR NAME.']);
   else if(it.kind === 'station') say('149 ST STATION', ['OUT OF SERVICE. THE TAPE’S BEEN UP SO LONG IT’S GOT TAGS ON IT.', 'WORD IS THE TRAINS RUN AGAIN ONCE THE BRONX KNOWS YOUR NAME... AND THE REST OF THE CITY DOES TOO.']);
   else if(it.kind === 'yardgate'){ if(!owHas('crowbar') && credGateOK('g2')){ owSetFlag('g2'); sfx.smash(); owRender(); say('', ['THE CHAIN’S ALREADY CUT. SOMEBODY SPRAYED "' + credName() + ' GOOD" ON THE GATE.', 'THE YARD KINGS KNOW YOUR NAME. GO ON IN.']); }
@@ -7285,6 +7715,10 @@ function mapTick(dt){
   if(curArea() === 'staten' && OW.y < .7*TS && OW.x < 2*TS){ if(cityUnlocked('jersey')){ if(!owFlag('jseen')) owSetFlag('jseen'); return areaTravel('jersey'); } OW.y = 1.2*TS; OW.vy = Math.max(0, OW.vy); if(!OW.gT || Date.now() - OW.gT > 4000){ OW.gT = Date.now(); toast('THE GOETHALS OPENS ONCE LONG ISLAND IS YOURS'); } }
   if(curArea() === 'jersey' && OW.y > 55.3*TS && OW.x > 10*TS && OW.x < 13*TS) return areaTravel('staten', 'fromJersey');
   if(curArea() === 'jersey' && OW.y > 55.3*TS && OW.x > 72*TS && OW.x < 75*TS) return areaTravel('staten', 'fromBayonne');
+  /* v87: the Turnpike west out of Elizabeth to Philly, and back over the Ben Franklin Bridge */
+  if(curArea() === 'jersey' && OW.x < .7*TS && OW.y > 49*TS && OW.y < 52*TS){ if(cityUnlocked('philly')) return areaTravel('philly'); OW.x = 1.2*TS; OW.vx = Math.max(0, OW.vx); if(!OW.gT || Date.now() - OW.gT > 4000){ OW.gT = Date.now(); toast('THE TURNPIKE OPENS ONCE THE SKYWAY IS RIDDEN'); } }
+  if(curArea() === 'philly' && OW.x > 79.3*TS && OW.y > 12*TS && OW.y < 15*TS) return areaTravel('jersey', 'fromPhilly');
+  if(curArea() === 'philly' && OW.y > 55.3*TS && OW.x > 71*TS){ OW.y = 54.6*TS; OW.vy = Math.min(0, OW.vy); if(!OW.gT || Date.now() - OW.gT > 4000){ OW.gT = Date.now(); toast('I-95 SOUTH IS CLOSED'); } }
   if(curArea() === 'staten' && OW.y < .7*TS && OW.x > 20*TS && OW.x < 23*TS) return areaTravel('jersey', 'fromBayonne');
   // doors trigger as you ride into them
   for(const d of OW_DOORS){ if(Math.abs(OW.x - px(d.x)) < 7 && OW.y - (d.y + 1)*TS < 5 && OW.y > d.y*TS + 10 && OW.vy < -10){ OW.vy = 20; OW.y = (d.y + 1)*TS + 6; } } // v80: doors only open with the button
@@ -7300,7 +7734,7 @@ function mapTick(dt){
   if(OW.man) OW.stam = Math.min(1, (OW.stam == null ? 1 : OW.stam) + dt*.12);
   // regions
   const tx2 = OW.x/TS, ty2 = OW.y/TS;
-  const zr = zoneAt(OW.x, OW.y); const reg = zr ? zr.name : curArea() === 'jersey' ? jRegion(tx2, ty2) : curArea() === 'li' ? liRegion(tx2, ty2) : curArea() === 'staten' ? siRegion(tx2, ty2) : curArea() === 'brooklyn' ? bkRegion(tx2, ty2) : curArea() === 'queens' ? qRegion(tx2, ty2) : tx2 >= 72 && ty2 > 33 && ty2 < 36 ? 'THE BRIDGE' : tx2 > 52 && ty2 < 22 ? 'BRONX RIVER HOUSES' : tx2 < 28 && ty2 < 22 ? 'THE TENEMENTS' : tx2 > 51 && tx2 < 63 && ty2 > 46 ? 'THE YARD' : tx2 > 54 && tx2 < 61 && ty2 > 41 ? 'THE ALLEY' : tx2 > 31 && tx2 < 49 && ty2 > 41 ? 'THE PARK' : tx2 > 69 ? 'EAST RIVER' : tx2 > 31 && tx2 < 49 && ty2 < 22 ? 'EMPTY LOTS' : 'SOUTH BRONX';
+  const zr = zoneAt(OW.x, OW.y); const reg = zr ? zr.name : curArea() === 'philly' ? pRegion(tx2, ty2) : curArea() === 'jersey' ? jRegion(tx2, ty2) : curArea() === 'li' ? liRegion(tx2, ty2) : curArea() === 'staten' ? siRegion(tx2, ty2) : curArea() === 'brooklyn' ? bkRegion(tx2, ty2) : curArea() === 'queens' ? qRegion(tx2, ty2) : tx2 >= 72 && ty2 > 33 && ty2 < 36 ? 'THE BRIDGE' : tx2 > 52 && ty2 < 22 ? 'BRONX RIVER HOUSES' : tx2 < 28 && ty2 < 22 ? 'THE TENEMENTS' : tx2 > 51 && tx2 < 63 && ty2 > 46 ? 'THE YARD' : tx2 > 54 && tx2 < 61 && ty2 > 41 ? 'THE ALLEY' : tx2 > 31 && tx2 < 49 && ty2 > 41 ? 'THE PARK' : tx2 > 69 ? 'EAST RIVER' : tx2 > 31 && tx2 < 49 && ty2 < 22 ? 'EMPTY LOTS' : 'SOUTH BRONX';
   if(reg !== OW.region){ OW.region = reg; OW.regionT = 2.2; } else OW.regionT = Math.max(0, OW.regionT - dt);
   updateFx(dt);
 }
@@ -7317,7 +7751,7 @@ function owTrickFx(){
 const BAG_INFO = {clippers_b:['BROKEN CLIPPERS', 'MR. LEE ON FLATBUSH FIXES THEM'], clippers:['RAY\u2019S CLIPPERS', 'FIXED. BACK TO BIG RAY ON FULTON'], fuse:['A FUSE', 'FOR MR. LEE ON FLATBUSH'], tape:['A FRESH TAPE', 'LIL MO IN BROWNSVILLE WANTS IT'], radio:['WILLIE\u2019S RADIO', 'OLD WILLIE AT THE CANAL GATE'], deck:['KAZ\u2019S DECK', 'BRING IT BACK TO KAZ BY THE BANKS'], hat:['CHURCH HAT', 'AUNT VI IN PROSPECT PARK'], soda:['COLD DRINK', 'FOR THE LIFEGUARD AT CONEY ISLAND'], drink:['COLD DRINK', 'FOR TONY AT THE BRONX RIVER HOUSES GATE'], toolbox:['TOOLBOX', 'TAKE IT TO BIG MIKE IN THE BRONX RIVER HOUSES'], crowbar:['BOLT CUTTERS', 'CUT THE CHAIN ON THE CONCOURSE YARD GATE'], lunchbox:['LUNCHBOX', 'SAL WANTS IT BACK'], earbuds:['WALKMAN HEADPHONES', 'AUNTIE PEARL DROPPED THEM'],
   crate:['RECORD CRATE', 'DJ RAHEEM NEEDS IT FOR HIS SET'], cans_h:['HEADPHONES', 'DJ RAHEEM LEFT THEM AT MISS JUNE\u2019S'], metrocard:['SUBWAY TOKEN', 'SHOW TINA AT THE 7'], keys:['KEYS', 'MR. OKAFOR\u2019S PARK GATE KEYS'], glasses:['READING GLASSES', 'MS. GLORIA\u2019S']};
 const bagItems = () => Object.entries(W0RLD().inv || {}).filter(([k, v]) => v > 0);
-function yardLabels(cx, cy){ stationLabel(cx, cy); if(curArea() !== 'bronx' || OW.mapOpen) return; const X = 62*TS - cx, Y = 43*TS - cy; if(X > -60 && X < W + 10 && Y > -20 && Y < H + 20 && !inRadar(X + 24, Y)){ T('149 ST', X + 24, Y - 4, 4, '#fcfcfc', 'center'); T('OUT OF SERVICE', X + 24, Y + 3*TS + 8, 2.4, '#ffd23f', 'center'); }
+function yardLabels(cx, cy){ stationLabel(cx, cy); if(curArea() !== 'bronx' || OW.mapOpen) return; const X = 62*TS - cx, Y = 43*TS - cy; if(X > -60 && X < W + 10 && Y > -20 && Y < H + 20 && !inRadar(X + 24, Y)){ T('149 ST', X + 24, Y - 4, 4, '#fcfcfc', 'center'); T(trainsOn() ? 'TRAINS RUNNING' : 'OUT OF SERVICE', X + 24, Y + 3*TS + 8, 2.4, trainsOn() ? '#9be564' : '#ffd23f', 'center'); }
   const gx = 57*TS - cx + 8, gy = 47*TS - cy - 5; if(gx > -20 && gx < W + 20 && gy > -20 && gy < H + 20 && !inRadar(gx, gy)) T('YARD', gx, gy, 2.6, C.ink, 'center'); }
 function bagPanel(t){ if(!OW.bagOpen) return; const x = 16, y = 22, w = W - 32, h = H - 44, tab = 'bag';
   hudRect(x, y, w, h, 'rgba(0,0,0,.92)'); hudRect(x + 1, y + 1, w - 2, 1, '#f8b800');
@@ -7379,7 +7813,7 @@ function drawMap(t){
   for(const s of OW_SOON){ const X = px(s.x) - cx, Y = px(s.y) - cy; if(X < -20 || X > W + 20 || Y < -20 || Y > H + 20) continue; R(b, X - 20, Y - 8, 40, 14, C.ink); R(b, X - 19, Y - 7, 38, 12, '#8d89a6'); }
   // items
   // v83: lost things look like what they are, and each city hides them harder (no bounce, only seen up close)
-  { const vis = {bronx:1e9, queens:9*TS, brooklyn:6*TS, staten:5*TS, li:4*TS, jersey:4*TS}[curArea()] || 5*TS, bob = curArea() === 'bronx';
+  { const vis = {bronx:1e9, queens:9*TS, brooklyn:6*TS, staten:5*TS, li:4*TS, jersey:4*TS, philly:4*TS}[curArea()] || 5*TS, bob = curArea() === 'bronx';
     for(const it of owInteractables()) if(it.kind === 'item'){ if(Math.hypot(it.x - OW.x, it.y - OW.y) > vis) continue; const X = Math.round(it.x - cx), Y = Math.round(it.y - cy - (bob ? Math.abs(Math.sin(t*3))*3 : 0)); lostItemDraw(b, it.it, X, Y); } }
   // race rings and Kenji's ghost
   if(OW.race){ const r = OW.race; for(let k = r.i; k < Math.min(r.pts.length, r.i + 2); k++){ const X = r.pts[k][0] - cx, Y = r.pts[k][1] - cy; RING(b, X, Y, 14 + (k === r.i ? Math.sin(t*8)*2 : 0), k === r.i ? '#ffd23f' : '#ffffff', 1, 2); }
@@ -7420,7 +7854,7 @@ function routeTick(dt){
   if(key === ROUTE.key && ROUTE.t > 0) return; ROUTE.key = key; ROUTE.t = .6; ROUTE.path = owBfs(sx, sy, ob.x, ob.y);
 }
 function drawRouteArrows(cx, cy, t){
-  if(!(OW.del || OW.dest || OW.race) || !ROUTE.path || OW.mapOpen) return; /* a pizza run always shows the way */ if(OW.del && curArea() === 'jersey') return; /* v85 Jersey: deliveries show the square only */ const p = ROUTE.path, a = (OW.del || OW.dest ? .55 : .28) + Math.sin(t*3)*.08;
+  if(!(OW.del || OW.dest || OW.race) || !ROUTE.path || OW.mapOpen) return; /* a pizza run always shows the way */ if(OW.del && NOMARK()) return; /* v85 Jersey (and later cities): deliveries show the square only */ const p = ROUTE.path, a = (OW.del || OW.dest ? .55 : .28) + Math.sin(t*3)*.08;
   b.globalAlpha = a;
   for(let i = 2; i < Math.min(p.length - 1, 40); i += 3){ const [x, y] = p[i], [nx, ny] = p[i + 1], X = x*TS + 8 - cx, Y = y*TS + 8 - cy; if(X < -10 || X > W + 10 || Y < -10 || Y > H + 10) continue;
     const dx = nx - x, dy = ny - y; for(let k = 0; k < 4; k++){ const ox = dx*(k - 2) + (dx ? 0 : (k - 1.5)*0), oy = dy*(k - 2); }
@@ -7445,7 +7879,7 @@ function mapBlips(){
   for(const d of OW_DOORS) out.push({k:'shop', x:d.x, y:d.y + 1, t:d.name, col:'#fcfcfc'});
   for(const d of DOCKS) out.push({k:'shop', x:d.x, y:d.y, t:'JET SKI · ' + d.name + (dockOpen(d) ? '' : ' (LOCKED)'), col:'#3cbcfc'});
   { const ap = AIRPORTS[curArea()]; if(ap) out.push({k:'shop', x:ap.x, y:ap.y - 1, t:ap.name + ' (NO FLIGHTS YET)', col:'#bcbcbc'}); }
-  { const ob = owObjective(); for(const n of OW_NPCS){ const job = (ob.x === n.x && ob.y === n.y) || (OW.del && OW.del.to === n.id); if(!job && !npcNeeded(n)) continue; if(curArea() === 'jersey' && !n.rival && !(OW.del && OW.del.to === n.id)) continue; // v85 Jersey: people aren't marked
+  { const ob = owObjective(); for(const n of OW_NPCS){ const job = (ob.x === n.x && ob.y === n.y) || (OW.del && OW.del.to === n.id); if(!job && !npcNeeded(n)) continue; if(NOMARK() && !n.rival && !(OW.del && OW.del.to === n.id)) continue; // v85 Jersey and later: people aren't marked
     if(n.rival && !job) out.push({k:'rival', x:n.x, y:n.y, t:'PEOPLE · ' + n.name + ' (RIVAL)', col:'#3cbcfc'}); else out.push({k:'npc', x:n.x, y:n.y, t:'PEOPLE · ' + n.name + (job ? ' (JOB)' : ''), col:job ? '#f8b800' : '#f878f8'}); } }
   for(const sp of SPOTS){ const st = spotState(sp); out.push({k:'wall', x:sp.x, y:sp.heaven ? sp.y - 1 : sp.y + 1, t:(sp.heaven ? 'HEAVEN SPOT · ' : 'WALL · ') + (isMine(st) ? 'YOURS' : st ? st.n : 'BLANK'), col:isMine(st) ? '#58d854' : st ? (st.crew || st.cr ? '#ff8a3d' : '#ff5d9e') : '#fcfcfc'}); }
   return out;
@@ -7453,7 +7887,8 @@ function mapBlips(){
 // who still counts towards the city's 100%: unbeaten rivals, unfinished jobs, customers you haven't delivered to
 // v79: a "!" over anyone whose job you can do right now
 // v81: a "!" only when talking to them right now actually moves something on
-const JOB_READY = {carmen:() => bOK('illtown') && !owFlag('jg1') && (!owFlag('jq1') || owHas('clipboard')), earl:() => bOK('journal') && !owFlag('jg2') && (!owFlag('jq2') || owHas('lantern')), tito:() => lvDone(JFINALE) && !owFlag('jg3') && (!owFlag('jq3') || owHas('rod')), odette:() => !owFlag('odette') || owHas('fan'), wes:() => gradeAtLeast('roosevelt', 'B') && !owFlag('lg1') && (!owFlag('lq1') || owHas('record')), skeet:() => gradeAtLeast('brentwood', 'B') && !owFlag('lg2') && (!owFlag('lq2') || owHas('tape')),
+const NOMARK = () => curArea() === 'jersey' || curArea() === 'philly';
+const JOB_READY = {hank:() => bOK('fiftysecond') && lvDone('fiftysecond') && !owFlag('pg1') && (!owFlag('pq1') || owHas('gloves')), pat:() => lvDone('fdr') && !owFlag('pg2') && (!owFlag('pq2') || owHas('whistle')), nate:() => bOK('broadst') && lvDone('broadst') && !owFlag('pg3') && (!owFlag('pq3') || owHas('deck')), juanita:() => !owFlag('juanita') || owHas('roller'), roc:() => !owFlag('pmural') && Cred.total() >= MURAL_CRED, carmen:() => bOK('illtown') && !owFlag('jg1') && (!owFlag('jq1') || owHas('clipboard')), earl:() => bOK('journal') && !owFlag('jg2') && (!owFlag('jq2') || owHas('lantern')), tito:() => lvDone(JFINALE) && !owFlag('jg3') && (!owFlag('jq3') || owHas('rod')), odette:() => !owFlag('odette') || owHas('fan'), wes:() => gradeAtLeast('roosevelt', 'B') && !owFlag('lg1') && (!owFlag('lq1') || owHas('record')), skeet:() => gradeAtLeast('brentwood', 'B') && !owFlag('lg2') && (!owFlag('lq2') || owHas('tape')),
   skipper:() => gradeAtLeast('amityville', 'B') && !owFlag('lg3') && (!owFlag('lq3') || owHas('prop')), nettie:() => !owFlag('nettie') && !owHas('book'), bev:() => !owFlag('bev'),
   deckhand:() => gradeAtLeast('stapleton', 'B') && !owFlag('sg1') && (!owFlag('sq1') || owHas('walkie')), captain:() => gradeAtLeast('kills', 'B') && !owFlag('sg2') && (!owFlag('sq2') || owHas('compass')), rose:() => !owFlag('sq4') || owHas('ring'),
   ray:() => bOK('bedstuy') && !owFlag('bg1') && (!owFlag('bq1') || owHas('clippers')), lee:() => owHas('clippers_b'),
@@ -7497,7 +7932,7 @@ function drawRadar(t){
   b.drawImage(radarC, Math.round(cx - OW.x*RADAR_K), Math.round(cy - OW.y*RADAR_K));
   const P = (tx, ty) => [cx + (px(tx) - OW.x)*RADAR_K, cy + (px(ty) - OW.y)*RADAR_K];
   for(const z of OW_ZONES){ const [x0, y0] = P(z.x0 - .5, z.y0 - .5), [x1, y1] = P(z.x1 + .5, z.y1 + .5); b.globalAlpha = .35; R(b, x0, y0, x1 - x0, y1 - y0, '#f83800'); b.globalAlpha = 1; }
-  if(OW.race) raceCourse(P, false); else if(ROUTE.path && !(OW.del && curArea() === 'jersey')){ b.fillStyle = ROUTE_COL(); for(const [x, y] of ROUTE.path){ const [X, Y] = P(x, y); b.fillRect(X - 1, Y - 1, 3, 3); } }
+  if(OW.race) raceCourse(P, false); else if(ROUTE.path && !(OW.del && NOMARK())){ b.fillStyle = ROUTE_COL(); for(const [x, y] of ROUTE.path){ const [X, Y] = P(x, y); b.fillRect(X - 1, Y - 1, 3, 3); } }
   for(const bl of mapBlips()){ if(bl.k === 'wall') continue; const [x, y] = P(bl.x, bl.y); if(Math.hypot(x - cx, y - cy) < r - 2) blipDraw(bl.k, Math.round(x), Math.round(y), b, bl.col, bl.n); }
   youDraw(cx, cy, OW.dir);
   b.restore();
@@ -7559,7 +7994,7 @@ const WORLD_LAND = [ // rough outlines, lon/lat
 const cityBuilt = id => !!AREAS[id];
 // v84: the world map gives directions, it never moves you. Exits per city, and which city each leads to
 const AREA_EXITS = {bronx:[{x:78, y:35, to:'queens', t:'TO QUEENS'}], queens:[{x:1, y:35, to:'bronx', t:'TO THE BRONX'}, {x:34, y:54, to:'brooklyn', t:'TO BROOKLYN'}, {x:78, y:22, to:'li', t:'TO LONG ISLAND'}], li:[{x:1, y:22, to:'queens', t:'TO QUEENS'}],
-  brooklyn:[{x:34, y:1, to:'queens', t:'TO QUEENS'}, {x:2, y:45, to:'staten', t:'TO STATEN ISLAND'}], staten:[{x:77, y:45, to:'brooklyn', t:'TO BROOKLYN'}, {x:1, y:1, to:'jersey', t:'TO JERSEY (GOETHALS)'}], jersey:[{x:11, y:54, to:'staten', t:'TO STATEN ISLAND (GOETHALS)'}]};
+  brooklyn:[{x:34, y:1, to:'queens', t:'TO QUEENS'}, {x:2, y:45, to:'staten', t:'TO STATEN ISLAND'}], staten:[{x:77, y:45, to:'brooklyn', t:'TO BROOKLYN'}, {x:1, y:1, to:'jersey', t:'TO JERSEY (GOETHALS)'}], jersey:[{x:11, y:54, to:'staten', t:'TO STATEN ISLAND (GOETHALS)'}, {x:1, y:50, to:'philly', t:'TO PHILADELPHIA (TURNPIKE)'}], philly:[{x:78, y:13, to:'jersey', t:'TO JERSEY (BEN FRANKLIN BRIDGE)'}]};
 const exitOpen = ex => cityBuilt(ex.to) && cityUnlocked(ex.to);
 function tripNext(from, to){ const prev = {[from]:null}, q = [from]; while(q.length){ const a = q.shift(); if(a === to) break; for(const ex of AREA_EXITS[a] || []) if(!(ex.to in prev) && exitOpen(ex)){ prev[ex.to] = a; q.push(ex.to); } }
   if(!(to in prev)) return null; let c = to; while(prev[c] !== from) c = prev[c]; return c; }
@@ -7567,9 +8002,11 @@ function tripStep(first){ const to = OW.trip; if(!to) return; if(to === curArea(
   const c = WORLD_CITIES.find(q => q.id === to) || {n:to.toUpperCase()}, nx = tripNext(curArea(), to);
   if(nx){ const ex = (AREA_EXITS[curArea()] || []).find(e => e.to === nx); OW.dest = {t:ex.t + (nx !== to ? ' (ON THE WAY TO ' + c.n + ')' : ''), x:ex.x, y:ex.y}; ROUTE.key = ''; toast('DIRECTIONS TO ' + c.n + ' · FOLLOW THE PINK LINE'); return; }
   const st = STATIONS[curArea()]; OW.trip = null;
-  if(st){ OW.dest = {t:st.name + ' STATION', x:st.x, y:st.y + 1}; ROUTE.key = ''; toast(c.n + ' IS TOO FAR TO RIDE · TRAINS AREN\u2019T RUNNING YET'); }
+  { const sa = STATION_AT()[curArea()], toSt = STATION_AT()[to] && cityBuilt(to) && cityUnlocked(to);
+    if(sa && trainsOn() && toSt){ OW.dest = {t:STATION_NAME(curArea()) + ' STATION · TRAIN TO ' + c.n, x:sa[0], y:sa[1]}; ROUTE.key = ''; toast('TAKE THE TRAIN TO ' + c.n + ' · FOLLOW THE PINK LINE TO THE STATION'); return; } }
+  if(st){ OW.dest = {t:st.name + ' STATION', x:st.x, y:st.y + 1}; ROUTE.key = ''; toast(c.n + ' IS TOO FAR TO RIDE · ' + (trainsOn() ? 'NO TRAIN THERE YET' : 'TRAINS AREN\u2019T RUNNING YET')); }
   else toast(c.n + ' IS TOO FAR TO RIDE · NO STATION HERE YET'); }
-const CITY_OPEN = () => ({queens:FINALE, brooklyn:QFINALE, staten:BKFINALE, li:SIFINALE, jersey:LIFINALE});
+const CITY_OPEN = () => ({queens:FINALE, brooklyn:QFINALE, staten:BKFINALE, li:SIFINALE, jersey:LIFINALE, philly:JFINALE});
 const cityUnlocked = id => id === 'bronx' || (!!CITY_OPEN()[id] && lvDone(CITY_OPEN()[id]));
 function worldGeom(){ const lw = Math.min(150, W*.36), mx = lw + 8, mw = W - mx - 6, mh = Math.min(H - 40, mw*.5), my = 22;
   const lon0 = -172, lon1 = 165, lat0 = 66, lat1 = -46, P = (lo, la) => [mx + (lo - lon0)/(lon1 - lon0)*mw, my + (la - lat0)/(lat1 - lat0)*mh];
@@ -7615,7 +8052,7 @@ function drawCityMap(t){
   R(b, g.ox - 2, g.oy - 2, g.mw + 4, 2, '#fcfcfc'); R(b, g.ox - 2, g.oy + g.mh, g.mw + 4, 2, '#fcfcfc'); R(b, g.ox - 2, g.oy, 2, g.mh, '#fcfcfc'); R(b, g.ox + g.mw, g.oy, 2, g.mh, '#fcfcfc');
   for(const z of OW_ZONES){ const [x0, y0] = P(z.x0 - .5, z.y0 - .5), [x1, y1] = P(z.x1 + .5, z.y1 + .5); b.globalAlpha = .3; R(b, x0, y0, x1 - x0, y1 - y0, '#f83800'); b.globalAlpha = 1; }
   for(const gt of OW_GATES) for(const [gx, gy] of gt.tiles){ const [x, y] = P(gx, gy); R(b, x - 1, y - 1, 3, 3, gateOpen(gt) ? '#58d854' : '#f83800'); }
-  if(OW.race) raceCourse(P, true); else if(ROUTE.path && !(OW.del && curArea() === 'jersey')){ b.fillStyle = ROUTE_COL(); for(const [x, y] of ROUTE.path){ const [X, Y] = P(x, y); b.fillRect(X - 1, Y - 1, 3, 3); } }
+  if(OW.race) raceCourse(P, true); else if(ROUTE.path && !(OW.del && NOMARK())){ b.fillStyle = ROUTE_COL(); for(const [x, y] of ROUTE.path){ const [X, Y] = P(x, y); b.fillRect(X - 1, Y - 1, 3, 3); } }
   for(const bl of mapBlips()){ const [x, y] = P(bl.x, bl.y); blipDraw(bl.k, Math.round(x), Math.round(y), b, bl.col, bl.n); }
   { const ob = owObjective(); if(ob.x != null && !OW_NPCS.some(n => n.x === ob.x && n.y === ob.y)){ const [x, y] = P(ob.x, ob.y); wayDraw(Math.round(x), Math.round(y), t, '#f8b800'); } if(OW.dest){ const [x, y] = P(OW.dest.x, OW.dest.y); wayDraw(Math.round(x), Math.round(y), t, '#f878f8'); } }
   { const x = g.ox + OW.x*g.k, y = g.oy + OW.y*g.k; youDraw(Math.round(x), Math.round(y), OW.dir); }
@@ -7637,7 +8074,7 @@ function cityMapHud(){
     T('GREEN = DONE · ' + (phoneUI ? 'A / B / MAP' : 'E / N') + ': CLOSE', W/2, H - 4, 3.4, '#bcbcbc', 'center'); return; }
   const g = mapGeom(), P = (tx, ty) => [g.ox + (tx + .5)*RADAR_PX*g.sc, g.oy + (ty + .5)*RADAR_PX*g.sc];
   if(!phoneUI) T(AREA_NAMES[curArea()] + ' · ' + cityPct() + '% COMPLETE', g.ox + g.mw/2, 11, 6, '#ffffff', 'center'); else T(AREA_NAMES[curArea()].replace('THE ', '') + ' ' + cityPct() + '%', 6, 11, 3.6, '#ffffff');
-  for(const [n, tx, ty] of curArea() === 'jersey' ? [['EAST ORANGE', 14, 7], ['IRVINGTON', 4, 24], ['WEEQUAHIC', 18, 21], ['MILITARY PARK', 31, 4], ['DOWNTOWN', 44, 6], ['BRICK TOWERS', 31, 17], ['THE IRONBOUND', 62, 12], ['PORT NEWARK', 59, 41], ['NEWARK AIRPORT', 39, 42], ['ELIZABETH', 18, 44], ['NEWARK BAY', 66, 34], ['JOURNAL SQ', 77, 4], ['LIBERTY PARK', 77, 22], ['BAYONNE', 77, 38]] : curArea() === 'li' ? [['HEMPSTEAD', 15, 15], ['COLISEUM', 30, 2], ['WYANDANCH', 48, 13], ['BRENTWOOD', 68, 3], ['ROOSEVELT', 15, 27], ['THE COURTS', 31, 25], ['AMITYVILLE', 48, 26], ['THE MARINA', 68, 31], ['GREAT SOUTH BAY', 30, 46], ['JONES BEACH', 40, 52]] : curArea() === 'staten' ? [['ST. GEORGE', 67, 8], ['NORTH SHORE', 18, 9], ['PARK HILL', 44, 23], ['STAPLETON', 60, 30], ['THE PIERS', 71, 26], ['FRESH KILLS', 22, 23], ['ARTHUR KILL', 4, 34], ['GREENBELT', 22, 37], ['NEW DORP', 44, 39], ['FORT WADSWORTH', 66, 42], ['SOUTH BEACH', 44, 52], ['VERRAZZANO', 72, 44]] : curArea() === 'brooklyn' ? [['THE BANKS', 7, 1], ['NAVY YARD', 22, 7], ['MARCY', 46, 4], ['BED-STUY', 70, 9], ['FULTON MALL', 22, 22], ['ATLANTIC YARDS', 46, 19], ['BROWNSVILLE', 68, 19], ['GOWANUS', 20, 38], ['PROSPECT PARK', 46, 34], ['FLATBUSH', 70, 37], ['CONEY ISLAND', 40, 52], ['EAST RIVER', 2, 20]] : curArea() === 'queens' ? [['QUEENSBRIDGE', 22, 8], ['PHUN FACTORY', 40, 2], ['THE 7 LINE', 45, 9], ['FLUSHING MEADOWS', 68, 17], ['LEFRAK CITY', 68, 26], ['JAMAICA AVE', 30, 40], ['COLISEUM', 44, 46], ['HOLLIS', 68, 45], ['BALLFIELD', 22, 44], ['EAST RIVER', 3, 20]] : [['BRONX RIVER', 61, 7], ['THE TENEMENTS', 14, 18], ['CHARLOTTE STREET', 40, 11], ['THE PARK', 40, 45], ['THE ALLEY', 57, 41], ['THE YARD', 57, 54], ['EAST RIVER', 76, 20], ['SCHOOLYARD', 4, 52], ['BLOCK PARTY', 20, 53], ['FIRST CITY BANK', 20, 31], ['DOCKS', 57, 32], ['OFFICES', 68, 49]]){ const [x, y] = P(tx, ty); T(n, x, y, 3.2, 'rgba(255,255,255,.8)', 'center'); }
+  for(const [n, tx, ty] of curArea() === 'philly' ? [['PARKSIDE', 6, 4], ['52ND ST', 13, 16], ['69TH ST YARD', 4, 21], ['WEST PHILLY', 8, 36], ['THE AIRPORT', 10, 52], ['BREWERYTOWN', 38, 4], ['NORTH PHILLY', 60, 3], ['ART MUSEUM', 27, 10], ['LOVE PARK', 41, 12], ['CENTER CITY', 55, 22], ['OLD CITY', 66, 11], ['SOUTH ST', 55, 32], ['SOUTH PHILLY', 32, 42], ['ITALIAN MKT', 54, 35], ['STADIUMS', 40, 47], ['FDR', 65, 47], ['THE PIERS', 69, 35], ['SCHUYLKILL', 23, 36], ['DELAWARE', 77, 30]] : curArea() === 'jersey' ? [['EAST ORANGE', 14, 7], ['IRVINGTON', 4, 24], ['WEEQUAHIC', 18, 21], ['MILITARY PARK', 31, 4], ['DOWNTOWN', 44, 6], ['BRICK TOWERS', 31, 17], ['THE IRONBOUND', 62, 12], ['PORT NEWARK', 59, 41], ['NEWARK AIRPORT', 39, 42], ['ELIZABETH', 18, 44], ['NEWARK BAY', 66, 34], ['JOURNAL SQ', 77, 4], ['LIBERTY PARK', 77, 22], ['BAYONNE', 77, 38]] : curArea() === 'li' ? [['HEMPSTEAD', 15, 15], ['COLISEUM', 30, 2], ['WYANDANCH', 48, 13], ['BRENTWOOD', 68, 3], ['ROOSEVELT', 15, 27], ['THE COURTS', 31, 25], ['AMITYVILLE', 48, 26], ['THE MARINA', 68, 31], ['GREAT SOUTH BAY', 30, 46], ['JONES BEACH', 40, 52]] : curArea() === 'staten' ? [['ST. GEORGE', 67, 8], ['NORTH SHORE', 18, 9], ['PARK HILL', 44, 23], ['STAPLETON', 60, 30], ['THE PIERS', 71, 26], ['FRESH KILLS', 22, 23], ['ARTHUR KILL', 4, 34], ['GREENBELT', 22, 37], ['NEW DORP', 44, 39], ['FORT WADSWORTH', 66, 42], ['SOUTH BEACH', 44, 52], ['VERRAZZANO', 72, 44]] : curArea() === 'brooklyn' ? [['THE BANKS', 7, 1], ['NAVY YARD', 22, 7], ['MARCY', 46, 4], ['BED-STUY', 70, 9], ['FULTON MALL', 22, 22], ['ATLANTIC YARDS', 46, 19], ['BROWNSVILLE', 68, 19], ['GOWANUS', 20, 38], ['PROSPECT PARK', 46, 34], ['FLATBUSH', 70, 37], ['CONEY ISLAND', 40, 52], ['EAST RIVER', 2, 20]] : curArea() === 'queens' ? [['QUEENSBRIDGE', 22, 8], ['PHUN FACTORY', 40, 2], ['THE 7 LINE', 45, 9], ['FLUSHING MEADOWS', 68, 17], ['LEFRAK CITY', 68, 26], ['JAMAICA AVE', 30, 40], ['COLISEUM', 44, 46], ['HOLLIS', 68, 45], ['BALLFIELD', 22, 44], ['EAST RIVER', 3, 20]] : [['BRONX RIVER', 61, 7], ['THE TENEMENTS', 14, 18], ['CHARLOTTE STREET', 40, 11], ['THE PARK', 40, 45], ['THE ALLEY', 57, 41], ['THE YARD', 57, 54], ['EAST RIVER', 76, 20], ['SCHOOLYARD', 4, 52], ['BLOCK PARTY', 20, 53], ['FIRST CITY BANK', 20, 31], ['DOCKS', 57, 32], ['OFFICES', 68, 49]]){ const [x, y] = P(tx, ty); T(n, x, y, 3.2, 'rgba(255,255,255,.8)', 'center'); }
   for(const ex of AREA_EXITS[curArea()] || []){ const [x, y] = P(ex.x, ex.y), open = exitOpen(ex); T((open ? '' : 'CLOSED · ') + ex.t, Math.max(30, Math.min(W - 30, x)), y + (ex.y < 4 ? 10 : -6), 3.2, open ? '#9be564' : '#ff8a8a', 'center'); }
   const bl = mapNearBlip(), [cx, cy] = P(OW.mapCur.x, OW.mapCur.y);
   { const ly = mapListLayout(); OW.mapList = ly; fitT(phoneUI ? 'TAP A PLACE · B: CLOSE' : 'CLICK A PLACE · SHIFT / J: NEXT / BACK', 9, 23, 3.6, '#ffd23f', 'left', MAP_LIST_W - 12);
@@ -8853,11 +9290,12 @@ const LEVEL_SONGS = {tut:'audio/schoolyard.mp3', spc:'audio/blockparty.mp3', pro
   marcy:'audio/bk_marcy.mp3', bedstuy:'audio/bk_bedstuy.mp3', fulton:'audio/bk_fulton.mp3', bville:'audio/bk_bville.mp3', gowanus:'audio/bk_gowanus.mp3', flatbush:'audio/bk_flatbush.mp3', banks:'audio/bk_banks.mp3', coney:'audio/bk_coney.mp3',
   parkhill:'audio/si_parkhill.mp3', stapleton:'audio/si_stapleton.mp3', ferry:'audio/si_ferry.mp3', kills:'audio/si_kills.mp3', graveyard:'audio/si_graveyard.mp3',
   hempstead:'audio/li_hempstead.mp3', roosevelt:'audio/li_roosevelt.mp3', wyandanch:'audio/li_wyandanch.mp3', brentwood:'audio/li_brentwood.mp3', amityville:'audio/li_amityville.mp3', jonesbeach:'audio/li_jonesbeach.mp3',
-  newark:'audio/j_newark.mp3', illtown:'audio/j_illtown.mp3', portnewark:'audio/j_portnewark.mp3', journal:'audio/j_journal.mp3', pulaski:'audio/j_pulaski.mp3'};
+  newark:'audio/j_newark.mp3', illtown:'audio/j_illtown.mp3', portnewark:'audio/j_portnewark.mp3', journal:'audio/j_journal.mp3', pulaski:'audio/j_pulaski.mp3',
+  southst:'audio/p_southst.mp3', fiftysecond:'audio/p_fiftysecond.mp3', brewery:'audio/p_brewery.mp3', fdr:'audio/p_fdr.mp3', broadst:'audio/p_broadst.mp3', lovepark:'audio/p_lovepark.mp3'};
 const Songs = { title:mkSong('audio/title.mp3'), city:mkSong('audio/city.mp3'), cities:null, lv:{}, wk:{},
   // v82: Brooklyn runs on the title track until each mp3 is uploaded
   sub(){ return this._sub || (this._sub = mkSong('audio/title.mp3')); },
-  cityFor(){ if(!this.cities) this.cities = {bronx:this.city, queens:mkSong('audio/q_city.mp3'), brooklyn:mkSong('audio/bk_city.mp3'), staten:mkSong('audio/si_city.mp3'), li:mkSong('audio/li_city.mp3'), jersey:mkSong('audio/j_city.mp3')}; const a = typeof curArea === 'function' ? curArea() : 'bronx', c = this.cities[a] || this.city; if(c.bad && a !== 'bronx' && a !== 'queens'){ this.cities[a] = this.sub(); return this.cities[a]; } return c.bad ? this.city : c; },
+  cityFor(){ if(!this.cities) this.cities = {bronx:this.city, queens:mkSong('audio/q_city.mp3'), brooklyn:mkSong('audio/bk_city.mp3'), staten:mkSong('audio/si_city.mp3'), li:mkSong('audio/li_city.mp3'), jersey:mkSong('audio/j_city.mp3'), philly:mkSong('audio/p_city.mp3')}; const a = typeof curArea === 'function' ? curArea() : 'bronx', c = this.cities[a] || this.city; if(c.bad && a !== 'bronx' && a !== 'queens'){ this.cities[a] = this.sub(); return this.cities[a]; } return c.bad ? this.city : c; },
   level(){ const id = LEVEL && LEVEL.id; if(!id || !LEVEL_SONGS[id]) return null; const L = this.lv[id] || (this.lv[id] = mkSong(LEVEL_SONGS[id])); if(L.bad && LEVEL.area !== 'bronx' && LEVEL.area !== 'queens') return this.lv[id] = mkSong('audio/title.mp3'); return L; },
   levelOn(){ const L = this.level(); return !!L && !L.bad && mode !== 'title' && !CITY_MODES.has(mode); },
   cityOK(){ return !this.city.bad; },
