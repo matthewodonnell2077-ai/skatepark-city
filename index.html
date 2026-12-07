@@ -202,7 +202,14 @@ html,body{touch-action:manipulation}
 .phone .mode{font-size:8px;min-height:32px}
 .phone input{font-size:14px;padding:6px 8px}
 .phone .titlegrid{grid-template-columns:1fr}
-.phone #ovTitle p:not(.note),.phone #hsTitle,.phone #titleNote{display:none}
+.phone #ovTitle p:not(.note),.phone #titleNote{display:none}
+.rcard{display:flex;gap:12px;align-items:flex-start;font-family:var(--f-pixel);font-size:9px;line-height:1.6;background:var(--plum);border:2px solid var(--dim);padding:10px 12px;color:var(--paper);max-width:100%}
+.rcard canvas{width:80px;height:120px;image-rendering:pixelated;flex:none;background:#231a3d}
+.rcard .rci{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}.rcard{max-width:360px;box-sizing:border-box}
+.rcard b{color:var(--sodium);font-size:11px}
+.rcard #rcCities{display:flex;flex-wrap:wrap;gap:0 10px}.rcard #rcCities span{white-space:nowrap}.rcard .done{color:#9be564}
+.rcard #rcAlerts{color:var(--red)}.rcard #rcNew{opacity:.75}
+.phone .rcard{font-size:7px;padding:6px 8px;gap:8px}.phone .rcard canvas{width:40px;height:60px}.phone .rcard b{font-size:8px}.phone .rcard #rcJob{display:none}
 .phone #ovTitle .btns button{flex:1 1 30%}
 .phone #btnRide{flex-basis:100%!important;min-height:44px;font-size:13px}
 .phone .picks{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -270,7 +277,7 @@ html,body{touch-action:manipulation}
             <button id="btnAccount" class="ghost" type="button">Account · Wallet</button>
             <button id="btnSignOut" class="ghost" type="button" hidden>Sign out</button>
           </div>
-          <p class="note kbonly" id="titleNote">Press Enter to start. M mutes.</p><p class="note" id="awayNote" hidden style="color:var(--sodium)">You were away for 10 minutes, so you were taken out of the city. Press Start to ride again.</p><p class="note" id="buildTag" style="opacity:.5;font-size:9px;margin-top:4px">BUILD 85</p>
+          <p class="note kbonly" id="titleNote">Press Enter to start. M mutes.</p><p class="note" id="awayNote" hidden style="color:var(--sodium)">You were away for 10 minutes, so you were taken out of the city. Press Start to ride again.</p><p class="note" id="buildTag" style="opacity:.5;font-size:9px;margin-top:4px">BUILD 86</p>
           <div class="initials" id="loginBox" hidden>
             <h3>SIGN IN · PICK YOUR USERNAME</h3>
             <span class="note">3 to 12 letters, numbers or _. Nobody else can have it, and every high score you set goes under it.</span>
@@ -278,7 +285,7 @@ html,body{touch-action:manipulation}
             <span class="note" id="loginNote"></span>
           </div>
         </div>
-        <div class="hs" id="hsTitle"></div>
+        <div class="rcard" id="riderCard"><canvas id="rcCv" width="20" height="30" aria-hidden="true"></canvas><div class="rci"><b id="rcName"></b><div id="rcStats"></div><div id="rcCities"></div><div id="rcJob"></div><div id="rcAlerts"></div><div id="rcNew"></div></div></div>
       </div>
     </div>
   </div>
@@ -462,9 +469,10 @@ html,body{touch-action:manipulation}
   <div class="overlay" id="ovWriter" hidden>
     <div class="panel slim">
       <div class="eyebrow">Paint shop</div>
-      <h2>Your writer name</h2>
-      <p class="note">2 to 5 letters or numbers. New pieces carry it.</p>
+      <h2>Your writer name and colour</h2>
+      <p class="note">2 to 5 letters or numbers, and the main colour of your pieces. New pieces carry both.</p>
       <div class="fields"><div class="field"><h3>NAME</h3><input id="inWriter2" type="text" maxlength="5" autocomplete="off" spellcheck="false" autocapitalize="characters" aria-label="Writer name"></div></div>
+      <div class="field"><h3>MAIN COLOUR</h3><div class="swatches" id="writerCols"></div></div>
       <canvas id="writerPrev" width="240" height="90" style="width:100%;max-width:360px;image-rendering:pixelated;background:#5b4a63;margin-top:10px" aria-label="Preview of your tag"></canvas>
       <p class="note" id="writerNote2"></p>
       <div class="btns" style="margin-top:10px"><button id="btnWriter2" type="button">Save</button><button id="btnWriterBack" class="ghost" type="button">Back</button></div>
@@ -810,7 +818,7 @@ const WalletAuth = (() => {
 })();
 const shortAddr = a => a ? a.slice(0, 6) + '...' + a.slice(-4) : '';
 /* ============ server backend (Supabase): dormant until SPC_CONFIG has a URL and anon key ============ */
-const BUILD = '85';
+const BUILD = '86';
 const bneDay = () => { try { return new Intl.DateTimeFormat('en-CA', {timeZone:'Australia/Brisbane'}).format(new Date()); } catch(e) { return new Date(Date.now() + 10*3600e3).toISOString().slice(0, 10); } };
 const SESSION_T0 = Date.now();
 // iPhone ignores the no-zoom viewport setting, so pinches are blocked here (two-finger moves and Safari's gesture events)
@@ -1481,7 +1489,7 @@ function rideMetadata(key){ const m = rideKeyModel(key), s = rideStats(m), t = T
 // city handling from stats (overworld only)
 function cityHandling(m){ const s = rideStats(m); return { top:104 + s.top*6, sprint:150 + s.top*4 + s.sprint*9, acc:1.1 + s.acc*.36, grip:.8 + s.grip*.62 }; }
 const BASE_SCORES = [['DRL',32000,'A'],['SKT',26000,'B'],['BMX',22000,'B'],['CAN',18000,'C'],['RAD',15000,'C'],['AIR',12000,'C'],['KFP',9000,'D'],['OLY',7000,'D'],['GRN',5000,'D'],['NEW',3000,'D']];
-const defaultScores = (mult, first) => BASE_SCORES.map(([i,sc,g], k) => ({i:k === 0 ? first : i, s:Math.round(sc*mult/100)*100, g}));
+const defaultScores = () => []; /* v86: no made-up scores. Boards only ever hold real riders */
 let scoresBy = {tut:defaultScores(.5, 'TUT'), tut_max:defaultScores(.4, 'MAX'), tut_meter:defaultScores(.3, 'CMB'), tut_strict:defaultScores(.2, 'STR'), spc:defaultScores(1, 'DRL'), proj:defaultScores(1.4, 'DNK'),
   spc_max:defaultScores(.8, 'MAX'), proj_max:defaultScores(1.1, 'MAX'), spc_meter:defaultScores(.6, 'CMB'), proj_meter:defaultScores(.8, 'CMB'),
   spc_strict:defaultScores(.3, 'STR'), proj_strict:defaultScores(.4, 'STR'), arcade:defaultScores(.5, 'ARC'),
@@ -1498,10 +1506,10 @@ const TT_BASE = 400000, ttScore = secs => Math.max(1, TT_BASE - Math.round(secs*
 const ttFmt = sc => { const t = ttTime(sc), m = Math.floor(t/60); return m + ':' + (t % 60).toFixed(2).padStart(5, '0'); };
 const isTimeKey = k => /_time$/.test(String(k || ''));
 const curKey = () => runMode === 'normal' ? LEVEL.id : LEVEL.id + '_' + runMode;
-for(const L of LEVELS) if(!scoresBy[L.id + '_time']) scoresBy[L.id + '_time'] = defaultScores(1, 'TTR').map((r, k) => ({i:r.i, s:ttScore(L.par*(.9 + k*.09)), g:''}));
+for(const L of LEVELS) if(!scoresBy[L.id + '_time']) scoresBy[L.id + '_time'] = [];
 try {
   const s1 = JSON.parse(localStorage.getItem('spc_scores2') || 'null');
-  if(s1 && typeof s1 === 'object'){ for(const k in scoresBy) if(Array.isArray(s1[k]) && s1[k].length) scoresBy[k] = s1[k].slice(0,10); }
+  if(s1 && typeof s1 === 'object'){ for(const k in scoresBy) if(Array.isArray(s1[k])) scoresBy[k] = s1[k].filter(r => r && r.t).slice(0,10); } /* v86: drops the old seeded entries (they never had a time) */
   else { const old = JSON.parse(localStorage.getItem('spc_scores') || 'null'); if(Array.isArray(old) && old.length) scoresBy.spc = old.slice(0,10); }
 } catch(e) {}
 const saveScores = () => { try { localStorage.setItem('spc_scores2', JSON.stringify(scoresBy)); localStorage.setItem('spc_init', lastInit); } catch(e) {} };
@@ -1693,7 +1701,7 @@ function rcPick(v, pose, p, ped){
     if(pose === 'brake') return {arms:'down', legs:'crouch'};
     if(pose === 'Mute Grab') return {arms:'grab', legs:'crouch'};
     if(pose === 'Japan Grab') return {arms:'grab', legs:'kick'};
-    if(pose === 'Stale Fish') return {arms:'up', legs:'crouch'};
+    if(pose === 'Stale Fish') return {arms:'grab', legs:'back'}; /* v86: a grab behind the trailing leg, not hands in the air */
     return air; }
   if(v === 'scooter'){
     if(pose === 'push') return {arms:'bars', legs:rcPushLeg(p)};
@@ -4131,6 +4139,10 @@ const eC = document.createElement('canvas'); eC.width = 64; eC.height = 64; cons
 const eS = document.createElement('canvas'); eS.width = 64; eS.height = 64; const gES = eS.getContext('2d');
 const eO = document.createElement('canvas'); eO.width = 64; eO.height = 64; const gEO = eO.getContext('2d');
 const crewLook = {skin:2, hair:0, top:1, pants:4, helmet:3, ride:3};
+let SCOOT_N = 0; const SCOOT_LOOKS = [ /* v86 */
+  {v:2, name:'SCOOT', skin:2, hair:2, hairC:0, top:1, topC:4, bot:1, botC:10, shoe:1, shoeC:6, hat:1, hatC:4, ride:3, rm:RIDE_MODELS.findIndex(m => m.id === 'scooter-c'), acc:0, body:0},
+  {v:2, name:'SCOOT', skin:4, hair:1, hairC:1, top:2, topC:2, bot:0, botC:10, shoe:3, shoeC:0, hat:0, hatC:0, ride:1, rm:RIDE_MODELS.findIndex(m => m.id === 'scooter-r'), acc:0, body:0},
+  {v:2, name:'SCOOT', skin:1, hair:3, hairC:2, top:0, topC:8, bot:1, botC:7, shoe:2, shoeC:6, hat:2, hatC:8, ride:2, rm:RIDE_MODELS.findIndex(m => m.id === 'scooter-0'), acc:0, body:0}];
 const LV_GUARD_LOOK = {v:2, name:'SECURITY', skin:3, hair:1, hairC:0, top:0, topC:6, bot:0, botC:10, shoe:3, shoeC:10, hat:2, hatC:6, ride:0, rm:0, acc:0, body:0};
 function outlined(sx, sy, flip, fn, sc){
   sc = sc || 1;
@@ -4170,12 +4182,9 @@ function drawEnemy(e, sx, sy, t){
       b.save(); b.translate(Math.round(sx), Math.round(sy)); if(!left) b.scale(-1, 1); b.drawImage(fig, -Math.round(fig.width/2), -fig.height + 1 + cvPadBottom(fig));
       R(b, -Math.round(fig.width/2) - 5, -22 + cvPadBottom(fig), 6, 3, C.ink); R(b, -Math.round(fig.width/2) - 7, -22 + cvPadBottom(fig), 2, 3, '#fff2a8'); b.restore(); }
     b.globalAlpha = .25; POLY(b, e.vx < 0 ? [[sx-20,sy-25],[sx-42,sy-33],[sx-42,sy-15],[sx-20,sy-21]] : [[sx+20,sy-25],[sx+42,sy-33],[sx+42,sy-15],[sx+20,sy-21]], '#fff2a8'); b.globalAlpha = 1;
-  } else if(e.type === 'scooter'){
-    outlined(sx, sy, true, g => {
-      DISC(g, -9, -3, 3, C.ink); DISC(g, 10, -3, 3, C.ink); R(g, -9, -6, 19, 3, C.lime); L(g, 9, -6, 6, -27, '#6b6680', 2); R(g, 3, -28, 8, 2, C.ink);
-      R(g, -4, -15, 3, 9, '#333'); R(g, 0, -15, 3, 9, '#333'); R(g, -6, -26, 11, 11, '#9b6bff'); R(g, -6, -26, 2, 11, '#7b4be0');
-      DISC(g, -1, -31, 5, '#c98d63'); R(g, -6, -36, 10, 4, '#9b6bff'); eye(g, 1, -32); R(g, 3, -24, 6, 3, '#9b6bff');
-    }, 1.05);
+  } else if(e.type === 'scooter'){ /* v86: oncoming scooter kids drawn with the rider art, facing you */
+    if(e.lk == null) e.lk = (SCOOT_N++) % SCOOT_LOOKS.length; const lk = SCOOT_LOOKS[e.lk], spr = paintRider('ride', 0, t*5 + sx*.01, 0, lk, 'scooter', 0);
+    b.save(); b.translate(Math.round(sx), Math.round(sy)); b.scale(-1, 1); b.drawImage(spr, -ROX, -ROY); b.restore();
   } else if(e.type === 'dog' && e.rat){
     outlined(sx, sy, (e.vx || -1) < 0, g => {
       DISC(g, -2, -6, 6, '#8a8aa8'); R(g, -8, -10, 12, 7, '#8a8aa8'); R(g, -8, -10, 12, 2, '#b0b0c8'); DISC(g, 6, -6, 4, '#8a8aa8'); R(g, 9, -6, 4, 2, '#ff8fb3'); DISC(g, 3, -11, 3, '#ff8fb3'); eye(g, 5, -9);
@@ -4381,6 +4390,16 @@ const RIDE_KEYS = () => phoneUI ? [
   krow(kbd('P') + kbd('ESC', true), 'Pause')
 ].join('');
 
+/* v86: the title screen shows your rider card instead of a high score table */
+const WHATS_NEW = 'NEW IN BUILD 86: REAL H.O.R.S.E. RULES, ONLINE MATCHES FIXED, CREWS CAN UPGRADE EACH OTHER\u2019S PIECES.';
+function renderRiderCard(){ try {
+  const cv = $('rcCv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, 20, 30); const sp = dollSprite(resolveLook(look), 0, 0, 'walk'); g.drawImage(sp, Math.round(10 - sp.width/2), Math.round(29 - sp.height));
+  $('rcName').textContent = User.name || look.name || 'RIDER';
+  $('rcStats').textContent = fmt(Wallet.balance()) + ' COINS \u00b7 ' + fmt(Math.floor(Cred.total())) + ' CRED';
+  $('rcCities').innerHTML = Object.keys(AREA_TITLE).filter(a => cityBuilt(a) && (a === 'bronx' || cityUnlocked(a))).map(a => { const p = cityPct(a); return `<span class="${p >= 100 ? 'done' : ''}">${AREA_TITLE[a].toUpperCase()} ${p}%</span>`; }).join('');
+  let job = ''; try { const ob = owObjective(); job = ob && ob.t ? 'NEXT: ' + ob.t : ''; } catch(e) {} $('rcJob').textContent = job;
+  $('rcAlerts').textContent = ALERTS.length ? ALERTS.length + ' NEW ON YOUR BEEPER' : ''; $('rcNew').textContent = WHATS_NEW;
+} catch(e){ console.warn('rider card', e); } }
 /* ============ high scores ============ */
 const $ = id => document.getElementById(id);
 function renderTable(el, hiIdx, id, localOnly){
@@ -4790,17 +4809,23 @@ function owRider(g, x, y, dir, f, veh, rl, m, moving, lkp, fx, noSh){
     if(side){ L(g, x + 5*s, y - 16, x + 7*s, y - 4, C.ink, 1); R(g, x + 4*s - 1, y - 17, 3, 2, C.ink); R(g, x + 4*s, y - 17, 1, 1, rc.acc); }
     if(dir === 0){ R(g, x - 7, y - 13, 14, 3, C.ink); R(g, x - 6, y - 12, 12, 1, '#9a95b2'); R(g, x - 7, y - 13, 2, 2, rc.acc); R(g, x + 5, y - 13, 2, 2, rc.acc); }
   } else if(veh === 'scooter'){
-    if(side){ R(g, x - 9, y - 4, 16, 3, C.ink); R(g, x - 8, y - 3, 14, 1, col); DISC(g, x - 8, y - 1, 2, C.ink); DISC(g, x + 7*s, y - 1, 2, C.ink);
-      L(g, x + 7*s, y - 2, x + 6*s, y - 20, C.ink, 2); }
-    else { R(g, x - 3, y - 9, 6, 14, C.ink); R(g, x - 2, y - 8, 4, 12, col); }
-    if(dir === 3){ R(g, x - 1, y - 20, 2, 14, C.ink); R(g, x - 6, y - 21, 12, 3, C.ink); R(g, x - 5, y - 20, 10, 1, rc.acc); }
+    /* v86: scooter sized to the rider: short deck, bars at hand height */
+    if(side){ R(g, x - 7, y - 4, 13, 3, C.ink); R(g, x - 6, y - 3, 11, 1, col); DISC(g, x - 6*s, y - 1, 1.6, C.ink); DISC(g, x + 5*s, y - 1, 1.6, C.ink); R(g, x - 6*s, y - 1, 1, 1, rc.whl); R(g, x + 5*s, y - 1, 1, 1, rc.whl);
+      L(g, x + 5*s, y - 2, x + 5*s, y - 13, C.ink, 2); }
+    else { R(g, x - 2, y - 6, 4, 9, C.ink); R(g, x - 1, y - 5, 2, 7, col); }
+    if(dir === 3){ R(g, x - 1, y - 14, 2, 9, C.ink); R(g, x - 5, y - 15, 10, 3, C.ink); R(g, x - 4, y - 14, 8, 1, rc.acc); }
     drawDoll(g, rl, x, y - 2, dir, f, 'ride');
-    if(side){ R(g, x + 5*s - 1, y - 22, 4, 3, C.ink); R(g, x + 5*s, y - 21, 2, 1, rc.acc); }
-    if(dir === 0){ R(g, x - 1, y - 12, 2, 10, C.ink); R(g, x - 6, y - 14, 12, 3, C.ink); R(g, x - 5, y - 13, 10, 1, rc.acc); }
+    if(side){ R(g, x + 5*s - 1, y - 15, 3, 3, C.ink); R(g, x + 5*s, y - 14, 1, 1, rc.acc); }
+    if(dir === 0){ R(g, x - 1, y - 9, 2, 6, C.ink); R(g, x - 5, y - 11, 10, 3, C.ink); R(g, x - 4, y - 10, 8, 1, rc.acc); }
   } else { // blades: stride while moving
-    drawDoll(g, rl, x, y - 2, dir, f, moving ? 'stride' : 'ride');
-    if(side){ R(g, x - 6, y - 2, 13, 3, C.ink); for(let i = 0; i < 6; i++) R(g, x - 5 + i*2, y - 1, 1, 1, rc.whl); R(g, x - 5, y - 2, 11, 1, col); }
-    else { for(const ox of [-5, 1]){ R(g, x + ox - 1, y - 3, 6, 4, C.ink); R(g, x + ox, y - 2, 4, 1, col); R(g, x + ox + 1, y - 1, 2, 1, rc.whl); } }
+    /* v86: a skate under each foot, moving with the feet every frame */
+    const pose = moving ? 'stride' : 'ride', sp = dollSprite(rl, dir, f, pose), d = dir === 3 ? 'U' : dir === 0 ? 'D' : 'S', fr = pose === 'stride' ? 1 + (f & 1) : 0;
+    const legs = pose === 'ride' ? (d === 'S' ? DOLL_LEGS.RS : DOLL_LEGS.R) : DOLL_LEGS[d][fr], yD = y - 4, fy = yD - 21 + sp.height - 2;
+    drawDoll(g, rl, x, yD, dir, f, pose);
+    const runs = []; legs.forEach((row, r) => { let c0 = -1; for(let c = 0; c <= row.length; c++){ const on = row[c] === 'F'; if(on && c0 < 0) c0 = c; if(!on && c0 >= 0){ runs.push([c0, c - 1, r]); c0 = -1; } } });
+    for(let [a, z, r] of runs){ if(dir === 2){ const t2 = 11 - z; z = 11 - a; a = t2; } const sx = x - 6 + a, w = z - a + 1, by = fy - (legs.length - 1 - r);
+      if(side){ R(g, sx - 1, by + 1, w + 2, 3, C.ink); R(g, sx, by + 1, w, 1, col); for(let i = (f & 1); i < w; i += 2) R(g, sx + i, by + 2, 1, 1, rc.whl); }
+      else { R(g, sx, by + 1, w, 3, C.ink); R(g, sx + 1, by + 1, w - 2, 1, col); R(g, sx + (w >> 1) - 1, by + 2, 2, 1, rc.whl); } }
   }
 }
 /* ---- NPCs ---- */
@@ -4849,21 +4874,37 @@ function guardMove(gd, tx, ty, sp, dt){
   if(ok(gd.x + vx, gd.y)) gd.x += vx; if(ok(gd.x, gd.y + vy)) gd.y += vy;
   gd.dir = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 2 : 1) : (dy > 0 ? 0 : 3); gd.f += dt*sp/14; return d;
 }
+/* v86: guards find their way round gates and buildings: straight at you when they can see the way, otherwise a tile path (BFS) */
+let GP_PREV = null;
+function gLos(x0, y0, x1, y1){ const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d/4); for(let k = 1; k <= n; k++){ const x = x0 + (x1 - x0)*k/n, y = y0 + (y1 - y0)*k/n; for(const [ox, oy] of [[0, 0], [-4, 0], [4, 0]]) if(owSolidTile(Math.floor((x + ox)/TS), Math.floor((y - 2 + oy)/TS))) return false; } return true; }
+function gBfs(sx, sy, ex, ey){ if(!GP_PREV || GP_PREV.length !== OWW*OWH) GP_PREV = new Int32Array(OWW*OWH); GP_PREV.fill(-2);
+  const q = new Int32Array(OWW*OWH); let h = 0, t2 = 0; const s = sy*OWW + sx, e = ey*OWW + ex; GP_PREV[s] = -1; q[t2++] = s;
+  while(h < t2){ const c = q[h++]; if(c === e) break; const cx = c % OWW, cy = (c / OWW) | 0;
+    for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx = cx + dx, ny = cy + dy; if(nx < 0 || ny < 0 || nx >= OWW || ny >= OWH) continue; const ni = ny*OWW + nx; if(GP_PREV[ni] !== -2 || (owSolidTile(nx, ny) && ni !== e)) continue; GP_PREV[ni] = c; q[t2++] = ni; } }
+  if(GP_PREV[e] === -2) return null; const out = []; for(let c = e; c !== s && c >= 0; c = GP_PREV[c]) out.push([c % OWW, (c / OWW) | 0]); return out.reverse(); }
+function guardGo(gd, tx, ty, sp, dt){ const dist = Math.hypot(tx - gd.x, ty - gd.y);
+  if(dist < TS*1.5 || gLos(gd.x, gd.y, tx, ty)){ gd.pth = null; return guardMove(gd, tx, ty, sp, dt); }
+  const ex = Math.floor(tx/TS), ey = Math.floor((ty - 2)/TS), key = ex + ',' + ey, now = performance.now();
+  if(!gd.pth || gd.pk !== key || now - (gd.pt || 0) > 700){ gd.pth = gBfs(Math.floor(gd.x/TS), Math.floor((gd.y - 2)/TS), ex, ey); gd.pk = key; gd.pt = now; }
+  if(!gd.pth || !gd.pth.length){ return guardMove(gd, tx, ty, sp, dt); }
+  /* skip ahead to the furthest tile on the path it can see */
+  while(gd.pth.length > 1 && gLos(gd.x, gd.y, px(gd.pth[1][0]), px(gd.pth[1][1]))) gd.pth.shift();
+  const [nx, ny] = gd.pth[0]; if(guardMove(gd, px(nx), px(ny), sp, dt) < 2) gd.pth.shift(); return dist; }
 function guardsTick(dt){
   const pz = zoneAt(OW.x, OW.y), heatOK = canHeat();
   let chasing = null;
   for(const gd of OW_GUARDS){
     const z = OW_ZONES.find(q => q.id === gd.zone), d = Math.hypot(OW.x - gd.x, OW.y - gd.y);
     if(gd.st === 'patrol' || gd.st === 'alert'){
-      const [wx, wy] = gd.path[gd.i]; if(guardMove(gd, px(wx), px(wy), gd.st === 'alert' ? 0 : 32, dt) < 2) gd.i = (gd.i + 1) % gd.path.length;
+      const [wx, wy] = gd.path[gd.i]; if((gd.st === 'alert' ? guardMove(gd, px(wx), px(wy), 0, dt) : guardGo(gd, px(wx), px(wy), 32, dt)) < 2) gd.i = (gd.i + 1) % gd.path.length;
       // guards only see what's in front of them (or right next to them): paint while their back is turned
       const fx = [0, -1, 1, 0][gd.dir | 0], fy = [1, 0, 0, -1][gd.dir | 0], seen = gd.st === 'alert' || d < 40 || ((OW.x - gd.x)*fx + (OW.y - gd.y)*fy)/(d || 1) > .3;
-      if(heatOK && pz === z && seen && d < (OW.paint ? 130 : 150) + Math.round((areaDiff() - 1)*200)){ gd.st = 'alert'; gd.heat += dt*(d < 70 ? .9 : .5)*areaDiff(); gd.dir = Math.abs(OW.x - gd.x) > Math.abs(OW.y - gd.y) ? (OW.x > gd.x ? 2 : 1) : (OW.y > gd.y ? 0 : 3);
+      if(heatOK && pz === z && seen && d < (OW.paint ? 130 : 150) + Math.min(40, Math.round((areaDiff() - 1)*200))){ gd.st = 'alert'; gd.heat += dt*(d < 70 ? .9 : .5)*Math.min(1.2, areaDiff()); /* v86: later cities see a bit further and heat up a bit faster, capped so every wall can still be painted */ gd.dir = Math.abs(OW.x - gd.x) > Math.abs(OW.y - gd.y) ? (OW.x > gd.x ? 2 : 1) : (OW.y > gd.y ? 0 : 3);
         if(gd.heat >= 1){ gd.st = 'chase'; gd.lose = 0; gd.chaseT = -.5; sfx.whistle(); toast('SECURITY! RIDE OUT OF HERE'); } }
       else { gd.heat = Math.max(0, gd.heat - dt*.8); if(gd.heat <= 0 && gd.st === 'alert') gd.st = 'patrol'; }
     } else if(gd.st === 'chase'){
       gd.chaseT += dt; const sp = gd.chaseT < 0 ? 0 : (100 + Math.min(20, gd.chaseT*5))*(1 + (areaDiff() - 1)*.5); // v85: never faster than a ride at full speed, so riding away works in every city
-      if(sp) guardMove(gd, OW.x, OW.y, sp, dt); else gd.dir = Math.abs(OW.x - gd.x) > Math.abs(OW.y - gd.y) ? (OW.x > gd.x ? 2 : 1) : (OW.y > gd.y ? 0 : 3);
+      if(sp) guardGo(gd, OW.x, OW.y, sp, dt); else gd.dir = Math.abs(OW.x - gd.x) > Math.abs(OW.y - gd.y) ? (OW.x > gd.x ? 2 : 1) : (OW.y > gd.y ? 0 : 3);
       // v85: they give up about a second after you're clearly out of their zone OR well clear of them (a little longer in later cities)
       const out = !zoneNear(z, OW.x, OW.y, 4), far = d > 16*TS + Math.round((areaDiff() - 1)*80);
       if(OW.inDoor || OW.race){ gd.st = 'return'; toast(OW.inDoor ? 'YOU DUCKED INTO A SHOP. HEAT GONE' : 'SECURITY GAVE UP'); }
@@ -4872,7 +4913,7 @@ function guardsTick(dt){
       if(gd.st === 'chase' && gd.chaseT > 0 && d < 10) return guardCatch(gd, z);
       if(gd.st === 'chase') chasing = gd;
     } else if(gd.st === 'return'){
-      gd.heat = 0; const [wx, wy] = gd.path[0]; if(guardMove(gd, px(wx), px(wy), 70, dt) < 3){ gd.st = 'patrol'; gd.i = 1; }
+      gd.heat = 0; const [wx, wy] = gd.path[0]; if(guardGo(gd, px(wx), px(wy), 70, dt) < 3){ gd.st = 'patrol'; gd.i = 1; }
       if(Math.hypot(gd.x - px(wx), gd.y - px(wy)) > 600){ gd.x = px(wx); gd.y = px(wy); }
     }
   }
@@ -4927,8 +4968,8 @@ const PAINT_TYPES = {
 };
 const PAINT_ORDER = ['tag', 'throw', 'bomb', 'piece', 'burner'];
 // v81: hold length picks the piece. Each owned design is a stop on the bar; let go past a stop and that's what goes up
-function paintStops(s, c){ c = c || Cred.st(); const mine = isMine(s), over = s && !mine ? (PAINTS[s.paint] || PAINTS.basic).cover : 0, cur = mine ? PAINT_ORDER.indexOf(s.type) : -1;
-  return PAINT_ORDER.filter((k, i) => ownsDesign(k) && (i > cur || (i === cur && s.paint !== c.load.paint))).map(k => ({k, at:PAINT_TYPES[k].secs + over, cost:PAINT_COST[k]})); }
+function paintStops(s, c){ c = c || Cred.st(); const mine = isMine(s), over = s && !mine ? (PAINTS[s.paint] || PAINTS.basic).cover : 0, cur = mine ? PAINT_ORDER.indexOf(s.type) : -1, mate = !!(s && s.cr && s.uid !== credMe());
+  return PAINT_ORDER.filter((k, i) => ownsDesign(k) && (i > cur || (i === cur && !mate && s.paint !== c.load.paint))).map(k => ({k, at:PAINT_TYPES[k].secs + over, cost:PAINT_COST[k]})); }
 const bestOwned = () => PAINT_ORDER.filter(k => ownsDesign(k)).pop() || 'tag';
 // paint used per wall; the tank holds 100 and the cans you collect in a level top it up when you finish
 const PAINT_COST = {tag:5, throw:10, bomb:20, piece:35, burner:60};
@@ -4996,7 +5037,7 @@ const credName = () => credNameFull().slice(0, 5) || 'RIDER';
 const isMine = s => !!s && !s.crew && (s.cr ? s.cr === Crew.id() : s.uid === credMe()); // v80: your crew's walls count as yours
 const cleanSpot = v => { if(!v || typeof v !== 'object') return null; const at = +v.at || 0; if(!PAINT_TYPES[v.type] || !PAINTS[v.paint] || !at || at > Date.now() + 120e3) return null;
   const o = {uid:String(v.uid || '').slice(0, 64), n:String(v.n || '???').toUpperCase().replace(/[^A-Z0-9_ ]/g, '').slice(0, 12) || '???', type:v.type, paint:v.paint, at};
-  if(v.cr){ o.cr = String(v.cr).slice(0, 40); o.cc = /^#[0-9a-f]{6}$/i.test(v.cc || '') ? v.cc : '#ff8a3d'; } return o; };
+  if(v.cr){ o.cr = String(v.cr).slice(0, 40); o.cc = /^#[0-9a-f]{6}$/i.test(v.cc || '') ? v.cc : '#ff8a3d'; } if(/^#[0-9a-f]{6}$/i.test(v.col || '')) o.col = v.col; return o; };
 // the walls: shared on the server or claude.ai, kept on this device otherwise
 const Spots = {
   docs:{}, at:0, busy:false,
@@ -5007,7 +5048,7 @@ const Spots = {
     if(this.busy || (!force && Date.now() - this.at < 20000)) return; this.at = Date.now(); this.busy = true;
     try {
       const m = this.mode();
-      if(m === 'sb'){ const { data } = await SB.client.from('spots').select('id,uid,name,type,paint,at,crew_id,crew_col'); for(const r of (data || [])){ const v = cleanSpot({uid:r.uid, n:r.name, type:r.type, paint:r.paint, at:Date.parse(r.at), cr:r.crew_id, cc:r.crew_col}); if(v) this.docs[r.id] = v; } }
+      if(m === 'sb'){ const { data } = await SB.client.from('spots').select('id,uid,name,type,paint,at,crew_id,crew_col,col'); for(const r of (data || [])){ const v = cleanSpot({uid:r.uid, n:r.name, type:r.type, paint:r.paint, at:Date.parse(r.at), cr:r.crew_id, cc:r.crew_col, col:r.col}); if(v) this.docs[r.id] = v; } }
       else if(m === 'db'){ const sn = await Backend.db.collection('spots').get(); for(const d of sn.docs){ if(!SPOTS.some(s => s.id === d.id)) continue; const v = cleanSpot(d.data()); if(v) this.docs[d.id] = v; } }
       this.saveLocal();
     } catch(e) {}
@@ -5015,8 +5056,8 @@ const Spots = {
   },
   async write(id, rec){
     this.docs[id] = rec; this.saveLocal(); const m = this.mode();
-    try { if(m === 'sb') await SB.rpc('paint_spot', {p_spot:id, p_type:rec.type, p_paint:rec.paint, p_name:rec.n});
-      else if(m === 'db') await Backend.db.collection('spots').doc(id).set(Object.assign({uid:rec.uid, n:rec.n, type:rec.type, paint:rec.paint, at:rec.at}, rec.cr ? {cr:rec.cr, cc:rec.cc} : {})); } catch(e) {}
+    try { if(m === 'sb') await SB.rpc('paint_spot', {p_spot:id, p_type:rec.type, p_paint:rec.paint, p_name:rec.n, p_col:rec.col || null});
+      else if(m === 'db') await Backend.db.collection('spots').doc(id).set(Object.assign({uid:rec.uid, n:rec.n, type:rec.type, paint:rec.paint, at:rec.at}, rec.cr ? {cr:rec.cr, cc:rec.cc} : {}, rec.col ? {col:rec.col} : {})); } catch(e) {}
   }
 };
 Spots.load();
@@ -5066,8 +5107,8 @@ function wipTick(dt){ for(const id in WIP){ const w0 = WIP[id], sp = SPOTS.find(
 function paintStart(it){
   const c = Cred.st(), sp = it.sp, s = spotState(sp);
   { const z = zoneAt(OW.x, OW.y); if(sp.zone && (!z || z.id !== sp.zone)) return toast('GET INSIDE THE FENCE TO HIT THAT WALL'); }
-  if(s && s.cr && s.cr === Crew.id() && s.uid !== credMe()) return toast('A CREWMATE’S PIECE. CREW DON’T GO OVER EACH OTHER');
-  const all = paintStops(s, c); if(!all.length) return toast(isMine(s) ? 'ALREADY YOUR BIGGEST DESIGN. GET A BIGGER ONE AT ' + PAINT_SHOP().who + '’S' : 'NO DESIGNS');
+  const mate = !!(s && s.cr && s.cr === Crew.id() && s.uid !== credMe()); /* v86: crewmates finish and upgrade each other's pieces */
+  const all = paintStops(s, c); if(!all.length) return toast(mate ? 'YOUR CREW\u2019S ' + PAINT_TYPES[s.type].name + '. YOU NEED A BIGGER DESIGN TO UPGRADE IT' : isMine(s) ? 'ALREADY YOUR BIGGEST DESIGN. GET A BIGGER ONE AT ' + PAINT_SHOP().who + '’S' : 'NO DESIGNS');
   const stops = all.filter(q => q.cost <= (c.tank | 0)); if(!stops.length) return toast('OUT OF PAINT: ' + (c.tank | 0) + '/' + all[0].cost + '. RIDE A LEVEL AND GRAB CANS TO REFILL');
   const wp = WIP[sp.id], t0 = wp && wp.paint === c.load.paint && wp.k === wipKey(sp) ? Math.min(wp.t, stops[stops.length - 1].at - .05) : 0; delete WIP[sp.id];
   OW.paint = {sp, stops, type:stops[0].k, paint:c.load.paint, t:t0, need:stops[stops.length - 1].at, over:s && !isMine(s) ? s.n : '', up:isMine(s), x0:OW.x, y0:OW.y}; if(t0) toast('PICKING UP WHERE YOU LEFT OFF');
@@ -5088,7 +5129,7 @@ function paintTick(dt, hold, moving){
 }
 function paintDone(p){
   { const c0 = Cred.st(); c0.tank = Math.max(0, (c0.tank | 0) - PAINT_COST[p.type]); }
-  OW.paint = null; const sp = p.sp, cm = Crew.me, rec = Object.assign({uid:credMe(), n:cm ? cm.n : credName(), type:p.type, paint:p.paint, at:Date.now()}, cm ? {cr:cm.id, cc:cm.col} : {});
+  OW.paint = null; const sp = p.sp, cm = Crew.me, rec = Object.assign({uid:credMe(), n:cm ? cm.n : credName(), type:p.type, paint:p.paint, at:Date.now()}, cm ? {cr:cm.id, cc:cm.col} : {}, Cred.st().col ? {col:Cred.st().col} : {});
   const r = PAINT_TYPES[p.type].rate*(sp.heaven ? HEAVEN_X : 1);
   Spots.write(sp.id, rec); try { if(CITY.room) CITY.room.emit('wall', {id:sp.id, rec}).catch(() => {}); } catch(e) {} if(cm){ Cred.settle(true); delete Cred.st().held[sp.id]; Crew.logPaint(r); } else Cred.hold(sp, rec); dailyEvent('find', 1); sfx.trick();
   toast((sp.heaven ? 'HEAVEN SPOT! ' : '') + PAINT_TYPES[p.type].name + ' UP · ' + (cm ? cm.n + ' POT +' + r + ' CRED/HR' : '+' + r + ' CRED/HR'));
@@ -5097,13 +5138,17 @@ function paintDone(p){
 function spotLabel(sp){
   const s = spotState(sp), hk = phoneUI || padOn() ? 'HOLD A' : 'HOLD E', stops = paintStops(s);
   const where = sp.heaven ? 'HEAVEN SPOT · ' : '';
+  if(isMine(s) && s.cr && s.uid !== credMe()) return where + 'CREW ' + PAINT_TYPES[s.type].name + ' BY ' + s.n + (stops.length ? ' · ' + hk + ' TO UPGRADE' : '');
   if(isMine(s)) return where + 'YOUR ' + PAINT_TYPES[s.type].name + (stops.length ? ' · ' + hk + ' TO UPGRADE' : ' · +' + PAINT_TYPES[s.type].rate*(sp.heaven ? HEAVEN_X : 1) + '/HR');
   if(!s) return where + hk + ' TO PAINT. HOLD LONGER FOR BIGGER';
   return where + s.n + (s.n.endsWith('S') ? '’ ' : '’S ') + PAINT_TYPES[s.type].name + ' · ' + hk + ' TO GO OVER';
 }
 /* drawing: pixel graffiti on the wall, sized by design. No letters, just shapes in the writer's colours */
 function artCols(s){ const P = PAINTS[s.paint] || PAINTS.basic; if(P.cols) return P.cols;
+  /* v86: the writer's own main colour; in a crew, the crew colour is the accent */
+  if(!s.crew && s.col) return [s.col, s.cr && s.cc && s.cc.toLowerCase() !== s.col.toLowerCase() ? s.cc : shade(s.col, .6)];
   const c = s.crew ? (CREWS.find(q => q.id === s.uid) || CREWS[0]).col : s.cr ? s.cc : isMine(s) ? '#9be564' : CRED_COLS[hash32(s.uid) % CRED_COLS.length]; return [c, shade(c, .6)]; }
+const GRAF_COLS = ['#ff3b4e', '#ff5d9e', '#ff8a3d', '#ffd23f', '#9be564', '#2ec4b6', '#33e0ff', '#3c7cff', '#c49bff', '#fcfcfc', '#bcbcbc', '#a87838'];
 /* ---- graffiti (v74): your name in real letters. Tag = one-line scrawl; throw-up = bubble initials; bomb = chunky two-tone with a drop shadow;
    piece = bouncing split-fill letters with 3D and an arrow; burner = the full name on a cloud with 3D, shine and sparkles ---- */
 const GF = {A:'.##.#..######..##..#',B:'###.#..####.#..####.',C:'.####...#...#....###',D:'###.#..##..##..####.',E:'#####...###.#...####',F:'#####...###.#...#...',G:'.####...#.###..#.###',H:'#..##..######..##..#',I:'###..#...#...#..###.',J:'..##...#...##..#.##.',K:'#..##.#.##..#.#.#..#',L:'#...#...#...#...####',M:'#..##########..##..#',N:'#..###.##.###..##..#',O:'.##.#..##..##..#.##.',P:'###.#..####.#...#...',Q:'.##.#..##..##.#..#.#',R:'###.#..####.#.#.#..#',S:'.####....##....####.',T:'####.#...#...#...#..',U:'#..##..##..##..#.##.',V:'#..##..##..#.##..##.',W:'#..##..##########..#',X:'#..##..#.##.#..##..#',Y:'#..##..#.##..#...#..',Z:'####..#..#..#...####',
@@ -5112,7 +5157,7 @@ for(const k in GF) if(GF[k].length < 20) GF[k] = GF[k].padEnd(20, '.');
 const GRAF_CACHE = new Map();
 function grafText(s){ const n = String(s.n || 'RIDER').toUpperCase().replace(/[^A-Z0-9_]/g, '') || 'RIDER'; return n; }
 function grafCanvas(s){
-  const key = s.uid + s.at + s.type + s.paint + (s.n || ''); let cv = GRAF_CACHE.get(key); if(cv) return cv; if(GRAF_CACHE.size > 80) GRAF_CACHE.clear();
+  const key = s.uid + s.at + s.type + s.paint + (s.n || '') + (s.col || '') + (s.cc || ''); let cv = GRAF_CACHE.get(key); if(cv) return cv; if(GRAF_CACHE.size > 80) GRAF_CACHE.clear();
   const k = s.type, [f, e] = artCols(s), sd = hash32(s.uid + s.at), nm = grafText(s);
   const txt = k === 'tag' ? nm.slice(0, 6) : k === 'throw' ? nm.slice(0, 2) : k === 'bomb' ? nm.slice(0, 3) : k === 'piece' ? nm.slice(0, 4) : nm.slice(0, 5);
   const sc = k === 'tag' ? 1 : 2, gap = k === 'tag' ? 1 : k === 'throw' || k === 'bomb' ? 1 : 0, pad = 4, lw = 4*sc, lh = 5*sc;
@@ -5194,7 +5239,12 @@ const LOST_PIX = {
   hat:{p:{o:'#151515', p:'#f878f8', P:'#a83c8c', f:'#58d854'}, g:['...oooo...','..oppppo..','..opppfo..','.oPPPPPPo.','oppppppppo','.oooooooo.']},
   crate:{p:{o:'#151515', w:'#ac7c00', W:'#784818'}, g:['oooooooooo','owwwwwwwwo','owWWWWWWwo','owwwwwwwwo','owWWWWWWwo','oooooooooo']},
   deck:{p:{o:'#151515', d:'#58d854', w:'#fcfcfc'}, g:['.oooooooooo.','oddddddddddo','.oooooooooo.','..ow....wo..']}};
-function lostItemDraw(b, k, X, Y){ const sp = LOST_PIX[k] || LOST_PIX_SI[k] || LOST_PIX_LI[k]; if(!sp){ R(b, X - 5, Y - 5, 10, 8, C.ink); R(b, X - 4, Y - 4, 8, 6, '#ffffff'); return; }
+const LOST_PIX_J = { /* v86: Jersey lost things drawn as what they are */
+  clipboard:{p:{"o": "#151515", "b": "#a87838", "w": "#fcfcfc", "g": "#7c7c7c", "s": "#bcbcbc"}, g:["...oooo...", "..osssso..", "oooossoooo", "obwwwwwwbo", "obwggggwbo", "obwwwwwwbo", "obwgggwwbo", "obwwwwwwbo", "obwggggwbo", "obwwwwwwbo", "oooooooooo"]},
+  lantern:{p:{"o": "#151515", "m": "#7c7c7c", "M": "#4a4a4a", "y": "#ffd23f", "Y": "#f8b800", "w": "#fce0a8", "r": "#f83800"}, g:["...ooo...", "..o...o..", "..o...o..", "..ooooo..", ".oMMMMMo.", "..owwwo..", ".owwywwo.", ".owyYywo.", ".owyrywo.", "..owwwo..", ".oMMMMMo.", "ommmmmmmo", ".ooooooo."]},
+  rod:{p:{"o": "#151515", "b": "#a87838", "g": "#bcbcbc", "r": "#f83800", "w": "#fcfcfc", "l": "#a4e4fc"}, g:["........oo", ".......ool", "......oo.l", ".....oo..l", "....oo...l", "...oo....l", "..ogo....l", ".ogggo...r", "obbo.....r", "obo.......", "oo........"]},
+  fan:{p:{"o": "#151515", "f": "#f878f8", "w": "#fcfcfc", "b": "#a87838"}, g:[".oooooooo.", "offfwwfffo", "offwffwffo", "offfwwfffo", "offfffffff", ".offffffo.", "..oooooo..", "....ob....", "....ob....", "....ob....", "....oo...."]}};
+function lostItemDraw(b, k, X, Y){ const sp = LOST_PIX[k] || LOST_PIX_SI[k] || LOST_PIX_LI[k] || LOST_PIX_J[k]; if(!sp){ R(b, X - 5, Y - 5, 10, 8, C.ink); R(b, X - 4, Y - 4, 8, 6, '#ffffff'); return; }
   const g = sp.g, w = g[0].length, h = g.length; for(let y = 0; y < h; y++) for(let x = 0; x < w; x++){ const c = g[y][x]; if(c !== '.') R(b, X - (w >> 1) + x, Y - h + 2 + y, 1, 1, sp.p[c]); } }
 // v83: shop names always fit over their own door: two lines if needed, never running into the next shop
 // v85: the sign over a shop door is sized to its name (two lines when needed, shrunk only as a last resort)
@@ -5207,9 +5257,13 @@ function doorSign(d, X, Y){ const L = doorLay(d);
   if(L.lines.length === 1){ fitT(L.lines[0], X, Y + 2, 3, '#ffffff', 'center', L.mw); return; }
   fitT(L.lines[0], X, Y - 2, 3, '#ffffff', 'center', L.mw); fitT(L.lines[1], X, Y + 3, 3, '#ffffff', 'center', L.mw); }
 function paintHud(cx, cy){
-  const p = OW.paint; if(!p) return; const w = 64, X = OW.x - cx, Y = OW.y - cy - 30, f = Math.min(1, p.t/p.need), got = p.stops.filter(q => p.t >= q.at).pop();
+  const p = OW.paint; if(!p) return;
+  /* v86: the bar stretches until every mark's label has its own room, and stays on screen */
+  let w = 96; { const ss = p.stops, tw = q => TW(PAINT_TYPES[q.k].name, 3.2) + 6; for(let k = 0; k < ss.length; k++){ const fr = ss[k].at/p.need, fp = k ? ss[k - 1].at/p.need : 0;
+      if(k && fr > fp) w = Math.max(w, (tw(ss[k - 1])/2 + tw(ss[k])/2)/(fr - fp)); if(fr > 0) w = Math.max(w, tw(ss[k])/2/fr); if(fr < 1) w = Math.max(w, tw(ss[k])/2/(1 - fr)); } w = Math.min(W - 16, Math.ceil(w)); }
+  const X = Math.max(w/2 + 6, Math.min(W - w/2 - 6, OW.x - cx)), Y = OW.y - cy - 30, f = Math.min(1, p.t/p.need), got = p.stops.filter(q => p.t >= q.at).pop();
   hudRect(X - w/2 - 2, Y - 2, w + 4, 8, '#000000'); hudRect(X - w/2, Y, w*f, 4, got ? '#58d854' : '#ff5d9e');
-  { let lastX = -1e9, row = 0; for(const q of p.stops){ const mx = X - w/2 + w*q.at/p.need, hit = p.t >= q.at, nm = PAINT_TYPES[q.k].name; row = mx - lastX < TW(nm, 3.2) + 4 ? 1 - row : 0; lastX = mx;
+  { let lastX = -1e9, row = 0; for(const q of p.stops){ const mx = X - w/2 + w*q.at/p.need, hit = p.t >= q.at, nm = PAINT_TYPES[q.k].name; row = mx - lastX < TW(nm, 3.2) + 4 ? 1 - row : 0; lastX = mx; /* stagger only if the screen is too narrow to fit them in one row */
     hudRect(mx - 1, Y - 3, 2, 10 + row*7, hit ? '#ffd23f' : '#ffffff'); { const tw = TW(nm, 3.2), lx = Math.min(X + w/2, Math.max(X - w/2, mx)); hudRect(lx - tw/2 - 2, Y + 8 + row*7, tw + 4, 7, 'rgba(0,0,0,.8)'); } T(nm, Math.min(X + w/2, Math.max(X - w/2, mx)), Y + 13 + row*7, 3.2, hit ? '#ffd23f' : '#ffffff', 'center'); } }
   T((p.over ? 'GOING OVER ' + p.over : p.up ? 'UPGRADING' : 'PAINTING') + (got ? ' · LET GO: ' + PAINT_TYPES[got.k].name : ''), X, Y - 6, 4, '#ffffff', 'center');
 }
@@ -5217,8 +5271,11 @@ function paintHud(cx, cy){
 // v78: change your writer name right at the paint shop, with a preview of your tag
 function writerPreview(){ const cv = $('writerPrev'), g = cv.getContext('2d'), v = String($('inWriter2').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '') || credName(), c = Cred.st();
   g.clearRect(0, 0, cv.width, cv.height); g.fillStyle = '#5b4a63'; g.fillRect(0, 0, cv.width, cv.height); g.fillStyle = '#4a3b52'; for(let y = 0; y < cv.height; y += 10) for(let x = (y/10 % 2)*12; x < cv.width; x += 24) g.fillRect(x, y, 22, 8);
-  try { const art = grafCanvas({uid:'preview', at:1, type:bestOwned(), paint:c.load.paint, n:v}), k = Math.min((cv.width - 16)/art.width, (cv.height - 12)/art.height); g.imageSmoothingEnabled = false; g.drawImage(art, (cv.width - art.width*k)/2, (cv.height - art.height*k)/2, art.width*k, art.height*k); } catch(e){} }
-function openWriter(){ $('inWriter2').value = credName(); $('writerNote2').textContent = 'You write as ' + credName() + '.'; setMode('writer'); writerPreview(); setTimeout(() => { try { $('inWriter2').focus(); } catch(e){} }, 50); }
+  try { const cm0 = Crew.me, art = grafCanvas(Object.assign({uid:'preview', at:1, type:bestOwned(), paint:c.load.paint, n:v}, c.col ? {col:c.col} : {}, cm0 && c.col ? {cr:cm0.id, cc:cm0.col} : {})), k = Math.min((cv.width - 16)/art.width, (cv.height - 12)/art.height); g.imageSmoothingEnabled = false; g.drawImage(art, (cv.width - art.width*k)/2, (cv.height - art.height*k)/2, art.width*k, art.height*k); } catch(e){} }
+function writerCols(){ const box = $('writerCols'), c = Cred.st(); box.innerHTML = '';
+  GRAF_COLS.forEach(col => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'sw'; bt.style.background = col; bt.setAttribute('aria-label', 'Colour ' + col); bt.setAttribute('aria-pressed', String(c.col === col));
+    bt.onclick = () => { c.col = col; saveProg(); writerCols(); writerPreview(); $('writerNote2').textContent = 'Your next piece goes up in this colour.' + (Crew.me ? ' Your crew colour stays as the outline.' : ''); sfx.cp(); }; box.appendChild(bt); }); }
+function openWriter(){ writerCols(); $('inWriter2').value = credName(); $('writerNote2').textContent = 'You write as ' + credName() + '.'; setMode('writer'); writerPreview(); setTimeout(() => { try { $('inWriter2').focus(); } catch(e){} }, 50); }
 $('inWriter2').addEventListener('input', writerPreview);
 $('btnWriter2').onclick = () => { const v = String($('inWriter2').value || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if(v.length < 2 || v.length > 5){ $('writerNote2').textContent = '2 to 5 letters or numbers.'; sfx.hurt(); return; }
   if(chatClean(v) !== v){ $('writerNote2').textContent = 'Pick something else.'; sfx.hurt(); return; } prog.writer = v; saveProg(); $('writerNote2').textContent = 'Saved. Your next piece says ' + v + '.'; sfx.cp(); writerPreview(); };
@@ -5232,7 +5289,7 @@ function jojoShop(){
   const c = Cred.st(); Cred.settle(true);
   const walls = Cred.walls(), ph = Cred.perHour();
   const ps = PAINT_SHOP(); say(ps.shop, [(ps.who === 'DEZ' ? 'DEZ. I WAS BOMBING THE 7 BEFORE YOU COULD RIDE. ' : ps.who === 'SMOKE' ? 'SMOKE. KINGS COUNTY CANS. ' : 'WELCOME TO THE SHOP. ') + 'YOU GOT ' + PAINT_ORDER.filter(k => ownsDesign(k)).map(k => PAINT_TYPES[k].name).join(', ') + '. LOADED WITH ' + PAINTS[c.load.paint].name + '.', 'CRED ' + credFmt(Cred.total()) + '. ' + (walls ? 'YOU HOLD ' + walls + (walls > 1 ? ' WALLS' : ' WALL') + ', +' + ph + ' AN HOUR.' : 'NO WALLS RIGHT NOW.')],
-    [{t:'BUY AND SELL', fn:() => openStore('jojo')}].concat(refillPrice() ? [{t:'REFILL PAINT · ' + refillPrice() + ' COINS', fn:refillBuy}] : []).concat([{t:'MY WRITER NAME', fn:openWriter}]).concat(Crew.online() ? [{t:Crew.me ? 'CREW: ' + Crew.me.n : 'CREWS', fn:openCrew}] : []).concat([{t:'CRED BOARD', fn:jojoBoard}, {t:'LEAVE', fn:null}]));
+    [{t:'BUY AND SELL', fn:() => openStore('jojo')}].concat(refillPrice() ? [{t:'REFILL PAINT · ' + refillPrice() + ' COINS', fn:refillBuy}] : []).concat([{t:'MY NAME AND COLOUR', fn:openWriter}]).concat(Crew.online() ? [{t:Crew.me ? 'CREW: ' + Crew.me.n : 'CREWS', fn:openCrew}] : []).concat([{t:'CRED BOARD', fn:jojoBoard}, {t:'LEAVE', fn:null}]));
 }
 async function jojoBoard(){
   say(PAINT_SHOP().who, ['HOLD ON, CHECKING THE WALLS...']);
@@ -5346,7 +5403,7 @@ const CHEST_SPOTS = {bronx:[[20,26,30],[48,38,31],[8,38,32],[64,26,33],[40,45,34
   brooklyn:[[6,12,0],[31,12,1],[56,1,2],[78,13,3],[13,25,4],[56,25,5],[79,28,6],[13,43,7],[56,42,8],[78,49,9]],
   staten:[[2,15,0],[32,15,1],[76,15,2],[2,31,3],[52,31,4],[65,31,5],[13,35,6],[32,43,7],[76,43,8],[2,53,9]],
   li:[[2,2,0],[22,2,1],[36,2,2],[56,2,3],[78,10,4],[2,38,5],[36,38,6],[56,26,11],[78,36,8],[30,52,9],[70,52,10]],
-  jersey:[[1,1,0],[23,0,1],[35,12,2],[50,1,3],[63,2,4],[79,1,5],[1,31,6],[23,47,7],[79,30,8],[79,52,9]]}; // v82: Brooklyn 10 // v80: Bronx 7, Queens 9, hand-placed out of the way (behind trains, dead ends, park corners, behind fences). Third number is the chest's id
+  jersey:[[2,2,0],[23,0,1],[35,12,2],[50,1,3],[63,3,4],[79,1,5],[1,31,6],[23,47,7],[79,30,8],[79,52,9]]}; // v82: Brooklyn 10 // v80: Bronx 7, Queens 9, hand-placed out of the way (behind trains, dead ends, park corners, behind fences). Third number is the chest's id
 const CHEST_SEE = 3.2*16; // you only see a chest from about 3 tiles away. Never on the radar or the map
 const CHEST_TIERS = [
   {id:'common',    name:'COMMON',    p:55, col:'#b97a45', trim:'#7a4a26'},
@@ -5604,12 +5661,12 @@ AREAS.jersey = {
     {id:'port', name:'PORT NEWARK', x0:55, y0:38, x1:63, y1:46, out:[59, 36]},
     {id:'journalsq', name:'JOURNAL SQUARE', x0:75, y0:2, x1:79, y1:7, out:[73, 5]}],
   guards:[
-    {zone:'militarypark', name:'OFFICER DIAZ', path:[[28,9],[34,9]]},
-    {zone:'militarypark', name:'BIG LOU', path:[[28,3],[34,3],[34,8],[28,8]], alt:true},
-    {zone:'port', name:'PORT POLICE', path:[[56,40],[62,40]]},
-    {zone:'port', name:'SARGE', path:[[62,45],[56,45],[56,41],[62,41]], alt:true},
-    {zone:'journalsq', name:'TRANSIT COP', path:[[75,6],[79,6]]},
-    {zone:'journalsq', name:'MR. PATEL', path:[[79,3],[75,3],[75,5],[79,5]], alt:true}],
+    {zone:'militarypark', name:'OFFICER DIAZ', path:[[28,10],[34,10]]}, /* v86: off the monuments, so nobody's stuck */
+    {zone:'militarypark', name:'BIG LOU', path:[[37,1],[37,11],[25,11],[25,1]], alt:true}, /* v86: Jersey retune. The second guard walks the block round the zone, not through the walls you paint */
+    {zone:'port', name:'PORT POLICE', path:[[56,46],[62,46]]},
+    {zone:'port', name:'SARGE', path:[[55,35],[55,48]], alt:true},
+    {zone:'journalsq', name:'TRANSIT COP', path:[[75,8],[79,8]]},
+    {zone:'journalsq', name:'MR. PATEL', path:[[73,1],[73,9],[79,9],[73,9]], alt:true}],
   spots:[
     {id:'jm1', x:30, y:2, zone:'militarypark'}, {id:'jm2', x:33, y:2, zone:'militarypark'}, {id:'jmh', x:31, y:6, zone:'militarypark', heaven:true},
     {id:'jp1', x:57, y:39, zone:'port'}, {id:'jp2', x:61, y:39, zone:'port'}, {id:'jph', x:59, y:43, zone:'port', heaven:true},
@@ -5618,7 +5675,7 @@ AREAS.jersey = {
   facades:['#a0522d','#881400','#f0d0b0','#bcbcbc','#a81000','#7c7c7c','#fce0a8'],
   start:[11, 52], bridgeIn:[11, 52], fromBayonne:[73, 51], centre:[37, 24] };
 AREAS.jersey.guards = AREAS.jersey.guards.map(mkGuard);
-AREAS.staten.fromJersey = [3, 10]; AREAS.staten.fromBayonne = [21, 3];
+AREAS.staten.fromJersey = [1, 1]; AREAS.staten.fromBayonne = [21, 3];
 AREAS.queens.fromLi = [76, 22];
 AREAS.queens.stash.push({id:'qw1', x:3, y:13, water:true}); AREAS.brooklyn.stash.push({id:'bw1', x:2, y:24, water:true}); AREAS.staten.stash.push({id:'sw1', x:78, y:27, water:true}); AREAS.bronx.stash.push({id:'xw1', x:76, y:18, water:true}); AREAS.queens.fromLiS = [76, 40];
 const LI_LV = ['hempstead', 'roosevelt', 'wyandanch', 'brentwood', 'amityville', 'jonesbeach'], LIFINALE = 'jonesbeach';
@@ -5668,7 +5725,7 @@ function qBuild(){
   const nb = []; for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++) if(tAt(x, y) === TL.BLD && [[1,0],[-1,0],[0,1],[0,-1]].some(([a, c]) => tAt(x + a, y + c) === TL.ROAD)) nb.push([x, y]);
   for(const [x, y] of nb) tSet(x, y, TL.WALK);
   // stash nooks
-  for(const s of OW_STASH) if(!s.water && OW_SOLID.has(tAt(s.x, s.y))) tSet(s.x, s.y, TL.WALK);
+  for(const s of OW_STASH) if(!s.water && tAt(s.x, s.y) !== TL.WATER && OW_SOLID.has(tAt(s.x, s.y))) tSet(s.x, s.y, TL.WALK); /* v86: a stash in water stays in water, for the jet ski */
   OWB.fill(-1); let id = 0;
   for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++){ if(tAt(x, y) !== TL.BLD || OWB[y*OWW + x] >= 0) continue; const st = [[x, y]]; OWB[y*OWW + x] = id;
     while(st.length){ const [a, c] = st.pop(); for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx = a + dx, ny = c + dy; if(tAt(nx, ny) === TL.BLD && OWB[ny*OWW + nx] < 0){ OWB[ny*OWW + nx] = id; st.push([nx, ny]); } } } id++; }
@@ -5705,7 +5762,7 @@ function bkBuild(){
   for(const [x, y] of OW_TREES) if(tAt(x, y) === TL.GRASS) tSet(x, y, TL.TREE);
   const nb = []; for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++) if(tAt(x, y) === TL.BLD && [[1,0],[-1,0],[0,1],[0,-1]].some(([a, c]) => tAt(x + a, y + c) === TL.ROAD)) nb.push([x, y]);
   for(const [x, y] of nb) tSet(x, y, TL.WALK);
-  for(const s0 of OW_STASH) if(!s0.water && OW_SOLID.has(tAt(s0.x, s0.y))) tSet(s0.x, s0.y, TL.WALK);
+  for(const s0 of OW_STASH) if(!s0.water && tAt(s0.x, s0.y) !== TL.WATER && OW_SOLID.has(tAt(s0.x, s0.y))) tSet(s0.x, s0.y, TL.WALK);
   OWB.fill(-1); let id = 0;
   for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++){ if(tAt(x, y) !== TL.BLD || OWB[y*OWW + x] >= 0) continue; const st = [[x, y]]; OWB[y*OWW + x] = id;
     while(st.length){ const [a, c] = st.pop(); for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx = a + dx, ny = c + dy; if(tAt(nx, ny) === TL.BLD && OWB[ny*OWW + nx] < 0){ OWB[ny*OWW + nx] = id; st.push([nx, ny]); } } } id++; }
@@ -5772,13 +5829,13 @@ function siBuild(){
   // water all round, then the slips, the Verrazzano and the Goethals out over it
   tRect(0, 0, 79, 0, TL.WATER); tRect(0, 0, 1, 55, TL.WATER); tRect(77, 0, 79, 55, TL.WATER); tRect(0, 54, 79, 55, TL.WATER); tRect(0, 1, 57, 1, TL.WATER); tRect(58, 1, 62, 1, TL.WATER); tRect(72, 1, 76, 1, TL.WATER);
   tRect(20, 0, 22, 0, TL.PIER); tRect(20, 1, 22, 1, TL.FENCE); // v85: the Bayonne Bridge north to Jersey (gated by Tito's favour)
-  tRect(63, 0, 71, 1, TL.PIER); tRect(77, 44, 79, 46, TL.PIER); tRect(0, 9, 1, 11, TL.PIER); tRect(2, 9, 8, 11, TL.ROAD);
+  tRect(63, 0, 71, 1, TL.PIER); tRect(77, 44, 79, 46, TL.PIER); tRect(0, 0, 1, 11, TL.PIER); tRect(2, 9, 8, 11, TL.ROAD); /* v86: the Goethals is an L: west off the north shore, then it turns north to Elizabeth */
   for(const [x, y] of OW_TREES) if(tAt(x, y) === TL.GRASS) tSet(x, y, TL.TREE);
   // v85: the Staten Island Railway in its own fenced corridor down the east side, crossings where the streets and paths cross it
   railLine(56, 5, 56, 43, (x, y, t) => t === TL.WALK && ((y >= 15 && y <= 18) || (y >= 32 && y <= 34)));
   const nb = []; for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++) if(tAt(x, y) === TL.BLD && [[1,0],[-1,0],[0,1],[0,-1]].some(([a, c]) => tAt(x + a, y + c) === TL.ROAD)) nb.push([x, y]);
   for(const [x, y] of nb) tSet(x, y, TL.WALK);
-  for(const s0 of OW_STASH) if(!s0.water && OW_SOLID.has(tAt(s0.x, s0.y))) tSet(s0.x, s0.y, TL.WALK);
+  for(const s0 of OW_STASH) if(!s0.water && tAt(s0.x, s0.y) !== TL.WATER && OW_SOLID.has(tAt(s0.x, s0.y))) tSet(s0.x, s0.y, TL.WALK);
   OWB.fill(-1); let id = 0;
   for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++){ if(tAt(x, y) !== TL.BLD || OWB[y*OWW + x] >= 0) continue; const st = [[x, y]]; OWB[y*OWW + x] = id;
     while(st.length){ const [a, c] = st.pop(); for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx = a + dx, ny = c + dy; if(tAt(nx, ny) === TL.BLD && OWB[ny*OWW + nx] < 0){ OWB[ny*OWW + nx] = id; st.push([nx, ny]); } } } id++; }
@@ -5797,7 +5854,8 @@ function siDecor(g, r){
   // v85: the Bayonne Bridge's steel arch over the Kill Van Kull, north to Jersey
   { const X = 20*TS; for(let k = 0; k <= 3*TS; k += 3){ const a = Math.sin(k/(3*TS)*Math.PI); R(g, X + k - 2, 2*TS - 10 - a*16, 3, 3, ink); } }
   // the Goethals out west: a steel truss over the Arthur Kill
-  { const Y = 9*TS; R(g, 0, Y - 4, 9*TS, 4, ink); R(g, 0, Y + 3*TS, 9*TS, 4, ink); for(let k = 0; k < 2*TS; k += 8){ L(g, k, Y - 4, k + 4, Y - 14, ink, 1); L(g, k + 4, Y - 14, k + 8, Y - 4, ink, 1); } R(g, 0, Y - 15, 2*TS, 2, ink); }
+  { const Y = 9*TS; R(g, 2*TS, Y - 4, 7*TS, 4, ink); R(g, 0, Y + 3*TS, 9*TS, 4, ink); R(g, 2*TS, 0, 4, Y - 4, ink); /* the L: rails down the inside of the turn and along the outside */
+    for(let k = 0; k < Y; k += 8){ L(g, 2*TS + 4, k, 2*TS + 12, k + 4, ink, 1); L(g, 2*TS + 12, k + 4, 2*TS + 4, k + 8, ink, 1); } R(g, 2*TS + 13, 0, 2, Y - 4, ink); }
   // Fresh Kills: capped mounds with gas vents
   for(let y = 20; y < 31; y++) for(let x = 14; x < 31; x++) if(tAt(x, y) === TL.GRASS){ R(g, x*TS, y*TS, TS, TS, '#58b838'); if((x + y) % 3 === 0){ R(g, x*TS + 6, y*TS + 4, 3, 8, '#bcbcbc'); R(g, x*TS + 5, y*TS + 3, 5, 2, ink); } }
   // the wrecks in the Arthur Kill
@@ -5841,7 +5899,7 @@ function liBuild(){
   tRect(44, 25, 49, 25, TL.PLAZA); railLine(0, 24, 79, 24, null);
   const nb = []; for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++) if(tAt(x, y) === TL.BLD && [[1,0],[-1,0],[0,1],[0,-1]].some(([a, c]) => tAt(x + a, y + c) === TL.ROAD)) nb.push([x, y]);
   for(const [x, y] of nb) tSet(x, y, TL.WALK);
-  for(const s0 of OW_STASH) if(!s0.water && OW_SOLID.has(tAt(s0.x, s0.y))) tSet(s0.x, s0.y, TL.WALK);
+  for(const s0 of OW_STASH) if(!s0.water && tAt(s0.x, s0.y) !== TL.WATER && OW_SOLID.has(tAt(s0.x, s0.y))) tSet(s0.x, s0.y, TL.WALK);
   OWB.fill(-1); let id = 0;
   for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++){ if(tAt(x, y) !== TL.BLD || OWB[y*OWW + x] >= 0) continue; const st = [[x, y]]; OWB[y*OWW + x] = id;
     while(st.length){ const [a, c] = st.pop(); for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx = a + dx, ny = c + dy; if(tAt(nx, ny) === TL.BLD && OWB[ny*OWW + nx] < 0){ OWB[ny*OWW + nx] = id; st.push([nx, ny]); } } } id++; }
@@ -5889,7 +5947,7 @@ function jBuild(){
   railLine(51, 0, 51, 32, null);
   const nb = []; for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++) if(tAt(x, y) === TL.BLD && [[1,0],[-1,0],[0,1],[0,-1]].some(([a, c]) => tAt(x + a, y + c) === TL.ROAD)) nb.push([x, y]);
   for(const [x, y] of nb) tSet(x, y, TL.WALK);
-  for(const s0 of OW_STASH) if(!s0.water && OW_SOLID.has(tAt(s0.x, s0.y))) tSet(s0.x, s0.y, TL.WALK);
+  for(const s0 of OW_STASH) if(!s0.water && tAt(s0.x, s0.y) !== TL.WATER && OW_SOLID.has(tAt(s0.x, s0.y))) tSet(s0.x, s0.y, TL.WALK);
   OWB.fill(-1); let id = 0;
   for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++){ if(tAt(x, y) !== TL.BLD || OWB[y*OWW + x] >= 0) continue; const st = [[x, y]]; OWB[y*OWW + x] = id;
     while(st.length){ const [a, c] = st.pop(); for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx = a + dx, ny = c + dy; if(tAt(nx, ny) === TL.BLD && OWB[ny*OWW + nx] < 0){ OWB[ny*OWW + nx] = id; st.push([nx, ny]); } } } id++; }
@@ -6121,7 +6179,7 @@ function stationAct(out){ { const ap = AIRPORTS[curArea()]; if(ap) out.push({kin
 function siInteractables(out){
   stationAct(out);
   out.push({kind:'vzbridge', x:px(78), y:px(45), r:20, label:'TO BROOKLYN'});
-  out.push({kind:'goethals', x:px(1), y:px(10), r:20, label:cityUnlocked('jersey') ? 'GOETHALS BRIDGE · TO JERSEY' : 'GOETHALS BRIDGE · CLOSED'});
+  out.push({kind:'goethals', x:px(1), y:px(2), r:20, label:cityUnlocked('jersey') ? 'GOETHALS BRIDGE · TO JERSEY' : 'GOETHALS BRIDGE · CLOSED'});
   if(!owFlag('sg1') && !owHas('walkie')) out.push({kind:'item', it:'walkie', x:px(LOST_SI.walkie[0]), y:px(LOST_SI.walkie[1]), r:16, label:'PICK UP RADIO', name:'JOE’S RADIO'});
   if(!owFlag('sg2') && !owHas('compass')) out.push({kind:'item', it:'compass', x:px(LOST_SI.compass[0]), y:px(LOST_SI.compass[1]), r:16, label:'PICK UP COMPASS', name:'BRASS COMPASS'});
   if(!owFlag('rose') && !owHas('ring')) out.push({kind:'item', it:'ring', x:px(LOST_SI.ring[0]), y:px(LOST_SI.ring[1]), r:14, label:'PICK UP RING', name:'WEDDING RING'});
@@ -6480,7 +6538,7 @@ const SONGS = [
   {key:'proj',  name:'BOOGIE DOWN ROCK',            file:'audio/projects.mp3',   base:60,  lvl:'proj'},
   {key:'sewer', name:'CRITICAL LAY-UP',             file:'audio/trainyard.mp3',  base:60,  lvl:'sewer'},
   {key:'lots',  name:'DIGGIN’ CHARLOTTE STREET',       file:'audio/lots.mp3',       base:60,  lvl:'lots'},
-  {key:'xbx',   name:'FURIOUS FIVE ROOFTOPS',          file:'audio/expressway.mp3', base:60,  lvl:'xbx'},
+  {key:'xbx',   name:'THE MESSAGE ON THE ROOFTOPS',          file:'audio/expressway.mp3', base:60,  lvl:'xbx'},
   {key:'allA',  name:'ENJOY THE BEAT',              file:'audio/bonus_pumpkin.mp3', base:80, need:() => BRONX_LV.every(l => gradeAtLeast(l, 'S')) ? '' : 'GET AN S ON EVERY BRONX LEVEL'},
   {key:'allS',  name:'SOUL CLAP SUNDAY',            file:'audio/bonus_showbiz.mp3', base:100, need:() => cityPct('bronx') === 100 ? '' : 'COMPLETE THE BRONX 100%'},
   // Queens (v76)
@@ -6494,10 +6552,10 @@ const SONGS = [
   {key:'q_allS', city:'queens', name:'SHOOK ON THE BRIDGE',      file:'audio/q_bonus_havoc.mp3', base:110, need:() => QUEENS_LV.every(l => gradeAtLeast(l, 'S')) ? '' : 'GET AN S ON EVERY QUEENS LEVEL'},
   {key:'q_100',  city:'queens', name:'PUSH IT DOWN JAMAICA AVE', file:'audio/q_bonus_hurby.mp3', base:120, release:'2026-12-20', need:() => cityPct('queens') === 100 ? '' : 'COMPLETE QUEENS 100%'},
   // Brooklyn (v82): all drop 20 Dec with the last Queens track
-  {key:'b_city',   city:'brooklyn', name:'BOOT CAMP ON ATLANTIC',     file:'audio/bk_city.mp3', base:60, release:'2026-12-20', need:() => lvDone(QFINALE) ? '' : 'OPENS WITH BROOKLYN'},
+  {key:'b_city',   city:'brooklyn', name:'BOOTS ON ATLANTIC',     file:'audio/bk_city.mp3', base:60, release:'2026-12-20', need:() => lvDone(QFINALE) ? '' : 'OPENS WITH BROOKLYN'},
   {key:'marcy',    city:'brooklyn', name:'SKI TRIP THROUGH MARCY',     file:'audio/bk_marcy.mp3', base:80, release:'2026-12-20', lvl:'marcy'},
   {key:'bedstuy',  city:'brooklyn', name:'EASY ON THE STOOP',        file:'audio/bk_bedstuy.mp3', base:80, release:'2026-12-20', lvl:'bedstuy'},
-  {key:'fulton',   city:'brooklyn', name:'STET ON FULTON',            file:'audio/bk_fulton.mp3', base:80, release:'2026-12-20', lvl:'fulton'},
+  {key:'fulton',   city:'brooklyn', name:'ALL THAT JAZZ ON FULTON',            file:'audio/bk_fulton.mp3', base:80, release:'2026-12-20', lvl:'fulton'},
   {key:'bville',   city:'brooklyn', name:'HOW ABOUT SOME BROWNSVILLE', file:'audio/bk_bville.mp3', base:80, release:'2026-12-20', lvl:'bville'},
   {key:'gowanus',  city:'brooklyn', name:'SCRATCHING THE CANAL',      file:'audio/bk_gowanus.mp3', base:80, release:'2026-12-20', lvl:'gowanus'},
   {key:'flatbush', city:'brooklyn', name:'MADE IT ON FLATBUSH',       file:'audio/bk_flatbush.mp3', base:80, release:'2026-12-20', lvl:'flatbush'},
@@ -6517,7 +6575,7 @@ const SONGS = [
   {key:'newark',     city:'jersey', name:'WHUT? THEE BROAD STREET',    file:'audio/j_newark.mp3', base:80, release:'2027-01-17', lvl:'newark'},
   {key:'illtown',    city:'jersey', name:'ILLTOWN HOORAY',             file:'audio/j_illtown.mp3', base:80, release:'2027-01-17', lvl:'illtown'},
   {key:'portnewark', city:'jersey', name:'FUNKY CHILD OF THE PORT',    file:'audio/j_portnewark.mp3', base:80, release:'2027-01-17', lvl:'portnewark'},
-  {key:'journal',    city:'jersey', name:'FLAVOR ON THE SQUARE',       file:'audio/j_journal.mp3', base:80, release:'2027-01-17', lvl:'journal'},
+  {key:'journal',    city:'jersey', name:'U.N.I.T.Y. ON THE SQUARE',       file:'audio/j_journal.mp3', base:80, release:'2027-01-17', lvl:'journal'},
   {key:'pulaski',    city:'jersey', name:'SKYWAY STREETS',             file:'audio/j_pulaski.mp3', base:80, release:'2027-01-17', lvl:'pulaski'},
   {key:'j_100',      city:'jersey', name:'JERSEY’S FINEST',            file:'audio/j_bonus.mp3', base:130, release:'2027-01-17', need:() => cityPct('jersey') === 100 ? '' : 'COMPLETE JERSEY 100%'},
   {key:'l_city',     city:'li', name:'SIRENS OVER STRONG ISLAND',   file:'audio/li_city.mp3', base:60, release:'2027-01-03', need:() => lvDone(SIFINALE) ? '' : 'OPENS WITH LONG ISLAND'},
@@ -6598,12 +6656,12 @@ const bronxPctHtml = () => { const a = (LEVEL && LEVEL.area) || 'bronx'; return 
 // the checklist on the city map: one line per level and per group
 function cityChecklistLines(){
   const c = cityTasks(), lines = [];
-  const n = g => { const it = c.filter(x => x.g === g); return it.filter(x => x.ok).length + '/' + it.length; };
+  const n = g => { const it = c.filter(x => x.g === g); return it.filter(x => x.ok).length + '/' + it.length; }, all = (...gs) => gs.every(g => c.filter(x => x.g === g).every(x => x.ok));
   AREA_LV().forEach((id, i) => lines.push({h:(i + 1) + ' ' + LEVELS[lvIdx(id)].name + (prog.best[id] ? ' (' + prog.best[id] + ')' : ''), it:c.filter(x => x.lv === id).map(x => [x.t, x.ok])}));
   lines.push({h:'RIVALS ' + n('rival'), it:c.filter(x => x.g === 'rival').map(x => [x.t, x.ok])});
   lines.push({h:'CITY JOBS ' + n('job'), it:c.filter(x => x.g === 'job').map(x => [x.t, x.ok])});
-  lines.push({h:'S GRADES ' + n('s') + '   SCORE MODES ' + n('mode'), it:[]});
-  lines.push({h:'STASHES ' + n('stash') + '   ' + DELIV().many + ' ' + n('pizza') + '   CHESTS ' + n('chest'), it:[]});
+  lines.push({h:'S GRADES ' + n('s') + '   SCORE MODES ' + n('mode'), it:[], done:all('s', 'mode')});
+  lines.push({h:'STASHES ' + n('stash') + '   ' + DELIV().many + ' ' + n('pizza') + '   CHESTS ' + n('chest'), it:[], done:all('stash', 'pizza', 'chest')});
   return lines;
 }
 // one-time move of things bought before v62 into your inventory, so they can be sold and listed
@@ -6671,7 +6729,7 @@ const STORE_INFO = {
   records:{get eyebrow(){ return curArea() === 'jersey' ? 'Brick City Records · Jersey tracks' : curArea() === 'li' ? 'Spectrum Sounds · Long Island tracks' : curArea() === 'staten' ? 'Shaolin Sounds · Staten Island tracks' : curArea() === 'brooklyn' ? 'Fulton St Records · Brooklyn tracks' : curArea() === 'queens' ? 'Jamaica Ave Records · Queens tracks' : 'Boogie Down Records · Bronx tracks'; }, title:'Records', back:'Back outside'}
 };
 let STORE = 'market';
-function recordsEnter(){ const w = W0RLD(); if(curArea() === 'jersey'){ if(w.f.recordsJ) return openStore('records'); w.f.recordsJ = 1; saveProg(); return say('DJ AT THE COUNTER', ['BRICK CITY RECORDS. JERSEY TRACKS ONLY. NAUGHTY, REDMAN, THE LORDS, THE FLAVOR UNIT.', 'THE NEW SET DROPS 17 JANUARY.'], null, () => openStore('records')); }
+function recordsEnter(){ const w = W0RLD(); if(curArea() === 'jersey'){ if(w.f.recordsJ) return openStore('records'); w.f.recordsJ = 1; saveProg(); return say('DJ AT THE COUNTER', ['BRICK CITY RECORDS. JERSEY TRACKS ONLY. NEWARK, EAST ORANGE, ILLTOWN, JERSEY CITY. ALL OF IT.', 'THE NEW SET DROPS 17 JANUARY.'], null, () => openStore('records')); }
   if(curArea() === 'li'){ if(w.f.recordsL) return openStore('records'); w.f.recordsL = 1; saveProg(); return say('DJ AT THE COUNTER', ['SPECTRUM SOUNDS. LONG ISLAND TRACKS ONLY.', 'THE NEW SET DROPS 3 JANUARY.'], null, () => openStore('records')); }
   if(curArea() === 'staten'){ if(w.f.recordsS) return openStore('records'); w.f.recordsS = 1; saveProg(); return say('LIL KUNG', ['SHAOLIN SOUNDS. ISLAND TRACKS ONLY.', 'THE NEW SET DROPS 27 DECEMBER. YOU KNOW HOW THIS WORKS.'], null, () => openStore('records')); }
   const fk = curArea() === 'brooklyn' ? 'recordsB' : curArea() === 'queens' ? 'recordsQ' : 'records';
@@ -7009,8 +7067,8 @@ function cpuSpotOk(x){ const y0 = gY(x); if(isNaN(y0) || !groundSeg(x)) return f
 function cpuSpot(){ for(let k = 0; k < 80; k++){ const x = 300 + Math.random()*Math.max(200, LV.fightX - 900); if(cpuSpotOk(x)) return x; }
   for(let x = 200; x < LV.fightX - 400; x += 40) if(cpuSpotOk(x)) return x; return 200; }
 function cpuDecide(){ const s = HS; let v, x = s.spot;
-  if(s.phase === 'set'){ v = Math.random() < .2 ? 0 : 900 + Math.round(Math.random()*30)*100; x = cpuSpot(); }
-  else { const sk = HO.champ ? [1, .85, .7][HO.champ.round] : 1, p = (s.target < 1500 ? .7 : s.target < 2500 ? .5 : .32)*sk; v = Math.random() < p ? s.target + Math.round(Math.random()*8)*100 : Math.random() < .5 ? 0 : Math.max(0, s.target - 100 - Math.round(Math.random()*10)*100); }
+  if(s.phase === 'set'){ v = Math.random() < .08 ? 0 : 900 + Math.round(Math.random()*30)*100; x = cpuSpot(); } /* v86: stacks a set 8% of the time */
+  else { const sk = HO.champ ? [1, .88, .76][HO.champ.round] : 1, p = Math.max(.2, Math.min(.8, .9 - s.target/5000))*sk; v = Math.random() < p ? s.target + Math.round(Math.random()*8)*100 : Math.random() < .5 ? 0 : Math.max(0, s.target - 100 - Math.round(Math.random()*10)*100); } /* v86: the bigger the set, the less likely he lands it */
   return {v, x}; }
 // v80: from the moment your score shows, one press applies it, works out the NPC's whole turn and puts you into your next one
 function cpuSkipAll(){ if(!HO.cpu) return; const hr = HORSE_RIVAL(); let mine = null;
@@ -7018,7 +7076,7 @@ function cpuSkipAll(){ if(!HO.cpu) return; const hr = HORSE_RIVAL(); let mine = 
   if(HS.done){ cpuHorseEnd(HS.done); return; }
   let his = null; if(horseActive(HS) === 'g'){ const d = cpuDecide(); his = d.v; horseApply('g', d.v, d.x); HO.seen = HS.n; if(HS.done){ cpuHorseEnd(HS.done); return; } }
   HO.next = 0; HO.cut = .25; handoffGo();
-  banner = {text:(mine != null ? 'YOU ' + (mine ? fmt(mine) : 'STACKED') + ' · ' : '') + (his != null ? hr.name + (his ? ' ' + fmt(his) : ' STACKED') : ''), sub:HS.phase === 'match' ? 'BEAT ' + fmt(HS.target) : 'YOUR SET · ' + hLine(HS), t:2.4, good:true}; }
+  banner = {text:(mine != null ? 'YOU ' + (mine ? fmt(mine) : 'STACKED') + ' · ' : '') + (his != null ? hr.name + (his ? ' ' + fmt(his) : ' STACKED') : ''), sub:HS.phase === 'match' ? 'MATCH ' + fmt(HS.target) : 'YOUR SET · ' + hLine(HS), t:2.4, good:true}; }
 function cpuHorseTurn(){
   // decide Dre's result up front, then let him ride it out on screen with bot inputs
   const s = HS, d0 = cpuDecide(); let v = d0.v, x = d0.x;
@@ -7071,16 +7129,24 @@ const hasJet = () => owFlag('jetski');
 // Each water body is its own zone, so a dock is a gate: it can want a flag, cred or a city unlock (need)
 const DOCK_AT = {bronx:[{x:71, y:18, name:'EAST RIVER DOCK'}], queens:[{x:7, y:14, name:'POPS\u2019 DOCK'}], brooklyn:[{x:5, y:30, name:'RED HOOK DOCK'}], staten:[{x:71, y:8, name:'ST. GEORGE DOCK'}], li:[{x:60, y:41, name:'THE MARINA'}],
   jersey:[{x:55, y:22, name:'IRONBOUND DOCK'}, {x:69, y:45, name:'BAYONNE DOCK'}, {x:63, y:44, name:'PORT NEWARK DOCK', need:'jg1'}]};
-let DOCKS = [], WBODY = null;
-function dockBuild(){ WBODY = new Int16Array(OWW*OWH).fill(-1); let n = 0;
-  for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++){ if(tAt(x, y) !== TL.WATER || WBODY[y*OWW + x] >= 0) continue; const q = [[x, y]]; WBODY[y*OWW + x] = n;
-    while(q.length){ const [cx, cy] = q.pop(); for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X = cx + dx, Y = cy + dy; if(tAt(X, Y) === TL.WATER && WBODY[Y*OWW + X] < 0){ WBODY[Y*OWW + X] = n; q.push([X, Y]); } } } n++; }
+let DOCKS = [], WBODY = null, OVER = null;
+/* v86: a bridge over water is an overpass. Water runs under it, so the jet ski rides under bridges.
+   A PIER tile is a bridge when its span across one axis ends in water on both sides, and along the other axis it reaches land at both ends (a finger pier ends in water, so it stays solid) */
+function overpassAt(x, y){ if(tAt(x, y) !== TL.PIER) return false;
+  const run = (dx, dy) => { let k = 1; while(tAt(x + dx*k, y + dy*k) === TL.PIER && k < 40) k++; return tAt(x + dx*k, y + dy*k); };
+  for(const [ax, ay, bx, by] of [[0, 1, 1, 0], [1, 0, 0, 1]]){ if(run(ax, ay) === TL.WATER && run(-ax, -ay) === TL.WATER){ const e1 = run(bx, by), e2 = run(-bx, -by); if(e1 !== TL.WATER && e2 !== TL.WATER) return true; } }
+  return false; }
+const wetAt = (x, y) => tAt(x, y) === TL.WATER || !!(OVER && x >= 0 && y >= 0 && x < OWW && y < OWH && OVER[y*OWW + x]);
+function dockBuild(){ WBODY = new Int16Array(OWW*OWH).fill(-1); OVER = new Uint8Array(OWW*OWH); let n = 0;
+  for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++) if(overpassAt(x, y)) OVER[y*OWW + x] = 1;
+  for(let y = 0; y < OWH; y++) for(let x = 0; x < OWW; x++){ if(!wetAt(x, y) || WBODY[y*OWW + x] >= 0) continue; const q = [[x, y]]; WBODY[y*OWW + x] = n;
+    while(q.length){ const [cx, cy] = q.pop(); for(const [dx, dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const X = cx + dx, Y = cy + dy; if(wetAt(X, Y) && WBODY[Y*OWW + X] < 0){ WBODY[Y*OWW + X] = n; q.push([X, Y]); } } } n++; }
   DOCKS = []; for(const d of (DOCK_AT[curArea()] || [])){ let best = null;
     for(let r = 0; r < 10 && !best; r++) for(let dy = -r; dy <= r && !best; dy++) for(let dx = -r; dx <= r && !best; dx++){ if(Math.max(Math.abs(dx), Math.abs(dy)) !== r) continue; const x = d.x + dx, y = d.y + dy;
       if(owSolidTile(x, y) || tAt(x, y) === TL.WATER) continue; for(const [ax, ay] of [[1,0],[-1,0],[0,1],[0,-1]]){ if(tAt(x + ax, y + ay) === TL.WATER){ best = {x, y, wx:x + ax, wy:y + ay}; break; } } }
     if(best) DOCKS.push({...best, body:WBODY[best.wy*OWW + best.wx], name:d.name, need:d.need || null}); } }
 const dockOpen = d => !d.need || owFlag(d.need);
-const onWaterSolid = (x, y) => { if(DOCKS.some(d => (d.wx === x && d.wy === y) || (d.x === x && d.y === y && d.body === OW.onWater))) return false; return !(tAt(x, y) === TL.WATER && WBODY && WBODY[y*OWW + x] === OW.onWater); };
+const onWaterSolid = (x, y) => { if(DOCKS.some(d => (d.wx === x && d.wy === y) || (d.x === x && d.y === y && d.body === OW.onWater))) return false; return !(wetAt(x, y) && WBODY && WBODY[y*OWW + x] === OW.onWater); };
 function dockAct(d){ if(OW.onWater != null){ OW.onWater = null; OW.x = px(d.x); OW.y = px(d.y) + 4; OW.vx = OW.vy = 0; sfx.blip(); toast('BACK ON DRY LAND'); return; }
   if(!hasJet()) return say(d.name, curArea() === 'li' ? ['A JET SKI DOCK. NO JET SKI, NO RIDE.', 'THE SKIPPER AT THE MARINA HAS ONE FOR WHOEVER EARNS IT.'] : ['A JET SKI DOCK. YOU NEED A JET SKI.', 'THEY SAY THE SKIPPER OUT ON LONG ISLAND HAS ONE.']);
   if(!dockOpen(d)) return say(d.name, ['THE DOCK GATE IS PADLOCKED.', 'SOMEBODY AROUND HERE HAS THE KEY.']);
@@ -7136,7 +7202,7 @@ function owAct(it){
   else if(it.kind === 'vzbridge') say('', curArea() === 'staten' ? ['THE VERRAZZANO BACK TO BROOKLYN.', 'RIDE EAST ACROSS THE NARROWS.'] : lvDone(BKFINALE) ? ['THE VERRAZZANO-NARROWS BRIDGE. STATEN ISLAND IS ON THE OTHER SIDE.', 'RIDE WEST ACROSS IT.'] : ['VERRAZZANO: CLOSED TO RIDERS. A SIGN SAYS: OPENS FOR WHOEVER RUNS CONEY ISLAND.', 'BEAT THE BROOKLYN FINALE TO OPEN IT.']);
   else if(it.kind === 'cruise') say('RED HOOK CRUISE TERMINAL', ['THE LINER TO SOUTHAMPTON. LONDON IS ON THE OTHER SIDE.', 'NO SAILINGS FOR YOU YET. THIS IS THE LAST TRIP THERE IS. RIDE THE REST OF THE WORLD FIRST.']);
   else if(it.kind === 'libdrop'){ owGive('book', -1); owSetFlag('nettie'); sfx.cp(); reward(60, 'BOOK RETURNED', 'l:nettie'); say('HEMPSTEAD LIBRARY', ['THE LIBRARIAN LOOKS AT THE DATE STAMP, THEN AT YOU.', 'TELL MS. NETTIE THE FINE IS FORGIVEN.']); }
-  else if(it.kind === 'goethals') say('', cityUnlocked('jersey') ? ['THE GOETHALS BRIDGE TO JERSEY. RIDE WEST OVER THE ARTHUR KILL.'] : ['THE GOETHALS BRIDGE TO JERSEY. CLOSED TO RIDERS.', 'IT OPENS ONCE LONG ISLAND IS YOURS.']);
+  else if(it.kind === 'goethals') say('', cityUnlocked('jersey') ? ['THE GOETHALS BRIDGE TO JERSEY. OVER THE ARTHUR KILL AND NORTH TO ELIZABETH.'] : ['THE GOETHALS BRIDGE TO JERSEY. CLOSED TO RIDERS.', 'IT OPENS ONCE LONG ISLAND IS YOURS.']);
   else if(it.kind === 'turnpike') say('NJ TURNPIKE', ['SOUTH TO PHILADELPHIA. CLOSED.', 'PHILLY IS COMING. NOT YET.']);
   else if(it.kind === 'bkroad') say('', curArea() === 'brooklyn' ? ['THE ROAD NORTH TO QUEENS.', 'RIDE ON UP.'] : lvDone(QFINALE) ? ['THE ROAD SOUTH TO BROOKLYN.', 'RIDE ON DOWN.'] : ['ROAD CLOSED. A SIGN SAYS: BROOKLYN OPENS FOR WHOEVER RUNS FLUSHING MEADOWS.', 'BEAT THE QUEENS FINALE TO OPEN IT.']);
   else if(it.kind === 'bridge' && curArea() === 'queens') say('', ['THE WHITESTONE BRIDGE BACK TO THE BRONX.', 'RIDE ACROSS.']);
@@ -7216,7 +7282,7 @@ function mapTick(dt){
   if(curArea() === 'queens' && OW.x > 79.3*TS && ((OW.y > 21*TS && OW.y < 24*TS) || (OW.y > 39*TS && OW.y < 42*TS))){ if(cityUnlocked('li')) return areaTravel('li', OW.y > 30*TS ? 'fromSouth' : 'bridgeIn'); OW.x = 78.6*TS; OW.vx = Math.min(0, OW.vx); if(!OW.liT || Date.now() - OW.liT > 4000){ OW.liT = Date.now(); toast('LONG ISLAND OPENS ONCE STATEN ISLAND IS YOURS'); } }
   if(curArea() === 'li' && OW.x < .7*TS && ((OW.y > 21*TS && OW.y < 24*TS) || (OW.y > 39*TS && OW.y < 42*TS))) return areaTravel('queens', OW.y > 30*TS ? 'fromLiS' : 'fromLi');
   // v85: the Goethals between Staten Island and Jersey, and the Bayonne Bridge (Tito's favour)
-  if(curArea() === 'staten' && OW.x < .7*TS && OW.y > 8*TS && OW.y < 13*TS){ if(cityUnlocked('jersey')){ if(!owFlag('jseen')) owSetFlag('jseen'); return areaTravel('jersey'); } OW.x = 1.2*TS; OW.vx = Math.max(0, OW.vx); if(!OW.gT || Date.now() - OW.gT > 4000){ OW.gT = Date.now(); toast('THE GOETHALS OPENS ONCE LONG ISLAND IS YOURS'); } }
+  if(curArea() === 'staten' && OW.y < .7*TS && OW.x < 2*TS){ if(cityUnlocked('jersey')){ if(!owFlag('jseen')) owSetFlag('jseen'); return areaTravel('jersey'); } OW.y = 1.2*TS; OW.vy = Math.max(0, OW.vy); if(!OW.gT || Date.now() - OW.gT > 4000){ OW.gT = Date.now(); toast('THE GOETHALS OPENS ONCE LONG ISLAND IS YOURS'); } }
   if(curArea() === 'jersey' && OW.y > 55.3*TS && OW.x > 10*TS && OW.x < 13*TS) return areaTravel('staten', 'fromJersey');
   if(curArea() === 'jersey' && OW.y > 55.3*TS && OW.x > 72*TS && OW.x < 75*TS) return areaTravel('staten', 'fromBayonne');
   if(curArea() === 'staten' && OW.y < .7*TS && OW.x > 20*TS && OW.x < 23*TS) return areaTravel('jersey', 'fromBayonne');
@@ -7325,6 +7391,8 @@ function drawMap(t){
   for(const d of OW_DOORS) ents.push({y:d.y*TS + 14, f:() => { const X = px(d.x) - cx, Y = d.y*TS - cy; if(X < -30 || X > W + 30 || Y < -20 || Y > H) return; R(b, X - 5, Y + 4, 10, 12, C.ink); R(b, X - 4, Y + 5, 8, 11, '#2a2438'); { const L = doorLay(d), sw = Math.max(24, Math.ceil(L.w) + 6), two = L.lines.length > 1, sy = two ? Y - 8 : Y - 3, sh = two ? 12 : 6; R(b, X - sw/2, sy, sw, sh, C.ink); R(b, X - sw/2 + 1, sy + 1, sw - 2, sh - 2, d.col); } }});
   drawGuards(cx, cy, t, ents); drawChests(cx, cy, t, ents); cityDraw(cx, cy, ents); pedsDraw(cx, cy, ents);
   ents.sort((a, c) => a.y - c.y); for(const e of ents) e.f();
+  /* v86: on the water, bridges draw over the jet ski so it rides under them */
+  if(OW.onWater != null && OVER){ const tx = Math.floor(OW.x/TS), ty = Math.floor(OW.y/TS); for(let y = ty - 3; y <= ty + 2; y++) for(let x = tx - 2; x <= tx + 2; x++) if(x >= 0 && y >= 0 && x < OWW && y < OWH && OVER[y*OWW + x]) b.drawImage(owC, x*TS, y*TS, TS, TS, x*TS - cx, y*TS - cy, TS, TS); }
   // quest markers over NPCs
   const ob = owObjective();
   for(const n of OW_NPCS){ const X = px(n.x) - cx, Y = px(n.y) - cy - 26 + Math.sin(t*4)*1.5; if(X < -10 || X > W + 10 || Y < -10 || Y > H) continue;
@@ -7419,7 +7487,7 @@ const RADAR_R = 30;
 const radarXY = () => [W - RADAR_R - 10, (phoneUI ? 52 : 50) + RADAR_R];
 // v85: street races show the whole course (every ring joined up in order), the next ring highlighted
 function raceCourse(P, big){ const r = OW.race; if(!r || !r.pts) return; const Q = q => P(q[0]/TS - .5, q[1]/TS - .5);
-  for(let k = 1; k < r.pts.length; k++){ const [x1, y1] = Q(r.pts[k - 1]), [x2, y2] = Q(r.pts[k]); L(b, x1, y1, x2, y2, k <= r.i ? '#f878f8' : '#ffd23f', big ? 2 : 1); }
+  for(let k = 1; k < r.pts.length; k++){ const [x1, y1] = Q(r.pts[k - 1]), [x2, y2] = Q(r.pts[k]); L(b, x1, y1, x2, y2, '#ffd23f', big ? 2 : 1); } /* v86: the whole course is yellow */
   for(let k = 0; k < r.pts.length; k++){ const [x, y] = Q(r.pts[k]); if(k === r.i){ DISC(b, x, y, big ? 5 : 3, C.ink); DISC(b, x, y, big ? 4 : 2, '#ffd23f'); } else if(k > r.i){ DISC(b, x, y, big ? 3 : 1.5, '#ffffff'); } } }
 function drawRadar(t){
   if(!radarC) radarRender(); const [cx, cy] = radarXY(), r = RADAR_R;
@@ -7491,7 +7559,7 @@ const WORLD_LAND = [ // rough outlines, lon/lat
 const cityBuilt = id => !!AREAS[id];
 // v84: the world map gives directions, it never moves you. Exits per city, and which city each leads to
 const AREA_EXITS = {bronx:[{x:78, y:35, to:'queens', t:'TO QUEENS'}], queens:[{x:1, y:35, to:'bronx', t:'TO THE BRONX'}, {x:34, y:54, to:'brooklyn', t:'TO BROOKLYN'}, {x:78, y:22, to:'li', t:'TO LONG ISLAND'}], li:[{x:1, y:22, to:'queens', t:'TO QUEENS'}],
-  brooklyn:[{x:34, y:1, to:'queens', t:'TO QUEENS'}, {x:2, y:45, to:'staten', t:'TO STATEN ISLAND'}], staten:[{x:77, y:45, to:'brooklyn', t:'TO BROOKLYN'}, {x:2, y:10, to:'jersey', t:'TO JERSEY (GOETHALS)'}], jersey:[{x:11, y:54, to:'staten', t:'TO STATEN ISLAND (GOETHALS)'}]};
+  brooklyn:[{x:34, y:1, to:'queens', t:'TO QUEENS'}, {x:2, y:45, to:'staten', t:'TO STATEN ISLAND'}], staten:[{x:77, y:45, to:'brooklyn', t:'TO BROOKLYN'}, {x:1, y:1, to:'jersey', t:'TO JERSEY (GOETHALS)'}], jersey:[{x:11, y:54, to:'staten', t:'TO STATEN ISLAND (GOETHALS)'}]};
 const exitOpen = ex => cityBuilt(ex.to) && cityUnlocked(ex.to);
 function tripNext(from, to){ const prev = {[from]:null}, q = [from]; while(q.length){ const a = q.shift(); if(a === to) break; for(const ex of AREA_EXITS[a] || []) if(!(ex.to in prev) && exitOpen(ex)){ prev[ex.to] = a; q.push(ex.to); } }
   if(!(to in prev)) return null; let c = to; while(prev[c] !== from) c = prev[c]; return c; }
@@ -7521,14 +7589,14 @@ function drawWorldMap(t){ const g = worldGeom();
     POLY(b, [[-74.35, 40.62], [-74.15, 40.66], [-74.03, 40.8], [-74.03, 40.95], [-74.35, 40.95]].map(([lo, la]) => g.IP(lo, la)), '#2f6a3a'); } // Jersey
   WORLD_CITIES.forEach((c, i) => { const [x, y] = worldPos(c, g), on = cityBuilt(c.id) && cityUnlocked(c.id), here = c.id === curArea(), sel = i === (OW.worldSel | 0);
     if(sel){ const p = 4 + ((t*4)|0) % 2; R(b, x - p, y - p, p*2 + 1, p*2 + 1, '#fcfcfc'); }
-    R(b, x - 2, y - 2, 5, 5, C.ink); R(b, x - 1, y - 1, 3, 3, here ? '#f83800' : on ? '#ffd23f' : cityBuilt(c.id) ? '#bcbcbc' : '#4a4a5a'); }); }
+    R(b, x - 2, y - 2, 5, 5, C.ink); R(b, x - 1, y - 1, 3, 3, here ? '#f83800' : on && cityPct(c.id) >= 100 ? '#58d854' : on ? '#ffd23f' : cityBuilt(c.id) ? '#bcbcbc' : '#4a4a5a'); }); }
 function worldHud(){ const g = worldGeom(), sel = OW.worldSel | 0;
   T('THE WORLD', W/2 + g.lw/2, 13, 5, '#ffd23f', 'center');
   let y = 18, last = ''; const rh = Math.min(10, (H - 40)/(WORLD_CITIES.length + 6));
   WORLD_CITIES.forEach((c, i) => { if(c.g !== last){ last = c.g; y += rh; fitT(c.g, 6, y, 2.8, '#7c7c7c', 'left', g.lw - 8); } y += rh;
     const on = cityBuilt(c.id) && cityUnlocked(c.id), txt = (i === sel ? '>' : ' ') + c.n + (on ? ' ' + cityPct(c.id) + '%' : '') + (c.id === curArea() ? ' · HERE' : on ? '' : cityBuilt(c.id) ? ' · LOCKED' : ' · SOON');
-    fitT(txt, 6, y, 3.4, i === sel ? '#ffd23f' : on ? '#ffffff' : '#6a6a7a', 'left', g.lw - 8); });
-  { const c0 = WORLD_CITIES[sel]; if(cityBuilt(c0.id) && cityUnlocked(c0.id)){ const [x0, y0] = worldPos(c0, g), lb = cityPct(c0.id) + '%'; hudRect(x0 + 5, y0 - 5, TW(lb, 3) + 4, 8, 'rgba(0,0,0,.75)'); T(lb, x0 + 7, y0 + 1, 3, '#ffd23f'); } }
+    const fin = on && cityPct(c.id) >= 100; fitT(txt, 6, y, 3.4, fin ? (i === sel ? '#9be564' : '#58d854') : i === sel ? '#ffd23f' : on ? '#ffffff' : '#6a6a7a', 'left', g.lw - 8); }); /* v86: finished = green */
+  { const c0 = WORLD_CITIES[sel]; if(cityBuilt(c0.id) && cityUnlocked(c0.id)){ const [x0, y0] = worldPos(c0, g), lb = cityPct(c0.id) + '%'; hudRect(x0 + 5, y0 - 5, TW(lb, 3) + 4, 8, 'rgba(0,0,0,.75)'); T(lb, x0 + 7, y0 + 1, 3, cityPct(c0.id) >= 100 ? '#58d854' : '#ffd23f'); } }
   const c = WORLD_CITIES[sel], on = cityBuilt(c.id) && cityUnlocked(c.id), info = c.id === curArea() ? 'YOU ARE HERE' : on ? (phoneUI || padOn() ? 'A' : 'ENTER') + ': DIRECTIONS TO ' + c.n : cityBuilt(c.id) ? 'LOCKED · BEAT ' + LEVELS[lvIdx(CITY_OPEN()[c.id] || FINALE)].name + ' TO OPEN IT' : c.n + ' · COMING SOON';
   const bx = g.mx, bw = W - bx - 4; hudRect(bx, H - 21, bw, 20, 'rgba(0,0,0,.8)'); fitT(info, bx + bw/2, H - 13, 3.8, on ? '#ffd23f' : '#bcbcbc', 'center', bw - 8);
   fitT(phoneUI ? 'PAD: PICK · A: DIRECTIONS · BAG OR MAP: BACK' : padOn() ? 'D-PAD: PICK · A: DIRECTIONS · Y OR SELECT: BACK' : 'W/S: PICK · ENTER: DIRECTIONS · B OR N: BACK', bx + bw/2, H - 4, 3.2, '#9a9a9a', 'center', bw - 8); }
@@ -7561,9 +7629,9 @@ function drawCityMap(t){
 }
 function cityMapHud(){
   if(OW.progOpen){ // the checklist: what counts towards 100%
-    hudRect(0, 0, W, H, 'rgba(0,0,0,.92)'); T(AREA_NAMES[curArea()] + ' · ' + cityPct() + '% COMPLETE', W/2, 12, 6, '#ffffff', 'center');
+    hudRect(0, 0, W, H, 'rgba(0,0,0,.92)'); T(AREA_NAMES[curArea()] + ' · ' + cityPct() + '% COMPLETE', W/2, 12, 6, cityPct() >= 100 ? '#58d854' : '#ffffff', 'center');
     const lines = cityChecklistLines(), rh = Math.min(15, (H - 40)/lines.length); let y = 26;
-    for(const ln of lines){ T(ln.h, 8, y + 4, 3.6, '#ffd23f'); let x = 8; const iy = y + 10;
+    for(const ln of lines){ T(ln.h, 8, y + 4, 3.6, (ln.done != null ? ln.done : ln.it.length && ln.it.every(q => q[1])) ? '#58d854' : '#ffd23f'); /* v86: a finished group goes green */ let x = 8; const iy = y + 10;
       for(const [t, ok] of ln.it){ const w2 = t.length*3.2 + 8; if(x + w2 > W - 4){ break; } T((ok ? '+' : '-') + t, x, iy, 3.2, ok ? '#58d854' : '#7c7c7c'); x += w2; }
       y += ln.it.length ? rh : rh*.7; }
     T('GREEN = DONE · ' + (phoneUI ? 'A / B / MAP' : 'E / N') + ': CLOSE', W/2, H - 4, 3.4, '#bcbcbc', 'center'); return; }
@@ -7672,7 +7740,7 @@ function setMode(m){ prevResult = mode;
   if(m === 'bikeshop') renderBike();
   if(m === 'account') renderAccount();
   if(m === 'rider') renderCreator();
-  if(m === 'title'){ renderTable($('hsTitle'), -1, 'spc'); $('btnScreen').hidden = !(phoneUI && fsOK() && !fsEl()); setTimeout(() => $('btnRide').focus(), 0); }
+  if(m === 'title'){ renderRiderCard(); $('btnScreen').hidden = !(phoneUI && fsOK() && !fsEl()); setTimeout(() => $('btnRide').focus(), 0); }
   if(m === 'choose'){ $('chooseEyebrow').textContent = LEVEL.name; renderModes(); renderPicks(); setTimeout(() => (document.querySelector('#picks .pick[aria-pressed="true"]') || document.querySelector('#picks .pick')).focus(), 0); }
   if(m === 'ridectl'){ $('rideKeys').innerHTML = RIDE_KEYS(); $('rideCtlEyebrow').textContent = LEVEL.name + ' · ' + RIDE_TYPES[runVeh].name; setTimeout(() => $('btnDrop').focus(), 0); }
   if(m === 'pause'){ $('pauseKeys').innerHTML = RIDE_KEYS(); setTimeout(() => $('btnResume').focus(), 0); }
@@ -8003,7 +8071,15 @@ function renderBike(){
     const gg = new Map(); for(const k0 of Garage.list()){ const id = rideKeyModel(k0).id; if(!gg.has(id)) gg.set(id, []); gg.get(id).push(k0); }
     for(const [, ks] of gg){ const key = ks.includes(Garage.cur()) ? Garage.cur() : ks[0], m = rideKeyModel(key), on = ks.includes(Garage.cur());
       box.appendChild(bkRow(rideThumb(m), `<h3>${rideLabel(key)}${ks.length > 1 ? ' \u00d7' + ks.length : ''}</h3><p><span class="tier-${m.tier}">${TIERS[m.tier].name.toUpperCase()}</span> ${RIDE_TYPES[m.type].name}${m.tier === 'starter' ? ' · not tradeable' : ' · tradeable on the Market'}</p>` + statBars(m),
-        [bkBtn(on ? 'Riding' : 'Ride this', () => { Garage.set(key); sfx.cp(); renderBike(); }, on)])); }
+        [bkBtn(on ? 'Riding' : 'Ride this', () => { Garage.set(key); sfx.cp(); renderBike(); }, on)].concat(m.tier === 'starter' ? [] : (() => { /* v86: sell straight from the garage */
+          const sk = ks.find(k => k !== Garage.cur() && !Held.has(k)), sp = rideSellPrice(m.id);
+          return [bkBtn(sk ? 'Sell ' + sp : 'Riding it', async e => { if(!sk) return; if(!e.target.dataset.arm){ e.target.dataset.arm = '1'; e.target.textContent = 'Tap again: sell for ' + sp; setTimeout(() => { if(e.target.isConnected){ delete e.target.dataset.arm; e.target.textContent = 'Sell ' + sp; } }, 4000); return; }
+            const err = await sellRide(sk); $('bkMsg').textContent = err || 'Sold ' + rideLabel(sk) + ' for ' + sp + '.'; if(err) sfx.hurt(); else sfx.can(); renderBike(); }, !sk)]; })()))); }
+    /* v86: impounded rides live in the garage too, with the time left and the release */
+    for(const h of Held.list()){ const m = rideKeyModel(h.key); if(!m) continue; const th = rideThumb(m); th.style.opacity = '.4'; const left = h.until - Date.now();
+      box.appendChild(bkRow(th, `<h3>${rideLabel(h.key)}</h3><p style="color:#ff8a8a">IMPOUNDED · ${left <= 0 ? 'READY TO COLLECT' : fmtLeft(left) + ' LEFT'}</p>`,
+        [left <= 0 ? bkBtn('Collect', () => { Held.release(h.key); sfx.cp(); $('bkMsg').textContent = rideLabel(h.key) + ' is back in your garage.'; renderBike(); })
+          : bkBtn('Release now · ' + RELEASE_NOW, () => { if(!Wallet.debit(RELEASE_NOW, 'shop')){ $('bkMsg').textContent = 'Not enough coins (' + Wallet.balance() + ').'; sfx.hurt(); return; } Held.release(h.key); sfx.bank(3); $('bkMsg').textContent = rideLabel(h.key) + ' released.'; renderBike(); }, Wallet.balance() < RELEASE_NOW)])); }
   }
   if(bkTab === 'rack'){
     $('bkNote').textContent = 'Looks only. Buy a piece here, then wear it from the rider editor on the title screen.';
@@ -8452,16 +8528,19 @@ function onlineMsg(d, peer){
     else if(d.t === 'start' && peer === ONL.opp && !ONL.started){ const tg = d.tags ? d.tags[myPeer()] : 'g'; if(!tg){ onStatus('That match started without you.'); return; } ONL.tag = tg; onlineBegin(); }
   }
   if(d.t === 'bdone' && peer === ONL.opp && ONL.battle && !ONL.settled){ ONL.battle.theirs = Math.max(0, d.s | 0); ONL.battle.theirT = +d.ft || 0; battleCheck(); }
+  if(d.t === 'abort' && ONL.role !== 'host' && peer === ONL.opp && !ONL.settled){ const why = String(d.why || 'THE HOST COULD NOT START').slice(0, 60); openOnline().then(() => onStatus('Match cancelled: ' + why.toLowerCase() + '.')); return; }
   if(d.t === 'end' && peer === ONL.opp && ONL.started && !ONL.settled){ onlineSettle(d.w === myTag(), d.why || ''); }
 }
 async function onlineAccept(){ if(Wallet.balance() < ONL.wager){ sfx.hurt(); return; }
   if(ONL.wager && SB.live()){ $('btnAccept').disabled = true; try { await SB.rpc('match_join', {p_code:ONL.code}); } catch(e){ onStatus('Could not join the wager: ' + e.message); sfx.hurt(); $('btnAccept').disabled = false; return; } }
   onlineSend({t:'accept'}); onStatus(ONL.size > 2 ? 'Accepted. Waiting for the host to start.' : 'Accepted. Starting...'); }
+async function onlineAbort(why){ /* v86: a match that can't start tells everyone and sends them all back, nobody is stranded */
+  onlineSend({t:'abort', why}); setTimeout(() => onlineSend({t:'abort', why}), 300); await new Promise(r => setTimeout(r, 700)); await openOnline(); onStatus('Match cancelled: ' + why.toLowerCase() + '.'); }
 function onlineDecline(){ onlineSend({t:'decline'}); openOnline(); }
 function onlineBegin(){
   lobbyPresence(null);
   if(ONL.wager && SB.live()){ SB.coins = Math.max(0, SB.coins - ONL.wager); SB.rpc('match_stake', {p_code:ONL.code}).catch(() => {}).then(() => SB.refresh()); }
-  else if(!Wallet.debit(ONL.wager, 'wager')){ onStatus('Not enough coins for the wager.'); return; }
+  else if(ONL.wager > 0 && !Wallet.debit(ONL.wager, 'wager')){ onlineAbort('NOT ENOUGH COINS FOR THE WAGER'); return; } /* v86: a 0 wager never charges */
   ONL.started = true; ONL.settled = false; runLives = 0; runAssisted = false;
   if(ONL.role === 'host'){ hostLobby(); $('btnGroupGo').hidden = true; const tags = {}; ONL.guests.forEach(g => tags[g.peer] = g.tag); onlineSend({t:'start', stage:ONL.stage, tags}); setTimeout(() => onlineSend({t:'start', stage:ONL.stage, tags}), 400); }
   if(ONL.mode !== 'horse') return battleBegin();
@@ -8518,18 +8597,17 @@ function curHS(){ if(ONL.role === 'host' || HO.local) return HS; const pr = oppP
 function horseActive(s){ return s.phase === 'set' ? s.setter : (s.queue && s.queue.length ? s.queue[0] : othTag(s.setter)); }
 function horseApply(who, v, spot){
   // group rules: the setter sets, everyone still in tries to match it in turn. Under it = a letter, five letters = out.
-  // Beat it and the best beater sets next. Stack your set and it moves to the next rider. Last one standing wins.
+  // v86 real rules: land it (match or beat the score) and you're safe, the setter keeps control. Only a stacked set passes control. Last one standing wins.
   const s = HS; if(s.done || who !== horseActive(s)) return;
   const two = hOrder(s).length === 2, nm = t => hNm(s, t);
   if(s.phase === 'set'){
     if(v <= 0){ s.setter = hNext(s, s.setter); s.msg = nm(who) + ' STACKED · ' + (two ? 'CONTROL PASSES' : 'OVER TO ' + nm(s.setter)); }
-    else { const o = hOrder(s), i = o.indexOf(who); s.phase = 'match'; s.target = v; s.spot = spot; s.best = null; s.queue = o.slice(i + 1).concat(o.slice(0, i)).filter(t => (s.letters[t] | 0) < 5); s.msg = 'SCORE TO BEAT ' + v; }
+    else { const o = hOrder(s), i = o.indexOf(who); s.phase = 'match'; s.target = v; s.spot = spot; s.best = null; s.queue = o.slice(i + 1).concat(o.slice(0, i)).filter(t => (s.letters[t] | 0) < 5); s.msg = 'SCORE TO MATCH ' + v; }
   } else {
     s.queue = (s.queue || []).filter(t => t !== who);
-    if(v > s.target){ if(!s.best || v > s.best.v) s.best = {t:who, v}; s.msg = two ? 'BEATEN WITH ' + v + ' · CONTROL PASSES' : nm(who) + ' BEAT IT WITH ' + v; }
-    else if(v === s.target) s.msg = two ? 'MATCHED · NO LETTER' : nm(who) + ' MATCHED IT';
+    if(v >= s.target) s.msg = (two ? 'LANDED IT WITH ' : nm(who) + ' LANDED IT WITH ') + v + ' · NO LETTER';
     else { s.letters[who]++; s.msg = (two ? '' : nm(who) + ' ') + (v ? v : 'STACK') + ' · LETTER ' + 'HORSE'[s.letters[who] - 1] + (!two && s.letters[who] >= 5 ? ' · OUT' : ''); }
-    if(!s.queue.length){ s.phase = 'set'; s.spot = null; if(s.best){ s.setter = s.best.t; if(!two) s.msg += ' · ' + nm(s.setter) + ' SETS'; } s.best = null; }
+    if(!s.queue.length){ s.phase = 'set'; s.spot = null; s.best = null; if((s.letters[s.setter] | 0) < 5) s.msg += ' · ' + nm(s.setter) + ' SETS AGAIN'; else s.setter = hNext(s, s.setter); }
   }
   const al = hAlive(s); if(al.length <= 1) s.done = al[0] || s.setter;
   s.n++; pushHS();
@@ -8539,7 +8617,7 @@ function horseForfeit(t){
   const s = HS; if(s.done || !hOrder(s).includes(t) || (s.letters[t] | 0) >= 5) return;
   s.letters[t] = 5; s.queue = (s.queue || []).filter(u => u !== t);
   if(s.setter === t){ s.setter = hNext(s, t); s.phase = 'set'; s.queue = []; s.spot = null; s.best = null; }
-  else if(s.phase === 'match' && !s.queue.length){ s.phase = 'set'; s.spot = null; if(s.best) s.setter = s.best.t; s.best = null; }
+  else if(s.phase === 'match' && !s.queue.length){ s.phase = 'set'; s.spot = null; s.best = null; }
   s.msg = hNm(s, t) + ' LEFT THE MATCH'; const al = hAlive(s); if(al.length <= 1) s.done = al[0] || s.setter;
   s.n++; pushHS();
 }
@@ -8554,13 +8632,13 @@ function horseTick(dt){
 }
 function horseStart(x){
   setLevel(curHS().level); newRun(); spawnAt(x); P.inv = 0; HO.spot = x; HO.att = {t:0, done:false, n:curHS().n};
-  setMode('ride'); banner = {text:curHS().phase === 'set' ? 'SET IT' : 'BEAT ' + curHS().target, sub:'FIRST LANDED COMBO COUNTS', t:1.6};
+  setMode('ride'); banner = {text:curHS().phase === 'set' ? 'SET IT' : 'MATCH ' + curHS().target, sub:'FIRST LANDED COMBO COUNTS', t:1.6};
 }
 // v79: skipping the CPU's turn is one press: a quick cut, the result on a banner, straight into your turn
 function cpuSkip(){ const c = HO.cpuRide; if(!c || !HO.att || HO.att.done) return; const v = c.v; c.ended = true; HO.att.done = true; HO.att.v = v; HO.cut = .25;
   cpuRideDone(); horseApply(horseActive(HS), v, HO.spot); HO.seen = HS.n; HO.next = 0; const hr = HORSE_RIVAL();
   if(HS.done){ cpuHorseEnd(HS.done); return; }
-  handoffGo(); banner = {text:hr.name + (v ? ' LANDED ' + fmt(v) : ' STACKED'), sub:HS.phase === 'match' ? 'BEAT ' + fmt(HS.target) : HS.msg, t:2.2, good:!!v}; }
+  handoffGo(); banner = {text:hr.name + (v ? ' LANDED ' + fmt(v) : ' STACKED'), sub:HS.phase === 'match' ? 'MATCH ' + fmt(HS.target) : HS.msg, t:2.2, good:!!v}; }
 function horseResult(v){
   if(!HO.att || HO.att.done) return;
   // v85: the CPU's result is decided up front and that's what counts: a planned miss bails on screen, a planned make scores what was planned
@@ -8601,7 +8679,7 @@ function drawHorseHud(t){
   const a = horseActive(s), ord = hOrder(s);
   if(ord.length === 2){ const L = HO.local ? 'h' : me, R = HO.local ? 'g' : op; fitT(hName(s, L) + '  ' + hLet(s, L), 8, 14, 7, a === L ? C.gold : C.white, 'left', W*.4); fitT(hName(s, R) + '  ' + hLet(s, R), W - 8, 14, 7, a === R ? C.gold : C.white, 'right', W*.4); }
   else ord.forEach((t, k) => { const out = (s.letters[t] | 0) >= 5, ln = hName(s, t) + '  ' + hLet(s, t) + (out ? ' OUT' : ''); hudRect(4, 4 + k*10, TW(ln, 5) + 8, 10, 'rgba(0,0,0,.55)'); T(ln, 8, 12 + k*10, 5, out ? C.grey : t === a ? C.gold : C.white); });
-  if(s.phase === 'match') T('SCORE TO BEAT ' + fmt(s.target), ord.length === 2 ? W/2 : W - 8, 14, 6, C.gold, ord.length === 2 ? 'center' : 'right');
+  if(s.phase === 'match') T('SCORE TO MATCH ' + fmt(s.target), ord.length === 2 ? W/2 : W - 8, 14, 6, C.gold, ord.length === 2 ? 'center' : 'right');
   const active = HO.local || horseActive(s) === me;
   if(mode === 'hwatch' && HO.local){ fitT('NEXT UP: ' + hNm(s, horseActive(s)), W/2, H - 22, 6, C.white, 'center', W - 16); }
   else if(mode === 'hwatch'){ const pr = ridingPresence(), gh = pr && pr.gh; fitT(active ? 'GET READY' : hNm(s, horseActive(s)) + (s.phase === 'set' ? ' IS SETTING' : ' IS MATCHING'), W/2, H - 22, 6, C.white, 'center', W - 16); if(gh && gh.cmb) T(fmt(gh.cmb), W/2, H - 10, 7, C.gold, 'center'); }
@@ -8739,9 +8817,22 @@ const tch = {}, tchHit = {};
 })();
 function touchVisible(){ return phoneUI && (mode === 'ride' || mode === 'hpick' || mode === 'map' || (mode === 'hwatch' && HO.cpu)); }
 let touchLbl = '';
-function touchLabels(){ const m = mode === 'map' ? 'map' : 'ride'; if(m === touchLbl) return; touchLbl = m;
+/* v86: the bottom row says what each button will do right now, and sizes itself to the words */
+function touchRow(){ if(mode !== 'map') return [];
+  if(OW.worldOpen || OW.progOpen) return [['tMap', 'BACK']];
+  if(OW.mapOpen) return [['tBag', 'WORLD MAP'], ['tMap', 'CLOSE MAP']];
+  if(OW.bagOpen) return [['tBag', 'CLOSE BAG']];
+  if(OW.walkOpen) return [['tWalk', 'CLOSE']];
+  const r = [['tBag', 'BAG'], ['tMap', 'MAP'], ['tPause', 'START'], ['tChat', 'CHAT']]; if(Inv.count('spc:walkman')) r.push(['tWalk', 'WALKMAN']); return r; }
+let touchRowKey = '';
+function touchRowApply(){ const row = mode === 'map' ? touchRow() : [['tPause', 'START']], key = mode + '|' + row.map(q => q.join(':')).join(',') + '|' + document.body.classList.contains('tablet'); if(key === touchRowKey) return; touchRowKey = key;
+  const tab = document.body.classList.contains('tablet'), ch = tab ? 8 : 6.2, pad = tab ? 22 : 16, gap = tab ? 10 : 8;
+  const ws = row.map(([, t]) => Math.round(t.length*ch + pad)), tot = ws.reduce((a, w) => a + w, 0) + gap*Math.max(0, row.length - 1); let x = -tot/2;
+  for(const id of ['tBag', 'tMap', 'tPause', 'tChat', 'tWalk']){ const i = row.findIndex(q => q[0] === id), el = $(id); if(i < 0){ el.style.display = 'none'; continue; }
+    el.style.display = ''; el.textContent = row[i][1]; el.setAttribute('aria-label', row[i][1].toLowerCase()); el.style.width = ws[i] + 'px'; el.style.marginLeft = '0'; el.style.left = 'calc(50% + ' + Math.round(x) + 'px)'; x += ws[i] + gap; } }
+function touchLabels(){ touchRowApply(); const m = mode === 'map' ? 'map' : 'ride'; if(m === touchLbl) return; touchLbl = m;
   $('tJump').textContent = m === 'map' ? 'A' : 'JUMP'; $('tTrick').textContent = m === 'map' ? 'B' : 'TRICK'; $('tBoost').textContent = m === 'map' ? 'SPRINT' : 'BOOST'; $('tBoost').style.display = m === 'map' ? 'none' : '';
-  $('tJump').classList.toggle('ab', m === 'map'); $('tTrick').classList.toggle('ab', m === 'map'); $('tChat').style.display = m === 'map' ? '' : 'none'; $('tMap').style.display = m === 'map' ? '' : 'none'; $('tWalk').style.display = m === 'map' && Inv.count('spc:walkman') ? '' : 'none'; $('tBag').style.display = m === 'map' ? '' : 'none'; }
+  $('tJump').classList.toggle('ab', m === 'map'); $('tTrick').classList.toggle('ab', m === 'map'); }
 
 /* ============ main loop ============ */
 let last = performance.now(), attract = 0, lastCreator = 0;
@@ -8830,6 +8921,7 @@ function frame(now){
   if(mode === 'ride' || (mode === 'pause' && prevMode === 'ride')){ drawRideHud(t); if(runMode === 'horse') drawHorseHud(t); }
   else if(mode === 'hwatch' || mode === 'hpick' || mode === 'hpass') drawHorseHud(t);
   else if(mode === 'map') drawMapHud();
+  if(phoneUI && mode === 'map') touchRowApply();
   if(muted && mode !== 'title') T('MUTED', W - 8, H - 8, 5, C.grey, 'right');
   requestAnimationFrame(frame);
 }
